@@ -18,7 +18,7 @@ Plataforma de streaming (estilo Netflix) hecha con **PHP 8 + Apache (XAMPP) + My
 ## Puesta en marcha rápida (XAMPP)
 1. Importar `database_mariadb.sql` en phpMyAdmin o MariaDB (crea la BD `cinemax_plus` completa con datos de prueba).
 2. Iniciar **Apache** y **MySQL** en el Panel de Control de XAMPP.
-3. Entrar a `http://localhost/cinemax_plus_pruebas/` — usuario de prueba: `carlos@gmail.com` / `123456`.
+3. Entrar a `http://localhost/PF_INGWEB_CINEMAX_API/` — usuario de prueba: `carlos@gmail.com` / `123456`.
 
 La conexión a BD se puede configurar con variables de entorno
 (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`); por defecto usa `localhost:3306`, `cinemax_plus`, `root` sin contraseña.
