@@ -16,9 +16,10 @@ class VerDespuesDAO
             return false;
         }
 
-        $ins = $con->prepare('INSERT INTO ver_despues (usuario, id_contenido) VALUES (?, ?)');
+        $ins = $con->prepare("INSERT INTO ver_despues (usuario, id_contenido)
+            SELECT ?, id_contenido FROM contenido WHERE id_contenido = ? AND estado = 'activo'");
         $ins->execute([$perfilKey, $idContenido]);
-        return true;
+        return $ins->rowCount() > 0;
     }
 
     /** Se llama al abrir el reproductor: sale de la lista automáticamente. */
@@ -37,7 +38,7 @@ class VerDespuesDAO
     public static function getIds(string $perfilKey): array
     {
         $con = ConexionDB::getConexion();
-        $ps  = $con->prepare('SELECT id_contenido FROM ver_despues WHERE usuario = ?');
+        $ps  = $con->prepare('SELECT id_contenido FROM ver_despues JOIN contenido USING (id_contenido) WHERE estado = \'activo\' AND usuario = ?');
         $ps->execute([$perfilKey]);
 
         $ids = [];
@@ -55,7 +56,7 @@ class VerDespuesDAO
             'SELECT c.id_contenido, c.titulo, c.genero, c.imagen_url
              FROM ver_despues v
              JOIN contenido c ON c.id_contenido = v.id_contenido
-             WHERE v.usuario = ?
+             WHERE c.estado = \'activo\' AND v.usuario = ?
              ORDER BY v.fecha_agregado DESC'
         );
         $ps->execute([$perfilKey]);

@@ -13,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $con = ConexionDB::getConexion();
             $ps  = $con->prepare(
-                'SELECT id, nombre, contrasena, password_salt FROM cliente WHERE correo = ?'
+                'SELECT id, nombre, contrasena, password_salt, verificado, rol FROM cliente WHERE correo = ?'
             );
             $ps->execute([$email]);
             $row = $ps->fetch();
@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $storedPass = (string) $row['contrasena'];
                 $storedSalt = $row['password_salt'] !== null ? (string) $row['password_salt'] : null;
 
-                if (!PasswordUtil::verificar($password, $storedPass, $storedSalt)) {
+                if (!PasswordUtil::verificar($password, $storedPass, $storedSalt) || !(int)$row['verificado']) {
                     $mensaje = 'Correo o contraseña incorrectos.';
                 } else {
                     $cliId = (int) $row['id'];
@@ -37,12 +37,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $upd->execute([$nuevoHash, $nuevoSalt, $cliId]);
                     }
 
+                    session_regenerate_id(true);
+                    $_SESSION = ['csrf' => bin2hex(random_bytes(32))];
                     $_SESSION['clienteId'] = $cliId;
                     $_SESSION['userEmail'] = $email;
                     $_SESSION['userName']  = (string) $row['nombre'];
 
                     // Primer login sin plan: elegir membresía antes de los perfiles
-                    if (MembresiaDAO::tieneMembresia($cliId)) {
+                    if ($row['rol'] === 'administrador') {
+                        header('Location: admin_peliculas.php');
+                    } elseif (MembresiaDAO::tieneMembresia($cliId)) {
                         header('Location: usuarios.php');
                     } else {
                         header('Location: membresia.php');

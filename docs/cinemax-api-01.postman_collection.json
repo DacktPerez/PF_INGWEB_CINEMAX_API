@@ -1,0 +1,321 @@
+{
+  "info": {
+    "name": "CINEMAX API 0.1 - ciclo administrador",
+    "description": "Importar y ejecutar en orden. Inicie el servicio aislado y defina baseUrl, email y password. Postman conserva la cookie PHPSESSID; el password es variable local, nunca se guarda en el archivo exportado.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:18951"
+    },
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "csrfToken",
+      "value": ""
+    },
+    {
+      "key": "id",
+      "value": ""
+    },
+    {
+      "key": "etag",
+      "value": ""
+    },
+    {
+      "key": "etagInitial",
+      "value": ""
+    },
+    {
+      "key": "titulo",
+      "value": "CINEMAX QA"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Iniciar sesión administrador",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "email",
+              "value": "{{email}}"
+            },
+            {
+              "key": "password",
+              "value": "{{password}}"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/login.php",
+        "description": "La contraseña se toma de la variable local de Postman y no se exporta."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('login completado', () => pm.expect(pm.response.code).to.be.oneOf([200, 302]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Obtener token CSRF",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/admin_peliculas.php"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('pantalla administrativa disponible', () => pm.response.to.have.status(200));",
+              "const m = pm.response.text().match(/<meta name=\"csrf-token\" content=\"([^\"]+)\"/);",
+              "pm.expect(m, 'token CSRF').to.not.be.null;",
+              "pm.collectionVariables.set('csrfToken', m[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Crear título",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrfToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"{{titulo}}\", \"genero\": \"Drama\", \"anio\": 2020, \"duracion\": 90,\n  \"imagen_url\": \"https://example.test/poster.jpg\", \"video_url\": \"https://example.test/video.mp4\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v1/peliculas"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('POST 201 + Location + ETag', () => pm.response.to.have.status(201));",
+              "const d = pm.response.json().data;",
+              "pm.collectionVariables.set('id', d.id);",
+              "pm.collectionVariables.set('etag', pm.response.headers.get('ETag'));",
+              "pm.collectionVariables.set('etagInitial', pm.response.headers.get('ETag'));",
+              "pm.test('Location apunta al id creado', () => pm.expect(pm.response.headers.get('Location')).to.include('/' + d.id));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Desactivar con versión vigente",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrfToken}}"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{etag}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"{{titulo}}\", \"genero\": \"Drama\", \"anio\": 2020, \"duracion\": 90,\n  \"imagen_url\": \"https://example.test/poster.jpg\", \"video_url\": null, \"estado\": \"inactivo\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v1/peliculas/{{id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('PUT 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('etag', pm.response.headers.get('ETag'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Edición antigua no reactiva",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrfToken}}"
+          },
+          {
+            "key": "If-Match",
+            "value": "{{etagInitial}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"{{titulo}}\", \"genero\": \"Drama\", \"anio\": 2020, \"duracion\": 90,\n  \"imagen_url\": \"https://example.test/poster.jpg\", \"estado\": \"activo\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v1/peliculas/{{id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('versión antigua = 412', () => pm.response.to.have.status(412));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/peliculas/{{id}}",
+        "header": []
+      },
+      "name": "6. Leer versión vigente para reactivar",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('detalle del administrador = 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('etag', pm.response.headers.get('ETag'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/v1/peliculas/{{id}}",
+        "body": {
+          "raw": "{\n  \"titulo\": \"{{titulo}}\", \"genero\": \"Drama\", \"anio\": 2020, \"duracion\": 90,\n  \"imagen_url\": \"https://example.test/poster.jpg\", \"estado\": \"activo\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          },
+          "mode": "raw"
+        },
+        "header": [
+          {
+            "value": "XMLHttpRequest",
+            "key": "X-Requested-With"
+          },
+          {
+            "value": "{{csrfToken}}",
+            "key": "X-CSRF-Token"
+          },
+          {
+            "value": "{{etag}}",
+            "key": "If-Match"
+          },
+          {
+            "value": "application/json",
+            "key": "Content-Type"
+          }
+        ]
+      },
+      "name": "7. Reactivar (video_url omitido queda NULL)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('reactivación = 200', () => pm.response.to.have.status(200));",
+              "pm.test('video_url queda null', () => pm.expect(pm.response.json().data.video_url).to.be.null);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Bajar título (repetir para comprobar idempotencia)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrfToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/peliculas/{{id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('DELETE 204 sin cuerpo', () => { pm.response.to.have.status(204); pm.expect(pm.response.text()).to.eql(''); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

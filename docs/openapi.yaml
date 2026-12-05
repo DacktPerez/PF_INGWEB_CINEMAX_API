@@ -1,0 +1,100 @@
+openapi: 3.0.3
+info:
+  title: CINEMAX API de películas
+  version: 0.1.0
+  description: API de catálogo mixto (películas y series). Las respuestas omiten video_url para visitantes.
+servers:
+  - url: /api/v1
+security: []
+paths:
+  /peliculas:
+    get:
+      operationId: listarPeliculas
+      security: []
+      summary: Listar títulos
+      parameters:
+        - { in: query, name: genero, schema: { type: string, enum: [Acción, Comedia, Terror, Drama, Ciencia Ficción, Animación, Aventura] } }
+        - { in: query, name: buscar, schema: { type: string, maxLength: 100 } }
+        - { in: query, name: orden, schema: { type: string, enum: [id, titulo, anio, duracion], default: id } }
+        - { in: query, name: direccion, schema: { type: string, enum: [asc, desc], default: asc } }
+        - { in: query, name: pagina, schema: { type: integer, minimum: 1, default: 1 } }
+        - { in: query, name: limite, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { in: query, name: estado, schema: { type: string, enum: [activo, inactivo, todos], default: activo } }
+      responses:
+        '200': { description: Listado y metadatos de paginación }
+        '401': { description: Se requiere sesión para listar estados no activos }
+        '403': { description: Se requiere administrador verificado }
+        '422': { description: Parámetro inválido }
+    post:
+      operationId: crearPelicula
+      summary: Crear título (administrador)
+      security: [{ cookieSession: [], csrf: [], requestedWith: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PeliculaEntrada' }
+      responses:
+        '201':
+          description: Creado
+          headers:
+            Location: { schema: { type: string } }
+            ETag: { schema: { type: string } }
+        '400': { description: JSON ilegible }
+        '403': { description: CSRF o permisos inválidos }
+        '422': { description: Datos inválidos }
+  /peliculas/{id}:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: obtenerPelicula
+      security: []
+      summary: Obtener metadatos de un título
+      responses:
+        '200': { description: Título encontrado }
+        '400': { description: ID inválido }
+        '404': { description: Inexistente o inactivo para público }
+    put:
+      operationId: reemplazarPelicula
+      summary: Reemplazar título completo (administrador)
+      security: [{ cookieSession: [], csrf: [], requestedWith: [] }]
+      parameters:
+        - { in: header, name: If-Match, required: true, schema: { type: string, example: '"3"' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PeliculaEntrada' }
+      responses:
+        '200': { description: Reemplazado; incluye nuevo ETag }
+        '400': { description: JSON o ID inválido }
+        '403': { description: CSRF o permisos inválidos }
+        '404': { description: No existe }
+        '412': { description: If-Match obsoleto }
+        '422': { description: Datos inválidos }
+    delete:
+      operationId: desactivarPelicula
+      summary: Desactivar título (administrador, idempotente)
+      security: [{ cookieSession: [], csrf: [], requestedWith: [] }]
+      responses:
+        '204': { description: 'Desactivado; respuesta sin cuerpo' }
+        '400': { description: ID inválido }
+        '403': { description: CSRF o permisos inválidos }
+        '404': { description: No existe }
+components:
+  securitySchemes:
+    cookieSession: { type: apiKey, in: cookie, name: PHPSESSID }
+    csrf: { type: apiKey, in: header, name: X-CSRF-Token }
+    requestedWith: { type: apiKey, in: header, name: X-Requested-With, description: Debe valer XMLHttpRequest }
+  schemas:
+    PeliculaEntrada:
+      type: object
+      required: [titulo, genero, anio, duracion, imagen_url]
+      properties:
+        titulo: { type: string, minLength: 1, maxLength: 150 }
+        genero: { type: string, enum: [Acción, Comedia, Terror, Drama, Ciencia Ficción, Animación, Aventura] }
+        anio: { type: integer, minimum: 1888 }
+        duracion: { type: integer, minimum: 1, maximum: 600 }
+        imagen_url: { type: string, format: uri, maxLength: 255 }
+        video_url: { type: string, nullable: true, format: uri, maxLength: 255 }
+        estado: { type: string, enum: [activo, inactivo], default: activo }

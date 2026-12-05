@@ -81,7 +81,7 @@ class ReporteDAO
                         p.minuto_actual, p.duracion_total, p.fecha_visto
                  FROM progreso p
                  JOIN contenido c ON c.id_contenido = p.id_contenido
-                 WHERE p.usuario = ?
+                 WHERE c.estado = \'activo\' AND p.usuario = ?
                  ORDER BY p.fecha_visto DESC'
             );
             $ps->execute([$perfilKey]);

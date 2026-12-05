@@ -1,34 +1,43 @@
-# CinemaxPlus
+# CINEMAX Plus
 
-Plataforma de streaming (estilo Netflix) hecha con **PHP 8 + Apache (XAMPP) + MySQL/MariaDB** (PDO).
+Plataforma académica de streaming en PHP 8 y MariaDB. La rama `api` añade la API JSON versionada y una pantalla administrativa para mantener el catálogo.
 
-## Funcionalidades
-- Registro directo e inicio de sesión con hash SHA-256 + salt (compatible con cuentas legacy en texto plano).
-- Membresías (Regular gratis / Premium con pago simulado y validación de tarjetas mediante **algoritmo de Luhn**).
-- Perfiles por cuenta (estilo Netflix); favoritos, "Ver más tarde" y progreso son **por perfil**.
-- Catálogo de 35 películas (5 por género) con filtro por género.
-- Reproductor de video HTML5 que guarda el avance y retoma donde quedaste.
-- Filas "Continuar viendo" (con barra de %) y "Ver más tarde" en el catálogo.
-- Reportes: avance de reproducción y cuenta (membresía + perfiles).
+## Ejecución aislada con Docker
 
-## Requisitos
-- PHP 8.1+ con extensión `pdo_mysql` (XAMPP)
-- MySQL 8 o MariaDB 10.4+ (XAMPP)
+Requiere Docker Compose. Cree `local-work/test.env` (no se versiona) con `DB_ROOT_PASSWORD`, `DB_PASSWORD` y `WEB_PORT=18951`; use secretos aleatorios. Arranque con:
 
-## Puesta en marcha rápida (XAMPP)
-1. Importar `database_mariadb.sql` en phpMyAdmin o MariaDB (crea la BD `cinemax_plus` completa con datos de prueba).
-2. Iniciar **Apache** y **MySQL** en el Panel de Control de XAMPP.
-3. Entrar a `http://localhost/PF_INGWEB_CINEMAX_API/` — usuario de prueba: `carlos@gmail.com` / `123456`.
-
-La conexión a BD se puede configurar con variables de entorno
-(`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`); por defecto usa `localhost:3306`, `cinemax_plus`, `root` sin contraseña.
-
-## Estructura
+```powershell
+docker compose -p cinemax01qa --env-file local-work/test.env up -d --build
 ```
-config/              Bootstrap de sesión, helpers y guardia de autenticación
-modelo/              Clases DAO y utilidades (PDO, PasswordUtil, TarjetaUtil)
-css/                 Estilos globales
-img/                 Avatares y fotos del equipo
-*.php                Páginas de la aplicación
-database_mariadb.sql Dump completo de la BD (esquema + datos de prueba)
+
+La base nueva carga `database_mariadb.sql` una sola vez al crear el volumen. No vuelva a importar esa semilla sobre datos existentes. Para una instalación anterior, haga copia de seguridad y aplique una sola vez `database/migrations/0.1.sql`; la migración conserva cuentas e historial. Revise años pendientes antes de exponer la API.
+
+Cree el primer administrador en la terminal del contenedor. El comando pide la contraseña por entrada estándar, nunca como argumento:
+
+```powershell
+docker compose -p cinemax01qa --env-file local-work/test.env exec web php config/crear_admin.php admin@ejemplo.test
 ```
+
+La contraseña debe tener al menos 16 caracteres. Las cuentas creadas por el registro normal reciben rol `cliente`.
+
+## API 0.1
+
+Base local: `http://127.0.0.1:18951/api/v1/peliculas`. Consulte [docs/openapi.yaml](docs/openapi.yaml) para contratos y respuestas. La pantalla administrativa se abre en `/admin_peliculas.php` con una cuenta administradora.
+
+Para una edición autenticada, conserve la cookie de sesión y envíe `X-Requested-With: XMLHttpRequest` y `X-CSRF-Token` (token de la sesión). `PUT` también requiere el `ETag` recibido mediante `If-Match`. `DELETE` es una baja lógica.
+
+## Verificación HTTP
+
+Con el contenedor activo, ejecute el smoke test público:
+
+```powershell
+./tests/api-smoke.ps1 -BaseUrl http://127.0.0.1:18951
+```
+
+El script comprueba listado, detalle, filtros, tipos JSON, errores de ruta/método y que SQL/archivos locales no se sirvan. Las operaciones administrativas requieren sesión y CSRF y se documentan en OpenAPI.
+
+## Referencias de datos
+
+La obra con ID 51 conserva el título `Toy Story`; su año corresponde a la película original (1995), verificado por IMDb `tt0114709`. La miniatura heredada apunta al tráiler de *Toy Story 5*. Se preserva esa URL existente por continuidad visual y porque el título almacenado es el dato canónico de esta versión.
+
+Importe `docs/cinemax-api-01.postman_collection.json` en Postman para el ciclo administrativo; ejecute `tests/api-smoke.ps1` para validar las rutas públicas y los bloqueos de archivos locales.

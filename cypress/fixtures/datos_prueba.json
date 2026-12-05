@@ -1,7 +1,7 @@
 {
   "usuario": {
-    "email": "carlos@gmail.com",
-    "pass": "123456"
+    "email": "cliente@example.test",
+    "pass": ""
   },
   "tarjetaValida": {
     "numero": "4111111111111111",

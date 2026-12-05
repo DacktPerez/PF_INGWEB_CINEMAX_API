@@ -1,0 +1,6 @@
+Options -Indexes
+<FilesMatch "(?i)(^\.|\.sql$|\.ya?ml$|\.env$|^Dockerfile$)">
+    Require all denied
+</FilesMatch>
+RewriteEngine On
+RewriteRule ^(?:local-work|database|tests|cypress|docs|\.git)(?:/|$) - [F]

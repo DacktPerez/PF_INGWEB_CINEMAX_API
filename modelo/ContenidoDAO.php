@@ -7,7 +7,7 @@ class ContenidoDAO
     {
         return self::ejecutar(
             'SELECT id_contenido, titulo, genero, imagen_url, video_url
-             FROM contenido ORDER BY genero, titulo'
+             FROM contenido WHERE estado = \'activo\' ORDER BY genero, titulo'
         );
     }
 
@@ -15,7 +15,7 @@ class ContenidoDAO
     {
         return self::ejecutar(
             'SELECT id_contenido, titulo, genero, imagen_url, video_url
-             FROM contenido WHERE genero = ? ORDER BY titulo',
+             FROM contenido WHERE estado = \'activo\' AND genero = ? ORDER BY titulo',
             $genero
         );
     }
@@ -25,7 +25,7 @@ class ContenidoDAO
         $con = ConexionDB::getConexion();
         $ps  = $con->prepare(
             'SELECT id_contenido, titulo, genero, imagen_url, video_url, duracion_min
-             FROM contenido WHERE id_contenido = ?'
+             FROM contenido WHERE estado = \'activo\' AND id_contenido = ?'
         );
         $ps->execute([$id]);
         $row = $ps->fetch();
@@ -45,7 +45,7 @@ class ContenidoDAO
     public static function getGeneros(): array
     {
         $con = ConexionDB::getConexion();
-        $st  = $con->query('SELECT DISTINCT genero FROM contenido ORDER BY genero');
+        $st  = $con->query('SELECT DISTINCT genero FROM contenido WHERE estado = \'activo\' ORDER BY genero');
         return $st->fetchAll(PDO::FETCH_COLUMN);
     }
 

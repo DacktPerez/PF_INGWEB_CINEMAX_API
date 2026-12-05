@@ -2,6 +2,9 @@
 declare(strict_types=1);
 
 if (session_status() === PHP_SESSION_NONE) {
+    ini_set('session.use_strict_mode', '1');
+    session_set_cookie_params(['httponly'=>true, 'samesite'=>'Lax', 'path'=>'/',
+        'secure'=>!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off']);
     session_start();
 }
 
@@ -47,9 +50,21 @@ function fmtFecha(?string $fecha): string
  * Guardia central de autenticación (equivalente a AuthFilter).
  * Devuelve el clienteId autenticado o redirige a login.php.
  */
+function cuentaActual(PDO $db): ?array
+{
+    if (empty($_SESSION['clienteId'])) {
+        return null;
+    }
+    $st = $db->prepare('SELECT id, rol, verificado FROM cliente WHERE id=?');
+    $st->execute([$_SESSION['clienteId']]);
+    return $st->fetch() ?: null;
+}
+
 function requerirLogin(): int
 {
-    if (!isset($_SESSION['clienteId']) || !is_numeric($_SESSION['clienteId'])) {
+    $cuenta = isset($_SESSION['clienteId']) ? cuentaActual(ConexionDB::getConexion()) : null;
+    if (!$cuenta || !(int)$cuenta['verificado']) {
+        $_SESSION = [];
         header('Location: login.php');
         exit;
     }

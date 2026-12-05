@@ -2,10 +2,13 @@
 declare(strict_types=1);
 require_once __DIR__ . '/config/bootstrap.php';
 
-requerirLogin();
+$clienteId = requerirLogin();
 
 $perfil = (string) ($_SESSION['perfilKey'] ?? '');
-if ($perfil === '') {
+$propio = ConexionDB::getConexion()->prepare('SELECT 1 FROM usuarios WHERE perfil_key=? AND cliente_id=?');
+$propio->execute([$perfil, $clienteId]);
+if (!$propio->fetchColumn()) {
+    unset($_SESSION['perfilKey'], $_SESSION['perfilNombre']);
     header('Location: usuarios.php');
     exit;
 }
@@ -17,20 +20,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'guard
         $idAjax        = (int) ($_POST['id'] ?? 0);
         $segundosVideo = (float) ($_POST['segundosVideo'] ?? 0);
         $duracionVideo = (float) ($_POST['duracionVideo'] ?? 0);
-        $duracionTotal = (int) ($_POST['duracionTotal'] ?? 0);
 
-        if ($idAjax <= 0) {
+
+        if ($idAjax <= 0 || $duracionVideo <= 0 || !is_finite($segundosVideo) || !is_finite($duracionVideo)) {
             throw new InvalidArgumentException('id inválido');
         }
 
         $pct = ($duracionVideo > 0) ? ($segundosVideo / $duracionVideo) : 0.0;
         $pct = max(0.0, min(1.0, $pct));
-        $minutoActual = (int) round($pct * $duracionTotal);
 
-        ProgresoDAO::guardar($perfil, $idAjax, $minutoActual, $duracionTotal);
+
+        ProgresoDAO::guardar($perfil, $clienteId, $idAjax, $pct);
         echo json_encode(['ok' => true]);
     } catch (Throwable $e) {
         error_log('reproductor.php guardar: ' . $e->getMessage());
+        http_response_code($e instanceof DomainException ? 404 : ($e instanceof InvalidArgumentException ? 400 : 500));
         echo json_encode(['ok' => false]);
     }
     exit;
@@ -56,7 +60,9 @@ if ($contenido === null) {
 }
 
 // Al entrar a reproducir, sale de "Ver más tarde" si estaba ahí
-VerDespuesDAO::quitar($perfil, $id);
+if ($contenido['video_url'] !== '') {
+    VerDespuesDAO::quitar($perfil, $id);
+}
 
 $duracionTotal      = (int) $contenido['duracion_min'];
 $minutoActualPrevio = 0;
@@ -102,14 +108,16 @@ $perfilNombre = (string) ($_SESSION['perfilNombre'] ?? '');
   </nav>
 
   <div class="player-wrap">
+    <?php if ($videoUrl === ''): ?><p>Video no disponible.</p><?php else: ?>
     <video id="player" class="player-video" controls autoplay src="<?= esc($videoUrl) ?>"></video>
+    <?php endif; ?>
     <h1 class="player-title"><?= esc($contenido['titulo']) ?></h1>
     <span class="player-genre"><?= esc($contenido['genero']) ?></span>
     <br>
     <a class="btn btn-outline player-back" href="repertorio.php?perfil=<?= $perfilEnc ?>">&larr; Volver al cat&aacute;logo</a>
   </div>
 
-  <script>
+  <?php if ($videoUrl !== ''): ?><script>
     const video = document.getElementById('player');
     const ID = <?= $id ?>;
     const DURACION_TOTAL = <?= $duracionTotal ?>;
@@ -144,7 +152,7 @@ $perfilNombre = (string) ($_SESSION['perfilNombre'] ?? '');
     video.addEventListener('pause', guardarAvance);
     video.addEventListener('ended', guardarAvance);
     window.addEventListener('beforeunload', guardarAvance);
-  </script>
+  </script><?php endif; ?>
 
 </body>
 </html>

@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'toggl
         $con = ConexionDB::getConexion();
         $ps  = $con->prepare('SELECT 1 FROM usuarios WHERE perfil_key = ? AND cliente_id = ?');
         $ps->execute([$pAjax, $clienteId]);
-        if (!$ps->fetch()) {
+        if (!$ps->fetch() || !ContenidoDAO::getById((int)$idStr)) {
             throw new RuntimeException('perfil no autorizado');
         }
         $esFav = FavoritoDAO::toggle($pAjax, (int) $idStr);
@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'verde
         $con = ConexionDB::getConexion();
         $ps  = $con->prepare('SELECT 1 FROM usuarios WHERE perfil_key = ? AND cliente_id = ?');
         $ps->execute([$pAjax, $clienteId]);
-        if (!$ps->fetch()) {
+        if (!$ps->fetch() || !ContenidoDAO::getById((int)$idStr)) {
             throw new RuntimeException('perfil no autorizado');
         }
         $enLista = VerDespuesDAO::toggle($pAjax, (int) $idStr);
