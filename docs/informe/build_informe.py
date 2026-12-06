@@ -101,12 +101,11 @@ th, td {
   border: 1px solid #b7d7c0;
   padding: 3px 4px;
   vertical-align: top;
-  word-break: break-word;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 thead { display: table-header-group; }
 tr { page-break-inside: avoid; }
-th:first-child, td:first-child { min-width: 2.1cm; }
+th:first-child, td:first-child { min-width: 1.3cm; }
 code {
   font-family: Consolas, "Courier New", monospace;
   font-size: 8pt;
