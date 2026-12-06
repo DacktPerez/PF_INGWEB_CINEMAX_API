@@ -3,191 +3,196 @@ skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Arial
 skinparam classAttributeIconSize 0
+skinparam nodesep 35
+skinparam ranksep 40
+hide empty methods
 skinparam class {
   BackgroundColor #FFFFFF
   BorderColor #2E7D32
   ArrowColor #1B5E20
   FontColor #1B5E20
 }
+skinparam package {
+  BorderColor #1B5E20
+  BackgroundColor #FAFFFA
+}
 
-title CinemaxPlus — Modelo de presentación (UWE)
+title CinemaxPlus - Modelo de presentación (UWE)
 
 package "Público" {
-  class "LandingUI" <<presentationClass>> {
-    menuPublico
-    textoTitulo
-    buttonRegistro
-    buttonLogin
-    imageVideo
-    textNoticias
-    anchorEquipo
+  class LandingUI <<presentationPage>> {
+    {field} <<menu>> menuPublico
+    {field} <<text>> tituloPrincipal
+    {field} <<button>> btnRegistro
+    {field} <<button>> btnLogin
+    {field} <<anchor>> linkPlanes
+    {field} <<video>> trailerDestacado
+    {field} <<text>> bloqueNoticias
+    {field} <<anchor>> linkEquipo
   }
 
-  class "LoginUI" <<presentationClass>> {
-    formLogin
-    inputCorreo
-    inputContrasena
-    buttonIngresar
-    anchorRegistro
+  class EquipoUI <<presentationPage>> {
+    {field} <<menu>> menuPublico
+    {field} <<list>> tarjetasIntegrantes
+    {field} <<text>> datosProyecto
+    {field} <<anchor>> linkPlanes
   }
 
-  class "RegistroUI" <<presentationClass>> {
-    formRegistro
-    inputNombre
-    inputCorreo
-    inputContrasena
-    inputConfirmar
-    buttonCrear
-    anchorLogin
+  class RegistroUI <<presentationPage>> {
+    {field} <<form>> formRegistro
+    {field} <<input>> campoNombre
+    {field} <<input>> campoCorreo
+    {field} <<input>> campoContrasena
+    {field} <<input>> campoConfirmar
+    {field} <<button>> btnCrearCuenta
+    {field} <<anchor>> linkLogin
+  }
+
+  class LoginUI <<presentationPage>> {
+    {field} <<form>> formLogin
+    {field} <<input>> campoCorreo
+    {field} <<input>> campoContrasena
+    {field} <<button>> btnIngresar
+    {field} <<anchor>> linkRegistro
   }
 }
 
 package "Suscripción" {
-  class "MembresiaUI" <<presentationClass>> {
-    cardsPlanes
-    buttonRegular
-    buttonPremium
-    anchorLogin
+  class MembresiaUI <<presentationPage>> {
+    {field} <<list>> tarjetasPlanes
+    {field} <<form>> formRegular
+    {field} <<form>> formPremium
+    {field} <<button>> btnRegular
+    {field} <<button>> btnPremium
+    {field} <<anchor>> linkVolver
   }
 
-  class "PagoUI" <<presentationClass>> {
-    formPago
-    inputTarjeta
-    inputTitular
-    inputExpiracion
-    inputCvv
-    buttonPagar
-    textEstado
+  class PagoUI <<presentationPage>> {
+    {field} <<form>> formPago
+    {field} <<input>> campoTarjeta
+    {field} <<input>> campoTitular
+    {field} <<input>> campoExpiracion
+    {field} <<input>> campoCvv
+    {field} <<button>> btnValidarPago
+    {field} <<text>> estadoLuhn
+    {field} <<anchor>> linkPlanes
   }
 }
 
 package "Cliente" {
-  class "PerfilesUI" <<presentationClass>> {
-    listPerfiles
-    buttonAgregar
-    formPerfil
-    inputNombrePerfil
-    selectGenero
-    radioAvatar
-    buttonEliminar
-    anchorMisDatos
+  class PerfilesUI <<presentationPage>> {
+    {field} <<list>> listaPerfiles
+    {field} <<button>> btnAgregarPerfil
+    {field} <<form>> modalNuevoPerfil
+    {field} <<input>> campoNombrePerfil
+    {field} <<select>> selectorGenero
+    {field} <<input>> selectorAvatar
+    {field} <<button>> btnEliminarPerfil
+    {field} <<anchor>> linkMisDatos
+    {field} <<anchor>> linkCerrarSesion
   }
 
-  class "CatalogoUI" <<presentationClass>> {
-    menuCliente
-    imageHero
-    listCarruseles
-    queryGenero
-    buttonFavorito
-    buttonVerDespues
-    buttonReproducir
-    progressBar
+  class CatalogoUI <<presentationPage>> {
+    {field} <<menu>> menuCliente
+    {field} <<image>> bannerHero
+    {field} <<query>> filtroGenero
+    {field} <<list>> carruselesContenido
+    {field} <<button>> btnFavorito
+    {field} <<button>> btnVerDespues
+    {field} <<button>> btnReproducir
+    {field} <<text>> barraAvance
   }
 
-  class "FavoritosUI" <<presentationClass>> {
-    menuCliente
-    listFavoritos
-    buttonReproducir
-    buttonQuitar
-    textContador
+  class FavoritosUI <<presentationPage>> {
+    {field} <<menu>> menuCliente
+    {field} <<list>> grillaFavoritos
+    {field} <<button>> btnReproducir
+    {field} <<button>> btnQuitar
+    {field} <<text>> contadorFavoritos
   }
 
-  class "ReproductorUI" <<presentationClass>> {
-    menuCliente
-    videoPlayer
-    textTitulo
-    textGenero
-    anchorVolver
+  class ReproductorUI <<presentationPage>> {
+    {field} <<menu>> menuCliente
+    {field} <<video>> reproductorHtml5
+    {field} <<text>> tituloYGenero
+    {field} <<anchor>> linkVolverCatalogo
   }
 
-  class "ReporteAvanceUI" <<presentationClass>> {
-    menuCliente
-    cardsResumen
-    listAvance
-    progressBar
-    textPorcentaje
+  class ReporteAvanceUI <<presentationPage>> {
+    {field} <<menu>> menuCliente
+    {field} <<list>> tarjetasResumen
+    {field} <<list>> listaProgreso
+    {field} <<text>> barraPorcentaje
   }
 
-  class "ReporteCuentaUI" <<presentationClass>> {
-    menuCliente
-    cardsResumen
-    tableMembresias
-    tablePerfiles
-    buttonEditarDatos
+  class ReporteCuentaUI <<presentationPage>> {
+    {field} <<menu>> menuCliente
+    {field} <<list>> tarjetasResumen
+    {field} <<table>> tablaMembresias
+    {field} <<table>> tablaPerfiles
+    {field} <<anchor>> linkEditarDatos
+    {field} <<anchor>> linkCerrarSesion
   }
 
-  class "PerfilUI" <<presentationClass>> {
-    formCuenta
-    inputNombre
-    inputCorreo
-    inputActual
-    inputNueva
-    inputConfirmar
-    buttonGuardar
-    anchorVolver
+  class PerfilUI <<presentationPage>> {
+    {field} <<form>> formCuenta
+    {field} <<input>> campoNombre
+    {field} <<input>> campoCorreo
+    {field} <<input>> campoClaveActual
+    {field} <<input>> campoClaveNueva
+    {field} <<input>> campoConfirmar
+    {field} <<button>> btnGuardar
+    {field} <<anchor>> linkVolver
   }
 }
 
 package "Administración" {
-  class "AdminCatalogoUI" <<presentationClass>> {
-    formBusqueda
-    listTitulos
-    buttonEditar
-    buttonDesactivar
-    formEditor
-    inputTitulo
-    selectGenero
-    inputAnio
-    inputDuracion
-    inputImagen
-    inputVideo
-    selectEstado
-    buttonGuardar
-    buttonNuevo
+  class AdminCatalogoUI <<presentationPage>> {
+    {field} <<menu>> menuAdmin
+    {field} <<form>> formBusqueda
+    {field} <<list>> listaTitulos
+    {field} <<button>> btnEditar
+    {field} <<button>> btnDesactivar
+    {field} <<form>> formEditor
+    {field} <<input>> camposPelicula
+    {field} <<button>> btnGuardar
+    {field} <<button>> btnNuevo
+    {field} <<anchor>> linkMisDatos
   }
 
   class "API v1" as API <<processClass>> {
-    GET /peliculas
-    GET /peliculas/{id}
-    POST /peliculas
-    PUT /peliculas/{id}
-    DELETE /peliculas/{id}
+    {field} GET /api/v1/peliculas
+    {field} GET /api/v1/peliculas/{id}
+    {field} POST /api/v1/peliculas
+    {field} PUT /api/v1/peliculas/{id}
+    {field} DELETE /api/v1/peliculas/{id}
   }
 }
 
-LandingUI --> LoginUI : anchorLogin
-LandingUI --> RegistroUI : anchorRegistro
-RegistroUI --> LoginUI : buttonCrear
-LoginUI --> MembresiaUI : sin membresía
+LandingUI --> LoginUI : btnLogin
+LandingUI --> RegistroUI : btnRegistro
+LandingUI --> EquipoUI : linkEquipo
+LandingUI --> MembresiaUI : linkPlanes
+RegistroUI --> LoginUI : btnCrearCuenta
+LoginUI --> MembresiaUI : sin plan
 LoginUI --> PerfilesUI : cliente
-LoginUI --> AdminCatalogoUI : administrador
-MembresiaUI --> PagoUI : buttonPremium
+LoginUI --> AdminCatalogoUI : admin
+MembresiaUI --> PagoUI : btnPremium
+MembresiaUI --> PerfilesUI : btnRegular
 PagoUI --> PerfilesUI : pago exitoso
-PerfilesUI --> CatalogoUI : listPerfiles
+PerfilesUI --> CatalogoUI : listaPerfiles
+PerfilesUI --> PerfilUI : linkMisDatos
 CatalogoUI --> FavoritosUI : menuCliente
-CatalogoUI --> ReproductorUI : buttonReproducir
+CatalogoUI --> ReproductorUI : btnReproducir
 CatalogoUI --> ReporteAvanceUI : menuCliente
 CatalogoUI --> ReporteCuentaUI : menuCliente
-ReporteCuentaUI --> PerfilUI : buttonEditarDatos
-PerfilUI --> ReporteCuentaUI : anchorVolver
+ReporteCuentaUI --> PerfilUI : linkEditarDatos
+AdminCatalogoUI --> PerfilUI : linkMisDatos
 AdminCatalogoUI --> API : fetch JSON
 
-legend right
-  **Elementos de interacción**
-  menu* : menú de navegación
-  form* : formulario
-  input* : campo de entrada
-  select* : lista desplegable
-  radio* : opción
-  button* : botón
-  anchor* : enlace
-  list* : lista
-  table* : tabla
-  text* : texto
-  image* : imagen
-  video* : reproductor
-  query* : filtro
-  progress* : barra de avance
+legend bottom
+  **Estereotipos de presentación UWE:**
+  <<presentationPage>>: pantalla; <<menu>>: navegación; <<form>>: formulario con CSRF; <<input>>/<<select>>: entrada; <<button>>: acción; <<anchor>>: enlace; <<list>>/<<table>>: colección; <<video>>/<<image>>/<<text>>: contenido multimedia; <<query>>: filtro.
 endlegend
 
 @enduml

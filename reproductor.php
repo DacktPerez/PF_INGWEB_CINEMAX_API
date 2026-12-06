@@ -5,9 +5,7 @@ require_once __DIR__ . '/config/bootstrap.php';
 $clienteId = requerirLogin();
 
 $perfil = (string) ($_SESSION['perfilKey'] ?? '');
-$propio = ConexionDB::getConexion()->prepare('SELECT 1 FROM usuarios WHERE perfil_key=? AND cliente_id=?');
-$propio->execute([$perfil, $clienteId]);
-if (!$propio->fetchColumn()) {
+if ($perfil === '' || !PerfilDAO::perteneceACliente($perfil, $clienteId)) {
     unset($_SESSION['perfilKey'], $_SESSION['perfilNombre']);
     header('Location: usuarios.php');
     exit;
@@ -16,6 +14,11 @@ if (!$propio->fetchColumn()) {
 // ── AJAX: guardar avance ─────────────────────────────────────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'guardar') {
     header('Content-Type: application/json; charset=UTF-8');
+    if (!verificarCsrf()) {
+        http_response_code(403);
+        echo json_encode(['ok' => false, 'error' => 'Solicitud inválida']);
+        exit;
+    }
     try {
         $idAjax        = (int) ($_POST['id'] ?? 0);
         $segundosVideo = (float) ($_POST['segundosVideo'] ?? 0);
@@ -81,6 +84,7 @@ $perfilNombre = (string) ($_SESSION['perfilNombre'] ?? '');
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="<?= esc(csrfToken()) ?>">
   <title>CinemaxPlus &ndash; <?= esc($contenido['titulo']) ?></title>
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="stylesheet" href="css/estilos_cinemax.css">
@@ -97,10 +101,12 @@ $perfilNombre = (string) ($_SESSION['perfilNombre'] ?? '');
   <nav class="navbar">
     <a href="repertorio.php" class="cinemax-logo" aria-label="CinemaxPlus"></a>
     <div class="nav-links">
-      <a href="repertorio.php">Inicio</a>
-      <a href="favoritos.php">Mis Favoritos</a>
+      <a href="repertorio.php?perfil=<?= $perfilEnc ?>">Inicio</a>
+      <a href="favoritos.php?perfil=<?= $perfilEnc ?>">Mis Favoritos</a>
       <a href="reporte_avance.php">Mi Avance</a>
       <a href="reporte_cuenta.php">Mi Cuenta</a>
+      <a href="membresia.php">Membres&iacute;a</a>
+      <a href="contactanos.php">Nuestro Equipo</a>
     </div>
     <button class="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false">&#9776;</button>
     <a href="usuarios.php" class="user-icon" title="Cambiar perfil">
@@ -123,6 +129,7 @@ $perfilNombre = (string) ($_SESSION['perfilNombre'] ?? '');
     const ID = <?= $id ?>;
     const DURACION_TOTAL = <?= $duracionTotal ?>;
     const MINUTO_PREVIO = <?= $minutoActualPrevio ?>;
+    const CSRF_TOKEN = '<?= escJs(csrfToken()) ?>';
 
     video.addEventListener('loadedmetadata', () => {
         if (MINUTO_PREVIO > 0 && DURACION_TOTAL > 0 && video.duration) {
@@ -135,6 +142,7 @@ $perfilNombre = (string) ($_SESSION['perfilNombre'] ?? '');
         if (!video.duration) return;
         const body = new URLSearchParams({
             action: 'guardar',
+            csrf_token: CSRF_TOKEN,
             id: ID,
             segundosVideo: video.currentTime,
             duracionVideo: video.duration,

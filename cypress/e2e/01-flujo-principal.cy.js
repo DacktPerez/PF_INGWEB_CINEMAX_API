@@ -38,18 +38,21 @@ describe('Flujo principal del cliente', () => {
         cy.url().should('include', 'reproductor.php?id=');
         cy.get('video#player').should('exist');
 
-        cy.request({
-            method: 'POST',
-            url: '/reproductor.php',
-            form: true,
-            body: {
-                action: 'guardar',
-                id: 1,
-                segundosVideo: 60,
-                duracionVideo: 120,
-                duracionTotal: 120,
-            },
-        }).its('body').should('deep.equal', { ok: true });
+        cy.get('meta[name="csrf-token"]').invoke('attr', 'content').then((csrf) => {
+            cy.request({
+                method: 'POST',
+                url: '/reproductor.php',
+                form: true,
+                body: {
+                    action: 'guardar',
+                    csrf_token: csrf,
+                    id: 1,
+                    segundosVideo: 60,
+                    duracionVideo: 120,
+                    duracionTotal: 120,
+                },
+            }).its('body').should('deep.equal', { ok: true });
+        });
 
         cy.visit('/reporte_avance.php');
         cy.contains('Mi avance de reproducción').should('be.visible');

@@ -3,6 +3,8 @@ skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Arial
 skinparam componentStyle rectangle
+skinparam nodesep 35
+skinparam ranksep 45
 skinparam component {
   BackgroundColor #E8F5E9
   BorderColor #2E7D32
@@ -17,28 +19,32 @@ skinparam arrow {
   FontColor #1B5E20
 }
 
-title CinemaxPlus — Modelo de navegación (UWE)
+title CinemaxPlus - Modelo de navegación (UWE)
 
 package "Público" {
   component "Landing\n(index.php)" as Landing <<navigationClass>>
+  component "Menú público" as MenuPub <<menu>>
   component "Login\n(login.php)" as Login <<navigationClass>>
   component "Registro\n(registro.php)" as Registro <<navigationClass>>
   component "Planes\n(membresia.php)" as Planes <<navigationClass>>
   component "Equipo\n(contactanos.php)" as Equipo <<navigationClass>>
 }
 
+package "Suscripción" {
+  component "Pago Premium\n(pago.php)" as Pago <<navigationClass>>
+}
+
 package "Cliente" {
   component "Selección de perfiles\n(usuarios.php)" as Perfiles <<navigationClass>>
+  component "Menú cliente" as MenuCli <<menu>>
   component "Catálogo\n(repertorio.php)" as Catalogo <<navigationClass>>
-  component "Favoritos\n(favoritos.php)" as Favoritos <<navigationClass>>
+  component "Índice por género" as IndiceCat <<index>>
+  component "Filtro de género" as QueryGen <<query>>
   component "Reproductor\n(reproductor.php)" as Reproductor <<navigationClass>>
+  component "Favoritos\n(favoritos.php)" as Favoritos <<navigationClass>>
   component "Reporte de avance\n(reporte_avance.php)" as Avance <<navigationClass>>
   component "Reporte de cuenta\n(reporte_cuenta.php)" as Cuenta <<navigationClass>>
   component "Mis datos\n(perfil.php)" as MiPerfil <<navigationClass>>
-}
-
-package "Suscripción" {
-  component "Pago Premium\n(pago.php)" as Pago <<navigationClass>>
 }
 
 package "Administración" {
@@ -46,44 +52,48 @@ package "Administración" {
   component "API v1\n(/api/v1/peliculas)" as API <<processClass>>
 }
 
-Landing --> Login : "Iniciar sesión"
-Landing --> Registro : "Regístrate"
-Landing --> Planes : "Ver planes"
-Landing --> Equipo : "Nuestro equipo"
+Landing --> MenuPub
+MenuPub --> Login : "Iniciar sesión"
+MenuPub --> Registro : "Regístrate"
+MenuPub --> Planes : "Ver planes"
+MenuPub --> Equipo : "Nuestro equipo"
+
 Registro --> Login : "Cuenta creada"
 Login --> Planes : "Sin membresía"
-Login --> Perfiles : "Cliente con membresía"
-Login --> AdminPanel : "Rol administrador"
+Login --> Perfiles : "Cliente con plan"
+Login --> AdminPanel : "Administrador"
+
 Planes --> Pago : "Elegir Premium"
+Planes --> Perfiles : "Elegir Regular"
 Pago --> Perfiles : "Pago exitoso"
+
 Perfiles --> Catalogo : "Elegir perfil"
-Catalogo --> Favoritos : "Menú"
-Catalogo --> Reproductor : "Clic en título"
-Catalogo --> Avance : "Menú"
-Catalogo --> Cuenta : "Menú"
+Perfiles --> MiPerfil : "Datos de mi cuenta"
+
+Catalogo --> IndiceCat
+Catalogo --> QueryGen
+IndiceCat --> Reproductor : "Seleccionar título"
+Catalogo --> MenuCli
+
+MenuCli --> Favoritos : "Mis favoritos"
+MenuCli --> Avance : "Mi avance"
+MenuCli --> Cuenta : "Mi cuenta"
+MenuCli --> Planes : "Membresía"
+MenuCli --> Equipo : "Nuestro equipo"
+MenuCli --> Perfiles : "Cambiar perfil"
+MenuCli --> Login : "Cerrar sesión (logout.php)"
+
 Cuenta --> MiPerfil : "Editar mis datos"
-MiPerfil --> Cuenta : "Volver"
-AdminPanel --> API : "fetch JSON"
-Catalogo ..> API : "No consume; usa DAOs"
+MiPerfil --> Cuenta : "Volver (cliente)"
+MiPerfil --> AdminPanel : "Volver (admin)"
 
-note right of Landing
-  Visitante.
-  Información pública sin sesión.
-end note
+AdminPanel --> MiPerfil : "Mis datos"
+AdminPanel --> API : "fetch JSON (CRUD)"
 
-note right of Catalogo
-  Cliente.
-  <<index>> catálogo y <<query>> filtro por género.
-end note
-
-note right of AdminPanel
-  Administrador verificado.
-  CSRF en escrituras y ETag en PUT.
-end note
-
-note bottom of API
-  GET colección/detalle, POST, PUT y DELETE lógico.
-  La pantalla administrativa es la que consume la API.
-end note
+legend bottom
+  **Convenciones UWE:**
+  - <<navigationClass>>: vista navegable; <<menu>>: barra de navegación; <<index>>: listado de elementos; <<query>>: filtrado por parámetro; <<processClass>>: servicio API.
+  - El catálogo del cliente consulta el servidor mediante DAOs; el panel administrativo consume la API JSON (/api/v1/peliculas) con CSRF y ETag.
+endlegend
 
 @enduml

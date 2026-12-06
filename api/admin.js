@@ -14,12 +14,11 @@ async function api(path, method = 'GET', data, version) {
     const res = await fetch('api/v1/peliculas' + path, {method, headers, body: JSON.stringify(data)});
     if (res.status === 204) return;
     const body = await res.json();
-    if (res.status === 401) location.assign('login.php');
+    if (res.status === 401) {
+        location.assign('login.php');
+        return;
+    }
     if (!res.ok) {
-        if (res.status === 403 && method !== 'GET') {
-            const auth = await fetch('api/v1/peliculas?estado=todos&limite=1');
-            if (auth.status === 401) location.assign('login.php');
-        }
         const detalles = Object.entries(body.error.details || {}).map(([k,v]) => k + ': ' + v);
         throw Error([body.error.message, ...detalles].join(' '));
     }

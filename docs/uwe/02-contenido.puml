@@ -3,102 +3,95 @@ skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Arial
 skinparam classAttributeIconSize 0
+skinparam nodesep 60
+skinparam ranksep 55
+hide empty methods
 skinparam class {
   BackgroundColor #FFFFFF
   BorderColor #2E7D32
   ArrowColor #1B5E20
   FontColor #1B5E20
 }
+skinparam package {
+  BorderColor #1B5E20
+  BackgroundColor #FAFFFA
+}
 
-title CinemaxPlus — Modelo de contenido (UWE)
+title CinemaxPlus - Modelo de contenido (UWE)
 
 package "Dominio CinemaxPlus" {
 
   class Cliente <<entity>> {
-    id : int <<PK>>
-    correo : varchar(100) <<unique>>
-    contrasena : varchar(255)
-    nombre : varchar(100)
-    fecha_registro : timestamp
-    verificado : tinyint(1)
-    rol : enum(cliente, administrador)
+    {field} id : Integer
+    {field} correo : String
+    {field} contrasena : String
+    {field} nombre : String
+    {field} fechaRegistro : DateTime
+    {field} verificado : Boolean
+    {field} rol : RolCuenta
   }
 
   class Perfil <<entity>> {
-    perfil_key : varchar(150) <<PK>>
-    cliente_id : int <<FK>>
-    nombre : varchar(50)
-    cat_fav : varchar(50)
-    avatar : varchar(255)
-  }
-
-  class Contenido <<entity>> {
-    id_contenido : int <<PK>>
-    titulo : varchar(150)
-    genero : varchar(50)
-    anio : smallint
-    duracion_min : int
-    imagen_url : varchar(255)
-    video_url : varchar(255)
-    estado : enum(activo, inactivo)
-    version : int
+    {field} perfilKey : String
+    {field} nombre : String
+    {field} categoriaFavorita : String
+    {field} avatar : String
   }
 
   class Membresia <<entity>> {
-    id : int <<PK>>
-    cliente_id : int <<FK>>
-    tipo : enum(regular, premium)
-    fecha_inicio : datetime
-    fecha_vencimiento : datetime
+    {field} id : Integer
+    {field} tipo : TipoPlan
+    {field} fechaInicio : DateTime
+    {field} fechaVencimiento : DateTime
   }
 
-  class Favorito <<entity>> {
-    id_fav : int <<PK>>
-    usuario : varchar(150) <<FK>>
-    id_contenido : int <<FK>>
-    fecha_agregado : timestamp
-  }
-
-  class Progreso <<entity>> {
-    id_progreso : int <<PK>>
-    usuario : varchar(150) <<FK>>
-    id_contenido : int <<FK>>
-    minuto_actual : int
-    duracion_total : int
-    fecha_visto : timestamp
+  class Contenido <<entity>> {
+    {field} idContenido : Integer
+    {field} titulo : String
+    {field} genero : String
+    {field} anio : Integer
+    {field} duracionMin : Integer
+    {field} imagenUrl : String
+    {field} videoUrl : String
+    {field} estado : EstadoContenido
+    {field} version : Integer
   }
 
   class VerDespues <<entity>> {
-    id_ver_despues : int <<PK>>
-    usuario : varchar(150) <<FK>>
-    id_contenido : int <<FK>>
-    fecha_agregado : timestamp
+    {field} idVerDespues : Integer
+    {field} fechaAgregado : DateTime
+  }
+
+  class Progreso <<entity>> {
+    {field} idProgreso : Integer
+    {field} minutoActual : Integer
+    {field} duracionTotal : Integer
+    {field} fechaVisto : DateTime
+  }
+
+  class Favorito <<entity>> {
+    {field} idFav : Integer
+    {field} fechaAgregado : DateTime
   }
 }
 
 Cliente "1" -- "0..*" Perfil : tiene
 Cliente "1" -- "0..*" Membresia : contrata
-Perfil "1" -- "0..*" Favorito : guarda
-Perfil "1" -- "0..*" Progreso : avanza
+
 Perfil "1" -- "0..*" VerDespues : marca
-Contenido "1" -- "0..*" Favorito : es favorito
-Contenido "1" -- "0..*" Progreso : registra
-Contenido "1" -- "0..*" VerDespues : es pendiente
+Perfil "1" -- "0..*" Progreso : registra avance
+Perfil "1" -- "0..*" Favorito : guarda
 
-note right of Perfil
-  Tabla `usuarios`.
-  Representa el perfil de streaming,
-  no la cuenta de acceso.
-end note
+Contenido "1" -- "0..*" VerDespues : pendiente en
+Contenido "1" -- "0..*" Progreso : visto en
+Contenido "1" -- "0..*" Favorito : favorito en
 
-note bottom of Contenido
-  La baja es lógica: estado = 'inactivo'.
-  Conserva favoritos, avance e historial.
-end note
-
-note bottom of Membresia
-  Una sola membresía premium vigente
-  por cliente; el historial se conserva.
-end note
+legend bottom
+  **Reglas del dominio y correspondencia física (MariaDB):**
+  - Perfil corresponde a la tabla usuarios (perfiles de streaming de una cuenta Cliente; borrado en cascada).
+  - Contenido aplica baja lógica (estado = inactivo) y versión entera para concurrencia optimista (ETag / If-Match).
+  - Membresia conserva historial; solo se permite una suscripción Premium vigente por Cliente.
+  - Enumeraciones: RolCuenta {cliente, administrador}, TipoPlan {regular, premium}, EstadoContenido {activo, inactivo}.
+endlegend
 
 @enduml

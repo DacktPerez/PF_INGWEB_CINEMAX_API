@@ -83,13 +83,13 @@ La pantalla `admin_peliculas.php` es la que consume la API con `fetch`; el catá
 
 | Pantalla | Visitante | Cliente | Administrador |
 |---|---|---|---|
-| Portada, planes, equipo | ✅ | ✅ | ✅ |
-| Login / registro | ✅ | — | — |
-| Perfiles, catálogo, reproductor | — | ✅ | — |
-| Favoritos, Ver más tarde, reportes | — | ✅ | — |
-| Mis datos | — | ✅ | ✅ |
-| Panel de catálogo | — | — | ✅ |
-| API de escritura | — | — | ✅ |
+| Portada, planes, equipo | Sí | Sí | Sí |
+| Login / registro | Sí | No | No |
+| Pago Premium, perfiles, catálogo, reproductor | No | Sí | No |
+| Favoritos, Ver más tarde, reportes | No | Sí | No |
+| Mis datos | No | Sí | Sí |
+| Panel de catálogo | No | No | Sí |
+| API de escritura | No | No | Sí |
 
 ## 6. Correspondencia con los prototipos
 

@@ -1,16 +1,17 @@
 @startmindmap
 skinparam backgroundColor #FFFFFF
 skinparam defaultFontName Arial
-title CinemaxPlus — Mapa del sitio
+title CinemaxPlus - Mapa del sitio
 
 * CinemaxPlus
 ** Público
 *** Portada (index.php)
-*** Planes (membresia.php)
+*** Planes de membresía (membresia.php)
 *** Nuestro equipo (contactanos.php)
 *** Iniciar sesión (login.php)
 *** Registro (registro.php)
-** Cliente
+** Cliente autenticado
+*** Pago Premium simulado (pago.php)
 *** Selección de perfiles (usuarios.php)
 *** Catálogo (repertorio.php)
 *** Reproductor (reproductor.php)
@@ -18,10 +19,13 @@ title CinemaxPlus — Mapa del sitio
 *** Mi avance (reporte_avance.php)
 *** Mi cuenta (reporte_cuenta.php)
 *** Mis datos (perfil.php)
+*** Cerrar sesión (logout.php)
 ** Administrador
 *** Panel de catálogo (admin_peliculas.php)
+*** Mis datos (perfil.php)
+*** Cerrar sesión (logout.php)
+** Servicios (API JSON)
 *** API v1 (/api/v1/peliculas)
-** Servicios
-*** API pública: GET colección y detalle
-*** API administrativa: POST, PUT y DELETE lógico
+**** Público: GET colección y GET detalle
+**** Administrador: POST, PUT (ETag) y DELETE lógico
 @endmindmap

@@ -23,7 +23,11 @@ Cypress.Commands.add('seleccionarPerfil', (perfil = '1_carlos') => {
     cy.get('.hero-title').should('be.visible');
 });
 
-Cypress.Commands.add('obtenerCsrf', () => {
-    cy.visit('/admin_peliculas.php');
+Cypress.Commands.add('obtenerCsrfPagina', (ruta) => {
+    cy.visit(ruta);
     return cy.get('meta[name="csrf-token"]').invoke('attr', 'content');
+});
+
+Cypress.Commands.add('obtenerCsrf', () => {
+    return cy.obtenerCsrfPagina('/admin_peliculas.php');
 });

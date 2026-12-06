@@ -69,27 +69,29 @@ h1 {
 h2 {
   font-size: 13pt;
   color: #146c43;
-  margin: 14px 0 6px;
+  margin: 11px 0 5px;
   border-left: 4px solid #198754;
   padding-left: 7px;
   page-break-after: avoid;
+  break-after: avoid;
 }
 h3 {
-  font-size: 11pt;
+  font-size: 10.5pt;
   color: #1f2a24;
-  margin: 11px 0 4px;
+  margin: 9px 0 4px;
   page-break-after: avoid;
+  break-after: avoid;
 }
-ul, ol { margin: 4px 0 8px 18px; padding: 0; }
-li { margin-bottom: 3px; }
+ul, ol { margin: 3px 0 7px 18px; padding: 0; }
+li { margin-bottom: 2px; }
 strong { color: #164a32; }
 a { color: #146c43; text-decoration: none; }
 table {
   width: 100%;
   border-collapse: collapse;
-  margin: 6px 0 10px;
-  font-size: 7.6pt;
-  line-height: 1.3;
+  margin: 5px 0 8px;
+  font-size: 7.5pt;
+  line-height: 1.28;
 }
 th {
   background: #e8f5e9;
@@ -135,7 +137,7 @@ img {
   border: 1px solid #cfded4;
 }
 img.wide { width: 100%; height: auto; }
-img.tall { max-height: 22cm; width: auto; }
+img.tall { max-height: 18.5cm; width: auto; }
 img.narrow { max-width: 9cm; }
 .caption {
   font-size: 7.8pt;

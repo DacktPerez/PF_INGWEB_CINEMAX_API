@@ -3,6 +3,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/config/bootstrap.php';
 
 $mensaje = null;
+$email   = '';
+$nombre  = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email  = trim((string) ($_POST['email'] ?? ''));
@@ -21,22 +23,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $mensaje = 'Las contraseñas no coinciden.';
     } else {
         try {
-            $con     = ConexionDB::getConexion();
-            $psCheck = $con->prepare('SELECT COUNT(*) FROM cliente WHERE correo = ?');
-            $psCheck->execute([$email]);
-
-            if ((int) $psCheck->fetchColumn() > 0) {
+            if (ClienteDAO::existeCorreo($email)) {
                 $mensaje = 'El correo ya está registrado.';
             } else {
-                $salt  = PasswordUtil::generarSalt();
-                $hash  = PasswordUtil::hash($pass1, $salt);
-                $psIns = $con->prepare(
-                    'INSERT INTO cliente (correo, contrasena, password_salt, nombre, verificado, token_verificacion)
-                     VALUES (?, ?, ?, ?, 1, NULL)'
-                );
-                $psIns->execute([$email, $hash, $salt, $nombre]);
-
-                if ($psIns->rowCount() > 0) {
+                $hash = PasswordUtil::hashSeguro($pass1);
+                if (ClienteDAO::crear($email, $hash, null, $nombre)) {
                     header('Location: login.php?registrado=1');
                     exit;
                 }
@@ -92,14 +83,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <!-- Nombre -->
       <div class="form-group">
         <label for="name">Nombre completo</label>
-        <input type="text" id="name" name="name" placeholder="Tu nombre" required>
+        <input type="text" id="name" name="name" placeholder="Tu nombre" value="<?= esc($nombre) ?>" required>
         <div class="error-message" id="name-error">Por favor ingresa tu nombre</div>
       </div>
 
       <!-- Correo -->
       <div class="form-group">
         <label for="email">Correo electr&oacute;nico</label>
-        <input type="email" id="email" name="email" placeholder="correo@ejemplo.com" required>
+        <input type="email" id="email" name="email" placeholder="correo@ejemplo.com" value="<?= esc($email) ?>" required>
         <div class="error-message" id="email-error">Ingresa un correo v&aacute;lido</div>
       </div>
 

@@ -3,6 +3,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/config/bootstrap.php';
 
 $mensaje    = null;
+$email      = '';
 $registrado = ($_GET['registrado'] ?? '') === '1';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -14,12 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         && mb_strlen($password, 'UTF-8') >= 6
         && mb_strlen($password, 'UTF-8') <= 100) {
         try {
-            $con = ConexionDB::getConexion();
-            $ps  = $con->prepare(
-                'SELECT id, nombre, contrasena, password_salt, verificado, rol FROM cliente WHERE correo = ?'
-            );
-            $ps->execute([$email]);
-            $row = $ps->fetch();
+            $row = ClienteDAO::buscarPorCorreo($email);
 
             if ($row) {
                 $storedPass = (string) $row['contrasena'];
@@ -30,14 +26,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
                     $cliId = (int) $row['id'];
 
-                    // Auto-migración: si la cuenta está en texto plano, la re-hasheamos
-                    if (PasswordUtil::esLegacy($storedSalt, $storedPass)) {
-                        $nuevoSalt = PasswordUtil::generarSalt();
-                        $nuevoHash = PasswordUtil::hash($password, $nuevoSalt);
-                        $upd = $con->prepare(
-                            'UPDATE cliente SET contrasena = ?, password_salt = ? WHERE id = ?'
-                        );
-                        $upd->execute([$nuevoHash, $nuevoSalt, $cliId]);
+                    // Auto-migración transparente a bcrypt
+                    if (PasswordUtil::necesitaRehash($storedPass)) {
+                        ClienteDAO::actualizarHash($cliId, PasswordUtil::hashSeguro($password), null);
                     }
 
                     session_regenerate_id(true);
@@ -111,7 +102,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <div class="form-group">
         <label for="email">Correo electr&oacute;nico</label>
         <input type="email" id="email" name="email"
-               placeholder="correo@ejemplo.com" required>
+               placeholder="correo@ejemplo.com" value="<?= esc($email) ?>" required>
         <div class="error-message" id="email-error">Ingresa un correo v&aacute;lido</div>
       </div>
       <div class="form-group">

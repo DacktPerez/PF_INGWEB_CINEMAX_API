@@ -2,9 +2,9 @@
 declare(strict_types=1);
 
 /**
- * Utilidad para hashear contraseñas con SHA-256 + salt aleatorio de 16 bytes.
- * Mantiene compatibilidad exacta con cuentas creadas en la versión Java/JSP
- * y con cuentas legacy en texto plano (password_salt = NULL).
+ * Utilidad para hashear y verificar contraseñas.
+ * Genera hashes bcrypt (password_hash) para nuevas cuentas y cambios de clave,
+ * manteniendo compatibilidad con cuentas previas SHA-256 + salt y legacy.
  */
 class PasswordUtil
 {
@@ -14,7 +14,13 @@ class PasswordUtil
         return bin2hex(random_bytes(16));
     }
 
-    /** Hashea salt + password con SHA-256 y devuelve 64 caracteres hex. */
+    /** Genera un hash adaptativo bcrypt para nuevas contraseñas. */
+    public static function hashSeguro(string $password): string
+    {
+        return password_hash($password, PASSWORD_BCRYPT);
+    }
+
+    /** Hashea salt + password con SHA-256 (compatibilidad con cuentas anteriores). */
     public static function hash(?string $password, ?string $salt): string
     {
         $password = $password ?? '';
@@ -28,11 +34,11 @@ class PasswordUtil
         if ($input === null || $storedPassword === null) {
             return false;
         }
-        if (self::esLegacy($storedSalt, $storedPassword)) {
-            return hash_equals($storedPassword, $input);
-        }
         if (self::esHashAdaptativo($storedPassword)) {
             return password_verify($input, $storedPassword);
+        }
+        if (self::esLegacy($storedSalt, $storedPassword)) {
+            return hash_equals($storedPassword, $input);
         }
         return hash_equals(strtolower($storedPassword), self::hash($input, $storedSalt));
     }
@@ -41,6 +47,15 @@ class PasswordUtil
     public static function esLegacy(?string $storedSalt, ?string $storedPassword = null): bool
     {
         return ($storedSalt === null || $storedSalt === '') && !self::esHashAdaptativo($storedPassword);
+    }
+
+    /** true si el hash almacenado no es bcrypt actual o requiere rehash. */
+    public static function necesitaRehash(?string $storedPassword): bool
+    {
+        if (!self::esHashAdaptativo($storedPassword)) {
+            return true;
+        }
+        return password_needs_rehash((string) $storedPassword, PASSWORD_BCRYPT);
     }
 
     private static function esHashAdaptativo(?string $hash): bool

@@ -26,19 +26,19 @@
 
 | RF | Caso(s) de uso | Pantalla / ruta | Componente de implementación | Prueba(s) |
 |---|---|---|---|---|
-| RF-01 | CU-01, CU-16 | `registro.php`, `login.php` | `registro.php`, `modelo/PasswordUtil.php`, tabla `cliente` | CP-01, CP-03, CP-04, CP-05, CP-06 |
-| RF-02 | CU-02 | `login.php`, `logout.php` | `config/bootstrap.php` (`requerirLogin`, `cuentaActual`), `login.php`, `logout.php` | CP-01, CP-12 |
-| RF-03 | CU-03 | `perfil.php` | `perfil.php`, `modelo/PasswordUtil.php`, tabla `cliente` | CP-26, CP-10 |
-| RF-04 | CU-04 | `usuarios.php` | `usuarios.php`, tabla `usuarios`, claves foráneas en cascada | CP-01, CP-09 |
+| RF-01 | CU-01, CU-16 | `registro.php`, `login.php` | `registro.php`, `modelo/ClienteDAO.php`, `modelo/PasswordUtil.php`, tabla `cliente` | CP-01, CP-03, CP-04, CP-05, CP-06 |
+| RF-02 | CU-02 | `login.php`, `logout.php` | `config/bootstrap.php` (`requerirLogin`, `cuentaActual`), `modelo/ClienteDAO.php`, `login.php`, `logout.php` | CP-01, CP-12 |
+| RF-03 | CU-03 | `perfil.php` | `perfil.php`, `modelo/ClienteDAO.php`, `modelo/PasswordUtil.php`, CSRF (`bootstrap.php`) | CP-26, CP-10, CP-32 |
+| RF-04 | CU-04 | `usuarios.php` | `usuarios.php`, `modelo/PerfilDAO.php`, tabla `usuarios` (`ON DELETE CASCADE`) | CP-01, CP-09, CP-31 |
 | RF-05 | CU-05, CU-16 | `membresia.php` | `modelo/MembresiaDAO.php`, `membresia.php` | CP-01, CP-29 |
-| RF-06 | CU-06 | `membresia.php`, `pago.php` | `MembresiaDAO::procesarPagoPremium`, `modelo/TarjetaUtil.php`, `pago.php` | CP-01, CP-07, CP-08 |
-| RF-07 | CU-07, CU-16 | `index.php`, `repertorio.php` | `modelo/ContenidoDAO.php`, `repertorio.php`, `css/estilos_cinemax.css` | CP-01, CP-21, CP-22, CP-24, CP-29 |
-| RF-08 | CU-08 | `reproductor.php` | `modelo/ProgresoDAO.php`, `ContenidoDAO.php`, `reproductor.php` | CP-01 |
-| RF-09 | CU-09, CU-10 | `repertorio.php`, `favoritos.php` | `modelo/FavoritoDAO.php`, `modelo/VerDespuesDAO.php`, AJAX de `repertorio.php` | CP-27, CP-28 |
-| RF-10 | CU-11, CU-12 | `reporte_avance.php`, `reporte_cuenta.php` | `modelo/ReporteDAO.php`, `modelo/ProgresoDAO.php` | CP-01, CP-25, CP-26 |
+| RF-06 | CU-06 | `membresia.php`, `pago.php` | `MembresiaDAO::procesarPagoPremium`, `modelo/TarjetaUtil.php`, `pago.php` | CP-01, CP-07, CP-08, CP-30 |
+| RF-07 | CU-07, CU-16 | `index.php`, `repertorio.php` | `modelo/ContenidoDAO.php`, `modelo/PerfilDAO.php`, `repertorio.php`, `css/estilos_cinemax.css` | CP-01, CP-21, CP-22, CP-24, CP-29 |
+| RF-08 | CU-08 | `reproductor.php` | `modelo/ProgresoDAO.php`, `modelo/ContenidoDAO.php`, `modelo/PerfilDAO.php`, `reproductor.php` | CP-01 |
+| RF-09 | CU-09, CU-10 | `repertorio.php`, `favoritos.php` | `modelo/FavoritoDAO.php`, `modelo/VerDespuesDAO.php`, `modelo/PerfilDAO.php`, AJAX con CSRF | CP-27, CP-28 |
+| RF-10 | CU-11, CU-12 | `reporte_avance.php`, `reporte_cuenta.php` | `modelo/ReporteDAO.php`, `modelo/ProgresoDAO.php`, `modelo/PerfilDAO.php` | CP-01, CP-25, CP-26 |
 | RF-11 | CU-13 | `admin_peliculas.php` | `api/index.php`, `api/validacion.php`, `api/admin.js`, `modelo/ContenidoDAO.php` | CP-02, CP-20 |
-| RF-12 | CU-14 | `/api/v1/peliculas`, `/api/v1/peliculas/{id}` | `api/index.php`, `api/validacion.php`, `modelo/ConexionDB.php` | CP-11, CP-14, CP-17, CP-18, CP-19, CP-20 |
-| RF-13 | CU-15 | Guards de páginas, `admin_peliculas.php`, API | `config/bootstrap.php` (`requerirLogin`, `cuentaActual`), `.htaccess`, `api/index.php` | CP-12, CP-13, CP-14, CP-15, CP-16 |
+| RF-12 | CU-14 | `/api/v1/peliculas`, `/api/v1/peliculas/{id}` | `api/index.php`, `api/validacion.php`, `modelo/ContenidoDAO.php`, `modelo/ConexionDB.php` | CP-11, CP-14, CP-17, CP-18, CP-19, CP-20 |
+| RF-13 | CU-15 | Guards de páginas, `admin_peliculas.php`, API | `config/bootstrap.php` (`requerirLogin`, `cuentaActual`, `verificarCsrf`), `modelo/PerfilDAO.php`, `.htaccess`, `api/index.php` | CP-12, CP-13, CP-14, CP-15, CP-16, CP-32 |
 
 ## 3. Casos de uso y pruebas
 

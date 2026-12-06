@@ -90,44 +90,48 @@ describe('Validaciones y campos obligatorios', () => {
 
     it('rechaza un perfil vacío o demasiado largo', () => {
         cy.loginCliente();
+        cy.obtenerCsrfPagina('/usuarios.php').then((csrf) => {
+            cy.request({
+                method: 'POST',
+                url: '/usuarios.php',
+                form: true,
+                body: { csrf_token: csrf, nombre: '', generoFavorito: 'Drama', avatar: 'img/avatars/shrek.png' },
+                failOnStatusCode: false,
+            }).then((resp) => {
+                expect(resp.body).to.contain('El nombre debe tener entre 1 y 50 caracteres');
+            });
 
-        cy.request({
-            method: 'POST',
-            url: '/usuarios.php',
-            form: true,
-            body: { nombre: '', generoFavorito: 'Drama', avatar: 'img/avatars/shrek.png' },
-            failOnStatusCode: false,
-        }).then((resp) => {
-            expect(resp.body).to.contain('El nombre debe tener entre 1 y 50 caracteres');
-        });
-
-        cy.request({
-            method: 'POST',
-            url: '/usuarios.php',
-            form: true,
-            body: { nombre: 'a'.repeat(51), generoFavorito: 'Drama', avatar: 'img/avatars/shrek.png' },
-            failOnStatusCode: false,
-        }).then((resp) => {
-            expect(resp.body).to.contain('El nombre debe tener entre 1 y 50 caracteres');
+            cy.request({
+                method: 'POST',
+                url: '/usuarios.php',
+                form: true,
+                body: { csrf_token: csrf, nombre: 'a'.repeat(51), generoFavorito: 'Drama', avatar: 'img/avatars/shrek.png' },
+                failOnStatusCode: false,
+            }).then((resp) => {
+                expect(resp.body).to.contain('El nombre debe tener entre 1 y 50 caracteres');
+            });
         });
     });
 
     it('rechaza un correo duplicado al actualizar la cuenta', () => {
         cy.login('diego@cinemax.test', '123456');
-        cy.request({
-            method: 'POST',
-            url: '/perfil.php',
-            form: true,
-            body: {
-                nombre: 'Diego',
-                correo: 'carlos@gmail.com',
-                actual: '',
-                nueva: '',
-                confirmar: '',
-            },
-            failOnStatusCode: false,
-        }).then((resp) => {
-            expect(resp.body).to.contain('Ese correo ya está registrado');
+        cy.obtenerCsrfPagina('/perfil.php').then((csrf) => {
+            cy.request({
+                method: 'POST',
+                url: '/perfil.php',
+                form: true,
+                body: {
+                    csrf_token: csrf,
+                    nombre: 'Diego',
+                    correo: 'carlos@gmail.com',
+                    actual: '',
+                    nueva: '',
+                    confirmar: '',
+                },
+                failOnStatusCode: false,
+            }).then((resp) => {
+                expect(resp.body).to.contain('Ese correo ya está registrado');
+            });
         });
     });
 

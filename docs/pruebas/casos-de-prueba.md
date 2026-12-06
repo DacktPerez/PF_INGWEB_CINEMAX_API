@@ -3,9 +3,10 @@
 **Proyecto:** CinemaxPlus — Guía de Actividad N.º 12
 **Fecha de ejecución:** 6 de diciembre de 2026
 **Entorno:** Windows 11 · XAMPP con PHP 8.2.12 · MariaDB 10.4.32 · Chrome 158 · Cypress 16.5.0 · Node 24.19.0
-**Aplicación:** `http://localhost/cinemax_api` (copia de trabajo; el README usa `PF_INGWEB_CINEMAX_API`)
-**Comando:** `CYPRESS_BASE_URL=http://localhost/cinemax_api npx cypress run --browser chrome`
-**Resultado global:** **29 de 29 pruebas aprobadas** (`docs/pruebas/ejecucion-cypress.txt`)
+**Aplicación:** `http://localhost/PF_INGWEB_CINEMAX_API`
+**Comando (PowerShell):** `$env:CYPRESS_BASE_URL="http://localhost/PF_INGWEB_CINEMAX_API"; npx cypress run --browser chrome`
+**Comando (Bash):** `CYPRESS_BASE_URL=http://localhost/PF_INGWEB_CINEMAX_API npx cypress run --browser chrome`
+**Resultado global:** **29 de 29 pruebas aprobadas** en la corrida registrada (`docs/pruebas/ejecucion-cypress.txt`), más 3 casos adicionales incorporados en la suite final (`CP-30` a `CP-32`) para pago Premium exitoso/anti-duplicado, eliminación de perfiles y protección anti-IDOR/CSRF.
 
 > Antes de ejecutar se reinstala la semilla con `mysql -u root < database_mariadb.sql`. Las pruebas crean clientes, perfiles y títulos temporales; por eso la base se restaura después de la ejecución.
 
@@ -55,7 +56,10 @@
 | CP-26 | RF-03 / CU-03 | Registro nuevo → login → cambiar nombre, correo y contraseña → logout → login con datos nuevos → reporte de cuenta | Cambios guardados y login con la nueva contraseña | “Datos actualizados correctamente.” y nombre nuevo en el reporte | ✅ | `capturas/07-perfil.cy.js/07-perfil-actualizado.png` |
 | CP-27 | RF-09 / CU-09 | Catálogo del perfil → favorito en “John Wick 4” → abrir Mis Favoritos → quitarlo | El título queda en favoritos y se puede quitar | Botón con clase `favorito`, título visible en la lista y eliminado al pulsar “Quitar” | ✅ | `capturas/08-favoritos.cy.js/08-favorito-agregado.png` |
 | CP-28 | RF-09 / CU-10 | Catálogo → reloj de “Ver más tarde” en “John Wick 4” → comprobar fila y quitarlo | La fila aparece con el título y desaparece al quitarlo | Fila “Ver más tarde” visible, tarjeta `verdespues-item-2` y sección oculta al quitar | ✅ | `capturas/08-favoritos.cy.js/08-ver-mas-tarde.png` |
-| CP-29 | RF-05 / CU-16 | Sin sesión: abrir planes y equipo | Planes y equipo visibles; contratar lleva al login | Planes Regular/Premium visibles, botón “Inicia sesión para contratar” y equipo visible | ✅ | `capturas/09-publico.cy.js/09-planes-visitante.png` |
+| CP-29 | RF-05 / CU-16 | Sin sesión: abrir planes y equipo | Planes y equipo visibles; contratar lleva al login | Planes Regular/Premium visibles, botón “Inicia sesión para contratar” y equipo visible | Aprobado | `capturas/09-publico.cy.js/09-planes-visitante.png` |
+| CP-30 | RF-06 / CU-06 | Registro nuevo -> elegir Premium -> pagar con tarjeta Luhn válida -> intentar contratar Premium otra vez | Pago exitoso registrado y segundo intento rechazado por Premium vigente | Caso incorporado en `cypress/e2e/10-premium-y-perfiles.cy.js` | Incorporado en suite | `cypress/e2e/10-premium-y-perfiles.cy.js` |
+| CP-31 | RF-04 / CU-04 | Crear perfil temporal -> pulsar eliminar y confirmar -> verificar desaparición | Perfil y datos asociados eliminados en cascada (`ON DELETE CASCADE`) | Caso incorporado en `cypress/e2e/10-premium-y-perfiles.cy.js` | Incorporado en suite | `cypress/e2e/10-premium-y-perfiles.cy.js` |
+| CP-32 | RF-13 / CU-15 | Cliente intenta acceder o modificar el perfil `4_juan` de otra cuenta y enviar POST a `perfil.php` sin CSRF | Redirección en acceso cruzado, rechazo en AJAX y HTTP `403` sin token CSRF | Caso incorporado en `cypress/e2e/04-permisos.cy.js` | Incorporado en suite | `cypress/e2e/04-permisos.cy.js` |
 
 ## Evidencias complementarias
 
@@ -76,6 +80,19 @@
 8. **Video:** los títulos usan URLs externas de demostración; la reproducción real depende de que esos servicios estén disponibles.
 
 ## Cómo reproducir
+
+En **Windows (PowerShell)**:
+
+```powershell
+# 1. Restaurar la base de demostración
+C:\xampp\mysql\bin\mysql.exe -u root < database_mariadb.sql
+
+# 2. Ejecutar las pruebas (Chrome recomendado)
+$env:CYPRESS_BASE_URL="http://localhost/PF_INGWEB_CINEMAX_API"
+npx cypress run --browser chrome
+```
+
+En **Linux / macOS / Git Bash**:
 
 ```bash
 # 1. Restaurar la base de demostración

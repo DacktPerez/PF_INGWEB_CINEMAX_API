@@ -26,92 +26,70 @@ function avatarDe(?string $avatar, string $perfilKey, array $avatares): string
 
 // Eliminar perfil (POST accion=eliminar)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'eliminar') {
-    $eliminar = (string) ($_POST['perfilKey'] ?? '');
-    if ($eliminar !== '') {
-        try {
-            $con = ConexionDB::getConexion();
-            $ps  = $con->prepare('DELETE FROM usuarios WHERE perfil_key = ? AND cliente_id = ?');
-            $ps->execute([$eliminar, $clienteId]);
-
-            if ($ps->rowCount() > 0) {
-                $pf = $con->prepare('DELETE FROM favs WHERE usuario = ?');
-                $pf->execute([$eliminar]);
-
-                try {
-                    $pp = $con->prepare('DELETE FROM progreso WHERE usuario = ?');
-                    $pp->execute([$eliminar]);
-                } catch (Throwable $exProgreso) {
-                    error_log('usuarios.php progreso: ' . $exProgreso->getMessage());
-                }
-
-                try {
-                    $pv = $con->prepare('DELETE FROM ver_despues WHERE usuario = ?');
-                    $pv->execute([$eliminar]);
-                } catch (Throwable $exVerDespues) {
-                    error_log('usuarios.php ver_despues: ' . $exVerDespues->getMessage());
-                }
-
-                if (($_SESSION['perfilKey'] ?? '') === $eliminar) {
+    if (!verificarCsrf()) {
+        http_response_code(403);
+        $mensaje = 'Solicitud inválida. Recarga la página e inténtalo de nuevo.';
+    } else {
+        $eliminar = (string) ($_POST['perfilKey'] ?? '');
+        if ($eliminar !== '') {
+            try {
+                // Las tablas favs, progreso y ver_despues tienen FK ON DELETE CASCADE
+                if (PerfilDAO::eliminarPropio($eliminar, $clienteId) && ($_SESSION['perfilKey'] ?? '') === $eliminar) {
                     unset($_SESSION['perfilKey'], $_SESSION['perfilNombre']);
                 }
+            } catch (Throwable $e) {
+                error_log('usuarios.php eliminar: ' . $e->getMessage());
             }
-        } catch (Throwable $e) {
-            error_log('usuarios.php eliminar: ' . $e->getMessage());
         }
+        header('Location: usuarios.php');
+        exit;
     }
-    header('Location: usuarios.php');
-    exit;
 }
 
 // Crear perfil (POST)
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $nombre = trim((string) ($_POST['nombre'] ?? ''));
-    $genero = (string) ($_POST['generoFavorito'] ?? 'Acción');
-    $avatar = (string) ($_POST['avatar'] ?? '');
-
-    if (!in_array($genero, $generosPermitidos, true)) {
-        $genero = 'Acción';
-    }
-
-    if (!in_array($avatar, $avatares, true)) {
-        $avatar = $avatares[0];
-    }
-
-    if ($nombre !== '' && mb_strlen($nombre, 'UTF-8') <= 50) {
-        $nombreNorm = preg_replace('/\s+/', '', mb_strtolower($nombre, 'UTF-8'));
-        $perfilKey  = $clienteId . '_' . $nombreNorm;
-
-        try {
-            $con     = ConexionDB::getConexion();
-            $psCheck = $con->prepare('SELECT COUNT(*) FROM usuarios WHERE perfil_key = ?');
-            $psCheck->execute([$perfilKey]);
-
-            if ((int) $psCheck->fetchColumn() > 0) {
-                $mensaje = 'Ya existe un perfil con ese nombre.';
-            } else {
-                $psIns = $con->prepare(
-                    'INSERT INTO usuarios (perfil_key, cliente_id, nombre, cat_fav, avatar) VALUES (?, ?, ?, ?, ?)'
-                );
-                $psIns->execute([$perfilKey, $clienteId, $nombre, $genero, $avatar]);
-                header('Location: usuarios.php');
-                exit;
-            }
-        } catch (Throwable $e) {
-            error_log('usuarios.php crear: ' . $e->getMessage());
-            $mensaje = 'No se pudo crear el perfil. Intenta de nuevo.';
-        }
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') !== 'eliminar') {
+    if (!verificarCsrf()) {
+        http_response_code(403);
+        $mensaje = 'Solicitud inválida. Recarga la página e inténtalo de nuevo.';
     } else {
-        $mensaje = 'El nombre debe tener entre 1 y 50 caracteres.';
+        $nombre = trim((string) ($_POST['nombre'] ?? ''));
+        $genero = (string) ($_POST['generoFavorito'] ?? 'Acción');
+        $avatar = (string) ($_POST['avatar'] ?? '');
+
+        if (!in_array($genero, $generosPermitidos, true)) {
+            $genero = 'Acción';
+        }
+
+        if (!in_array($avatar, $avatares, true)) {
+            $avatar = $avatares[0];
+        }
+
+        if ($nombre !== '' && mb_strlen($nombre, 'UTF-8') <= 50) {
+            $nombreNorm = preg_replace('/\s+/', '', mb_strtolower($nombre, 'UTF-8'));
+            $perfilKey  = $clienteId . '_' . $nombreNorm;
+
+            try {
+                if (PerfilDAO::existeKey($perfilKey)) {
+                    $mensaje = 'Ya existe un perfil con ese nombre.';
+                } else {
+                    PerfilDAO::crear($perfilKey, $clienteId, $nombre, $genero, $avatar);
+                    header('Location: usuarios.php');
+                    exit;
+                }
+            } catch (Throwable $e) {
+                error_log('usuarios.php crear: ' . $e->getMessage());
+                $mensaje = 'No se pudo crear el perfil. Intenta de nuevo.';
+            }
+        } else {
+            $mensaje = 'El nombre debe tener entre 1 y 50 caracteres.';
+        }
     }
 }
 
 // Obtener perfiles del cliente
 $perfiles = [];
 try {
-    $con = ConexionDB::getConexion();
-    $ps  = $con->prepare('SELECT perfil_key, nombre, avatar FROM usuarios WHERE cliente_id = ?');
-    $ps->execute([$clienteId]);
-    $perfiles = $ps->fetchAll();
+    $perfiles = PerfilDAO::listarPorCliente($clienteId);
 } catch (Throwable $e) {
     error_log('usuarios.php cargar: ' . $e->getMessage());
     $mensaje = 'No se pudieron cargar los perfiles. Recarga la página.';
@@ -122,6 +100,7 @@ try {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="<?= esc(csrfToken()) ?>">
   <title>Gestionar perfiles &ndash; CinemaxPlus</title>
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="stylesheet" href="css/estilos_cinemax.css">
@@ -191,6 +170,7 @@ try {
       <h2>A&ntilde;adir perfil</h2>
       <p class="hint">Personaliza tu nombre, avatar y g&eacute;nero favorito.</p>
       <form action="usuarios.php" method="post">
+        <?= csrfField() ?>
         <div class="form-group">
           <label>Elige tu avatar</label>
           <div class="avatar-picker">
@@ -229,6 +209,7 @@ try {
 
   <!-- Formulario oculto: eliminar perfil por POST -->
   <form id="deleteForm" method="post" action="usuarios.php" style="display:none;">
+    <?= csrfField() ?>
     <input type="hidden" name="accion" value="eliminar">
     <input type="hidden" name="perfilKey" id="deleteKey">
   </form>

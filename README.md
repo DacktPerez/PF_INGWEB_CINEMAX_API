@@ -6,7 +6,8 @@ Proyecto semestral de **Ingeniería Web (UTP-FISC)**.
 
 ## Funcionalidades
 
-- Registro, inicio y cierre de sesión con contraseñas hasheadas (SHA-256 + salt; bcrypt para administradores).
+- Registro, inicio y cierre de sesión con contraseñas hasheadas en **bcrypt** (`password_hash`) y migración automática de cuentas previas SHA-256 + salt.
+- Protección CSRF en todos los formularios autenticados de la aplicación web y en las escrituras de la API.
 - Actualización de los datos de la cuenta (nombre, correo y contraseña).
 - Membresías Regular (gratis) y Premium (pago simulado con validación de tarjeta por algoritmo de Luhn).
 - Perfiles por cuenta; favoritos, "Ver más tarde" y avance de reproducción **por perfil**.
@@ -107,6 +108,16 @@ database_mariadb.sql Esquema + datos de demostración (InnoDB, claves foráneas)
 
 ### Cypress (navegador y API)
 
+En **Windows (PowerShell)**:
+
+```powershell
+npm install
+$env:CYPRESS_BASE_URL="http://localhost/PF_INGWEB_CINEMAX_API"
+npx cypress run --browser chrome
+```
+
+En **Linux / macOS / Git Bash**:
+
 ```bash
 npm install
 CYPRESS_BASE_URL=http://localhost/PF_INGWEB_CINEMAX_API npx cypress run --browser chrome
@@ -120,9 +131,9 @@ Los casos, resultados y capturas están en `docs/pruebas/`. También se puede ab
 
 ## Seguridad
 
-- Consultas parametrizadas con PDO en toda la aplicación.
-- Autorización verificada en el servidor: `requerirLogin()`, validación de perfil perteneciente al cliente y rol `administrador` comprobado contra la base de datos.
-- API con CSRF, `ETag`/`If-Match` y sin exponer contraseñas ni `video_url` a visitantes.
+- Consultas parametrizadas con PDO en toda la aplicación, organizadas mediante DAOs (`ClienteDAO`, `PerfilDAO`, `ContenidoDAO`, `MembresiaDAO`, `FavoritoDAO`, `VerDespuesDAO`, `ProgresoDAO`, `ReporteDAO`).
+- Contraseñas protegidas con `password_hash` (bcrypt) y verificación de sesión + propiedad de perfil en el servidor (`requerirLogin()`, `cuentaActual()`, `PerfilDAO::perteneceACliente()`).
+- Protección CSRF (`csrfField()` / `verificarCsrf()`) en formularios/AJAX autenticados y en escrituras de la API; la API valida autenticación (`401`) antes de CSRF (`403`), usa `ETag`/`If-Match` y omite `video_url` en respuestas públicas.
 - `.htaccess` bloquea `.sql`, `.env`, `.yaml`, `docs/`, `database/`, `tests/`, `cypress/` y `.git`.
 - El archivo `.env` no se versiona; usa `.env.example` como plantilla.
 

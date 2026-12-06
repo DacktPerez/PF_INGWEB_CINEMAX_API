@@ -3,16 +3,16 @@ declare(strict_types=1);
 require_once __DIR__ . '/config/bootstrap.php';
 
 $clienteId = requerirLogin();
-$con = ConexionDB::getConexion();
-
-$ps = $con->prepare('SELECT id, nombre, correo, contrasena, password_salt FROM cliente WHERE id = ?');
-$ps->execute([$clienteId]);
-$cuenta = $ps->fetch();
+$cuenta = ClienteDAO::buscarPorId($clienteId);
 
 if (!$cuenta) {
     header('Location: logout.php');
     exit;
 }
+
+$esAdmin = ($cuenta['rol'] ?? '') === 'administrador';
+$volverUrl = $esAdmin ? 'admin_peliculas.php' : 'reporte_cuenta.php';
+$volverTexto = $esAdmin ? 'Volver al panel' : 'Volver a mi cuenta';
 
 $mensaje = null;
 $ok = ($_GET['ok'] ?? '') === '1';
@@ -21,59 +21,56 @@ $nombre = (string) $cuenta['nombre'];
 $correo = (string) $cuenta['correo'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $nombre    = trim((string) ($_POST['nombre'] ?? ''));
-    $correo    = trim((string) ($_POST['correo'] ?? ''));
-    $actual    = (string) ($_POST['actual'] ?? '');
-    $nueva     = (string) ($_POST['nueva'] ?? '');
-    $confirmar = (string) ($_POST['confirmar'] ?? '');
+    if (!verificarCsrf()) {
+        http_response_code(403);
+        $mensaje = 'Solicitud inválida. Recarga la página e inténtalo de nuevo.';
+    } else {
+        $nombre    = trim((string) ($_POST['nombre'] ?? ''));
+        $correo    = trim((string) ($_POST['correo'] ?? ''));
+        $actual    = (string) ($_POST['actual'] ?? '');
+        $nueva     = (string) ($_POST['nueva'] ?? '');
+        $confirmar = (string) ($_POST['confirmar'] ?? '');
 
-    $errores = [];
+        $errores = [];
 
-    if ($nombre === '' || mb_strlen($nombre, 'UTF-8') < 2 || mb_strlen($nombre, 'UTF-8') > 100) {
-        $errores[] = 'El nombre debe tener entre 2 y 100 caracteres.';
-    }
-    if (!filter_var($correo, FILTER_VALIDATE_EMAIL) || mb_strlen($correo, 'UTF-8') > 100) {
-        $errores[] = 'Ingresa un correo electrónico válido.';
-    }
-    if ($nueva !== '' || $confirmar !== '') {
-        if (!PasswordUtil::verificar($actual, (string) $cuenta['contrasena'], $cuenta['password_salt'] !== null ? (string) $cuenta['password_salt'] : null)) {
-            $errores[] = 'La contraseña actual no es correcta.';
+        if ($nombre === '' || mb_strlen($nombre, 'UTF-8') < 2 || mb_strlen($nombre, 'UTF-8') > 100) {
+            $errores[] = 'El nombre debe tener entre 2 y 100 caracteres.';
         }
-        if (mb_strlen($nueva, 'UTF-8') < 6) {
-            $errores[] = 'La nueva contraseña debe tener al menos 6 caracteres.';
+        if (!filter_var($correo, FILTER_VALIDATE_EMAIL) || mb_strlen($correo, 'UTF-8') > 100) {
+            $errores[] = 'Ingresa un correo electrónico válido.';
         }
-        if ($nueva !== $confirmar) {
-            $errores[] = 'La nueva contraseña y su confirmación no coinciden.';
+        if ($nueva !== '' || $confirmar !== '') {
+            if (!PasswordUtil::verificar($actual, (string) $cuenta['contrasena'], $cuenta['password_salt'] !== null ? (string) $cuenta['password_salt'] : null)) {
+                $errores[] = 'La contraseña actual no es correcta.';
+            }
+            if (mb_strlen($nueva, 'UTF-8') < 6) {
+                $errores[] = 'La nueva contraseña debe tener al menos 6 caracteres.';
+            }
+            if ($nueva !== $confirmar) {
+                $errores[] = 'La nueva contraseña y su confirmación no coinciden.';
+            }
         }
-    }
 
-    if (!$errores) {
-        $psCorreo = $con->prepare('SELECT COUNT(*) FROM cliente WHERE correo = ? AND id <> ?');
-        $psCorreo->execute([$correo, $clienteId]);
-        if ((int) $psCorreo->fetchColumn() > 0) {
+        if (!$errores && ClienteDAO::existeCorreo($correo, $clienteId)) {
             $errores[] = 'Ese correo ya está registrado por otra cuenta.';
         }
-    }
 
-    if (!$errores) {
-        if ($nueva !== '') {
-            $salt = PasswordUtil::generarSalt();
-            $hash = PasswordUtil::hash($nueva, $salt);
-            $upd  = $con->prepare('UPDATE cliente SET nombre = ?, correo = ?, contrasena = ?, password_salt = ? WHERE id = ?');
-            $upd->execute([$nombre, $correo, $hash, $salt, $clienteId]);
-        } else {
-            $upd = $con->prepare('UPDATE cliente SET nombre = ?, correo = ? WHERE id = ?');
-            $upd->execute([$nombre, $correo, $clienteId]);
+        if (!$errores) {
+            if ($nueva !== '') {
+                ClienteDAO::actualizarDatos($clienteId, $nombre, $correo, PasswordUtil::hashSeguro($nueva), null);
+            } else {
+                ClienteDAO::actualizarDatos($clienteId, $nombre, $correo);
+            }
+
+            $_SESSION['userName']  = $nombre;
+            $_SESSION['userEmail'] = $correo;
+
+            header('Location: perfil.php?ok=1');
+            exit;
         }
 
-        $_SESSION['userName']  = $nombre;
-        $_SESSION['userEmail'] = $correo;
-
-        header('Location: perfil.php?ok=1');
-        exit;
+        $mensaje = implode(' ', $errores);
     }
-
-    $mensaje = implode(' ', $errores);
 }
 ?>
 <!DOCTYPE html>
@@ -81,6 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="<?= esc(csrfToken()) ?>">
   <title>Mis datos &ndash; CinemaxPlus</title>
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="stylesheet" href="css/estilos_cinemax.css">
@@ -104,6 +102,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php endif; ?>
 
     <form action="perfil.php" method="post">
+      <?= csrfField() ?>
       <div class="form-group">
         <label for="nombre">Nombre completo</label>
         <input type="text" id="nombre" name="nombre" maxlength="100" required
@@ -145,7 +144,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </form>
 
     <div style="text-align:center; margin-top:20px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-      <a href="reporte_cuenta.php" class="btn btn-outline">Volver a mi cuenta</a>
+      <a href="<?= esc($volverUrl) ?>" class="btn btn-outline"><?= esc($volverTexto) ?></a>
       <a href="logout.php" class="btn btn-outline">Cerrar sesi&oacute;n</a>
     </div>
   </div>

@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "CINEMAX API 0.1 - ciclo administrador",
-    "description": "Importar y ejecutar en orden. Inicie el servicio aislado y defina baseUrl, email y password. Postman conserva la cookie PHPSESSID; el password es variable local, nunca se guarda en el archivo exportado.",
+    "name": "CINEMAX API v1 - público, errores y ciclo administrador",
+    "description": "Importar y ejecutar en orden. Defina baseUrl, email y password en variables locales (la contraseña queda vacía en el archivo exportado por seguridad; cuenta demo: admin@test.com / 123456). Postman conserva automáticamente la cookie PHPSESSID.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -15,7 +15,7 @@
     },
     {
       "key": "password",
-      "value": "123456"
+      "value": ""
     },
     {
       "key": "csrfToken",
@@ -40,6 +40,119 @@
   ],
   "item": [
     {
+      "name": "0a. Catálogo público (GET 200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/peliculas?limite=5"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('GET público = 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('sin campos internos en respuesta pública', () => pm.expect(json.data[0]).to.not.have.property('video_url'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "0b. Detalle público de título (GET 200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/peliculas/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('detalle público = 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "0c. Error público - título inexistente (GET 404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/peliculas/999999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('inexistente = 404', () => pm.response.to.have.status(404));",
+              "pm.test('código MOVIE_NOT_FOUND', () => pm.expect(pm.response.json().error.code).to.eql('MOVIE_NOT_FOUND'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "0d. Error público - límite fuera de rango (GET 422)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/peliculas?limite=101"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('filtro inválido = 422', () => pm.response.to.have.status(422));",
+              "pm.test('código VALIDATION_ERROR', () => pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "0e. Error sin sesión - POST protegido (401)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"titulo\":\"Sin sesión\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v1/peliculas"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('escritura sin sesión = 401', () => pm.response.to.have.status(401));",
+              "pm.test('código UNAUTHENTICATED', () => pm.expect(pm.response.json().error.code).to.eql('UNAUTHENTICATED'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "1. Iniciar sesión administrador",
       "request": {
         "method": "POST",
@@ -58,7 +171,7 @@
           ]
         },
         "url": "{{baseUrl}}/login.php",
-        "description": "La contraseña se toma de la variable local de Postman y no se exporta."
+        "description": "Defina la contraseña en la variable local password antes de ejecutar (demo: 123456)."
       },
       "event": [
         {
@@ -183,7 +296,7 @@
       ]
     },
     {
-      "name": "5. Edición antigua no reactiva",
+      "name": "5. Edición antigua no reactiva (412)",
       "request": {
         "method": "PUT",
         "header": [
@@ -227,12 +340,12 @@
       ]
     },
     {
+      "name": "6. Leer versión vigente para reactivar",
       "request": {
         "method": "GET",
         "url": "{{baseUrl}}/api/v1/peliculas/{{id}}",
         "header": []
       },
-      "name": "6. Leer versión vigente para reactivar",
       "event": [
         {
           "listen": "test",
@@ -246,6 +359,7 @@
       ]
     },
     {
+      "name": "7. Reactivar (video_url omitido queda NULL)",
       "request": {
         "method": "PUT",
         "url": "{{baseUrl}}/api/v1/peliculas/{{id}}",
@@ -277,7 +391,6 @@
           }
         ]
       },
-      "name": "7. Reactivar (video_url omitido queda NULL)",
       "event": [
         {
           "listen": "test",
@@ -291,7 +404,7 @@
       ]
     },
     {
-      "name": "8. Bajar título (idempotente)",
+      "name": "8. Bajar título (DELETE 204 idempotente)",
       "request": {
         "method": "DELETE",
         "header": [

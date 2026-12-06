@@ -2,34 +2,36 @@
 declare(strict_types=1);
 require_once __DIR__ . '/config/bootstrap.php';
 
-$autenticado = isset($_SESSION['clienteId']);
-$clienteId   = $autenticado ? (int) $_SESSION['clienteId'] : 0;
+$cuenta      = isset($_SESSION['clienteId']) ? cuentaActual(ConexionDB::getConexion()) : null;
+$autenticado = $cuenta !== null && (int) $cuenta['verificado'] === 1;
+$clienteId   = $autenticado ? (int) $cuenta['id'] : 0;
 $mensaje     = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!$autenticado) {
-        header('Location: login.php');
-        exit;
-    }
-
-    $tipo = (string) ($_POST['tipoMembresia'] ?? '');
-
-    if (!MembresiaDAO::seleccionar($tipo)) {
-        $mensaje = 'Tipo de membresía inválido.';
+    $clienteId = requerirLogin();
+    if (!verificarCsrf()) {
+        http_response_code(403);
+        $mensaje = 'Solicitud inválida. Recarga la página e inténtalo de nuevo.';
     } else {
-        if (strcasecmp($tipo, 'regular') === 0) {
-            MembresiaDAO::registrarRegular($clienteId);
-            header('Location: usuarios.php');
-            exit;
-        }
+        $tipo = (string) ($_POST['tipoMembresia'] ?? '');
 
-        if (strcasecmp($tipo, 'premium') === 0) {
-            if (MembresiaDAO::premiumActiva($clienteId)) {
-                $mensaje = 'Ya tienes una membresía Premium activa.';
-            } else {
-                $_SESSION['tipoMembresia'] = $tipo;
-                header('Location: pago.php');
+        if (!MembresiaDAO::seleccionar($tipo)) {
+            $mensaje = 'Tipo de membresía inválido.';
+        } else {
+            if (strcasecmp($tipo, 'regular') === 0) {
+                MembresiaDAO::registrarRegular($clienteId);
+                header('Location: usuarios.php');
                 exit;
+            }
+
+            if (strcasecmp($tipo, 'premium') === 0) {
+                if (MembresiaDAO::premiumActiva($clienteId)) {
+                    $mensaje = 'Ya tienes una membresía Premium activa.';
+                } else {
+                    $_SESSION['tipoMembresia'] = $tipo;
+                    header('Location: pago.php');
+                    exit;
+                }
             }
         }
     }
@@ -144,6 +146,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </ul>
                 <?php if ($autenticado): ?>
                 <form action="membresia.php" method="post">
+                    <?= csrfField() ?>
                     <input type="hidden" name="tipoMembresia" value="regular">
                     <button type="submit" class="btn btn-secondary">Seleccionar Regular</button>
                 </form>
@@ -163,6 +166,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </ul>
                 <?php if ($autenticado): ?>
                 <form action="membresia.php" method="post">
+                    <?= csrfField() ?>
                     <input type="hidden" name="tipoMembresia" value="premium">
                     <button type="submit" class="btn btn-primary">Seleccionar Premium</button>
                 </form>
@@ -170,6 +174,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <a href="login.php" class="btn btn-primary">Inicia sesi&oacute;n para contratar</a>
                 <?php endif; ?>
             </div>
+        </div>
+
+        <div style="margin-top:34px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+            <?php if ($autenticado): ?>
+                <?php if (MembresiaDAO::tieneMembresia($clienteId)): ?>
+                    <a href="usuarios.php" class="btn btn-outline">Volver a perfiles</a>
+                    <a href="reporte_cuenta.php" class="btn btn-outline">Mi cuenta</a>
+                <?php endif; ?>
+                <a href="logout.php" class="btn btn-outline">Cerrar sesi&oacute;n</a>
+            <?php else: ?>
+                <a href="index.php" class="btn btn-outline">Volver al inicio</a>
+                <a href="contactanos.php" class="btn btn-outline">Nuestro equipo</a>
+            <?php endif; ?>
         </div>
     </div>
 </body>

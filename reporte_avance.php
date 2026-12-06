@@ -2,18 +2,18 @@
 declare(strict_types=1);
 require_once __DIR__ . '/config/bootstrap.php';
 
-requerirLogin();
+$clienteId = requerirLogin();
 
 $perfilKey = trim((string) ($_SESSION['perfilKey'] ?? ''));
-if ($perfilKey === '') {
+$perfilRow = $perfilKey !== '' ? PerfilDAO::obtenerPropio($perfilKey, $clienteId) : null;
+if ($perfilRow === null) {
+    unset($_SESSION['perfilKey'], $_SESSION['perfilNombre']);
     header('Location: usuarios.php');
     exit;
 }
 
-$perfilNombre = trim((string) ($_SESSION['perfilNombre'] ?? ''));
-if ($perfilNombre === '') {
-    $perfilNombre = $perfilKey;
-}
+$perfilNombre = trim((string) ($perfilRow['nombre'] ?? $perfilKey));
+$_SESSION['perfilNombre'] = $perfilNombre;
 
 $avances = ReporteDAO::avance($perfilKey);
 ?>
@@ -35,6 +35,8 @@ $avances = ReporteDAO::avance($perfilKey);
             <a href="favoritos.php">Mis Favoritos</a>
             <a href="reporte_avance.php" class="active">Mi Avance</a>
             <a href="reporte_cuenta.php">Mi Cuenta</a>
+            <a href="membresia.php">Membres&iacute;a</a>
+            <a href="contactanos.php">Nuestro Equipo</a>
         </div>
         <button class="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false">&#9776;</button>
         <a href="usuarios.php" class="user-icon" title="Cambiar perfil">
@@ -115,7 +117,10 @@ $avances = ReporteDAO::avance($perfilKey);
     </main>
 
     <footer>
-        <p>&copy; 2025 CinemaxPlus Inc.</p>
+        <p>&copy; 2026 CinemaxPlus &mdash; Todos los derechos reservados</p>
+        <p style="margin-top:8px;">
+            <a href="logout.php" style="color:var(--brand); text-decoration:none;">Cerrar sesi&oacute;n</a>
+        </p>
     </footer>
 
     <script src="js/nav.js"></script>

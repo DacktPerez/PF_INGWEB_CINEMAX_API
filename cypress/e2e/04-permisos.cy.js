@@ -26,7 +26,7 @@ describe('Control de acceso y permisos', () => {
         });
     });
 
-    it('protege la API sin sesión y sin CSRF', () => {
+    it('protege la API sin sesión (401) y sin CSRF válido (403)', () => {
         cy.clearCookies();
         Cypress.session.clearAllSavedSessions();
 
@@ -45,8 +45,48 @@ describe('Control de acceso y permisos', () => {
             body: {},
             failOnStatusCode: false,
         }).then((resp) => {
+            expect(resp.status).to.eq(401);
+            expect(resp.body.error.code).to.eq('UNAUTHENTICATED');
+        });
+
+        cy.loginAdmin();
+        cy.request({
+            method: 'POST',
+            url: '/api/v1/peliculas',
+            headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-Token': 'invalido' },
+            body: {},
+            failOnStatusCode: false,
+        }).then((resp) => {
             expect(resp.status).to.eq(403);
             expect(resp.body.error.code).to.eq('FORBIDDEN');
+        });
+    });
+
+    it('impide acceso IDOR al perfil de otra cuenta y exige CSRF en formularios', () => {
+        cy.loginCliente();
+        cy.visit('/repertorio.php?perfil=4_juan');
+        cy.url().should('include', 'usuarios.php');
+
+        cy.obtenerCsrfPagina('/repertorio.php?perfil=1_carlos').then((csrf) => {
+            cy.request({
+                method: 'POST',
+                url: '/repertorio.php',
+                form: true,
+                body: { action: 'toggle', csrf_token: csrf, perfil: '4_juan', id: 1 },
+                failOnStatusCode: false,
+            }).then((resp) => {
+                expect(resp.body).to.have.property('error');
+            });
+        });
+
+        cy.request({
+            method: 'POST',
+            url: '/perfil.php',
+            form: true,
+            body: { nombre: 'Intento sin CSRF', correo: 'carlos@gmail.com' },
+            failOnStatusCode: false,
+        }).then((resp) => {
+            expect(resp.status).to.eq(403);
         });
     });
 

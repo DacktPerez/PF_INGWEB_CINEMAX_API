@@ -21,13 +21,13 @@
 <li><a href="#sec-2"><span class="toc-label">2. Problema, objetivos y alcance</span><span class="toc-dots"></span><span class="toc-page">3</span></a></li>
 <li><a href="#sec-3"><span class="toc-label">3. Requisitos y casos de uso</span><span class="toc-dots"></span><span class="toc-page">5</span></a></li>
 <li><a href="#sec-4"><span class="toc-label">4. Modelos UWE</span><span class="toc-dots"></span><span class="toc-page">7</span></a></li>
-<li><a href="#sec-5"><span class="toc-label">5. Diseño de contenido, mapa del sitio y prototipos</span><span class="toc-dots"></span><span class="toc-page">15</span></a></li>
-<li><a href="#sec-6"><span class="toc-label">6. Arquitectura de la aplicación y diseño de la base de datos</span><span class="toc-dots"></span><span class="toc-page">22</span></a></li>
-<li><a href="#sec-7"><span class="toc-label">7. Documentación de la API</span><span class="toc-dots"></span><span class="toc-page">25</span></a></li>
-<li><a href="#sec-8"><span class="toc-label">8. Tabla de trazabilidad</span><span class="toc-dots"></span><span class="toc-page">28</span></a></li>
-<li><a href="#sec-9"><span class="toc-label">9. Pruebas y resultados</span><span class="toc-dots"></span><span class="toc-page">29</span></a></li>
-<li><a href="#sec-10"><span class="toc-label">10. Limitaciones, conclusiones y referencias</span><span class="toc-dots"></span><span class="toc-page">35</span></a></li>
-<li><a href="#sec-anexos"><span class="toc-label">Anexos: cuentas de demostración, instalación y evidencias</span><span class="toc-dots"></span><span class="toc-page">36</span></a></li>
+<li><a href="#sec-5"><span class="toc-label">5. Diseño de contenido, mapa del sitio y prototipos</span><span class="toc-dots"></span><span class="toc-page">13</span></a></li>
+<li><a href="#sec-6"><span class="toc-label">6. Arquitectura de la aplicación y diseño de la base de datos</span><span class="toc-dots"></span><span class="toc-page">20</span></a></li>
+<li><a href="#sec-7"><span class="toc-label">7. Documentación de la API</span><span class="toc-dots"></span><span class="toc-page">23</span></a></li>
+<li><a href="#sec-8"><span class="toc-label">8. Tabla de trazabilidad</span><span class="toc-dots"></span><span class="toc-page">26</span></a></li>
+<li><a href="#sec-9"><span class="toc-label">9. Pruebas y resultados</span><span class="toc-dots"></span><span class="toc-page">27</span></a></li>
+<li><a href="#sec-10"><span class="toc-label">10. Limitaciones, conclusiones y referencias</span><span class="toc-dots"></span><span class="toc-page">33</span></a></li>
+<li><a href="#sec-anexos"><span class="toc-label">Anexos: cuentas de demostración, instalación y evidencias</span><span class="toc-dots"></span><span class="toc-page">34</span></a></li>
 </ul>
 </div>
 
@@ -196,39 +196,39 @@ La metodología UWE (UML-based Web Engineering) organiza el diseño de una aplic
 
 <p class="caption">Figura 4.1. Actores, casos de uso y relaciones de inclusión. La versión ampliada está en <code>docs/uwe/01-requisitos.png</code>.</p>
 
-El modelo muestra los cuatro actores (Visitante, Cliente, Administrador y Pasarela simulada), los 16 casos de uso y las relaciones `include` entre sesión, API, catálogo y acceso. Las notas resumen los casos de cada actor y aclaran que la API requiere administrador, CSRF y ETag.
+El modelo muestra los cuatro actores (Visitante, Cliente, Administrador y Pasarela simulada como actor secundario), los 16 casos de uso y las relaciones `include` con la validación de sesión/rol (`CU-15`) y el consumo de la API (`CU-14`). La leyenda aclara que `GET` de títulos activos es público y que las escrituras y registros inactivos requieren administrador verificado, CSRF y `ETag` en `PUT`.
 
 ## 4.2 Modelo de contenido
 
 <img class="wide" src="../uwe/02-contenido.png" alt="Modelo de contenido UWE">
 
-<p class="caption">Figura 4.2. Clases del dominio, atributos, claves y relaciones con multiplicidades.</p>
+<p class="caption">Figura 4.2. Clases del dominio, atributos conceptuales y asociaciones con multiplicidades.</p>
 
-Las siete clases corresponden a las siete tablas de `database_mariadb.sql`. `Cliente` se relaciona con `Perfil` y `Membresia`; `Perfil` con `Favorito`, `Progreso` y `VerDespues`; y `Contenido` con esas tres tablas. Las claves foráneas del modelo coinciden con las ocho restricciones InnoDB del script. La nota de `Contenido` recuerda que la baja es lógica y conserva el historial.
+Las siete clases del dominio (`Cliente`, `Perfil`, `Membresia`, `Contenido`, `Favorito`, `Progreso`, `VerDespues`) corresponden directamente a las siete tablas InnoDB de `database_mariadb.sql` y sus ocho claves foráneas. La leyenda documenta el mapeo físico de `Perfil` sobre `usuarios`, la baja lógica con `version` en `Contenido` y las enumeraciones del dominio.
 
 ## 4.3 Modelo de navegación
 
 <img class="wide" src="../uwe/03-navegacion.png" alt="Modelo de navegación UWE">
 
-<p class="caption">Figura 4.3. Nodos de navegación, enlaces y mecanismos de acceso por rol.</p>
+<p class="caption">Figura 4.3. Nodos de navegación, primitivas de acceso UWE y transiciones por rol.</p>
 
-El modelo separa los nodos públicos, los del cliente, la suscripción y la administración. Cada nodo tiene su archivo `.php` o la ruta `/api/v1/peliculas`; los enlaces indican el mecanismo de acceso (menú, clic en título, redirección, `fetch`). Las notas aclaran que el catálogo y el reproductor usan DAOs, mientras que el panel administrativo consume la API.
+El modelo organiza las pantallas en los paquetes Público, Suscripción, Cliente y Administración, incorporando primitivas de acceso UWE (`<<menu>>`, `<<index>>`, `<<query>>`) junto a las clases de navegación (`<<navigationClass>>`) y el proceso de la API (`<<processClass>>`). Todas las vistas cuentan con rutas de retorno y salida explícitas.
 
 ## 4.4 Modelo de presentación
 
 <img class="wide" src="../uwe/04-presentacion-parte1.png" alt="Modelo de presentación UWE, parte 1">
 
-<p class="caption">Figura 4.4a. Pantallas públicas: portada, registro y login.</p>
+<p class="caption">Figura 4.4a. Pantallas públicas: portada, equipo, registro y login.</p>
 
 <img class="wide" src="../uwe/04-presentacion-parte2.png" alt="Modelo de presentación UWE, parte 2">
 
-<p class="caption">Figura 4.4b. Suscripción, administración y perfiles.</p>
+<p class="caption">Figura 4.4b. Suscripción, perfiles y administración con consumo de la API.</p>
 
 <img class="wide" src="../uwe/04-presentacion-parte3.png" alt="Modelo de presentación UWE, parte 3">
 
 <p class="caption">Figura 4.4c. Catálogo, reproductor, reportes y datos de cuenta.</p>
 
-Cada clase `<<presentationClass>>` representa una pantalla y enumera sus elementos: menús, formularios, campos, botones, enlaces, listas, tablas, imágenes, video, filtros y barras de avance. Las relaciones muestran la navegación entre pantallas y el consumo de la API desde el panel administrativo.
+Cada vista `<<presentationPage>>` especifica sus elementos de interfaz con estereotipos UWE (`<<menu>>`, `<<form>>`, `<<input>>`, `<<select>>`, `<<button>>`, `<<anchor>>`, `<<list>>`, `<<table>>`, `<<video>>`, `<<query>>`). Las relaciones ilustran los controles que disparan la navegación y el consumo de `/api/v1/peliculas` desde el panel administrativo.
 
 ## 4.5 Coherencia entre los modelos
 
@@ -336,12 +336,12 @@ Las siguientes capturas son reales, tomadas de la aplicación con la semilla de 
 
 La aplicación separa:
 
-- **Presentación:** páginas `.php` que renderizan HTML y el panel administrativo que consume JSON.
-- **Configuración y sesión:** `config/bootstrap.php` inicia la sesión, carga helpers y centraliza `requerirLogin()` y `cuentaActual()`.
-- **Lógica y acceso a datos:** DAOs en `modelo/` (`ContenidoDAO`, `FavoritoDAO`, `ProgresoDAO`, `MembresiaDAO`, `ReporteDAO`, `VerDespuesDAO`) y utilidades (`PasswordUtil`, `TarjetaUtil`).
-- **API:** `api/index.php` resuelve ruta y método, valida permisos, usa `api/validacion.php` y ejecuta SQL preparado; el panel `admin_peliculas.php` la consume con `fetch`.
+- **Presentación:** páginas `.php` que renderizan HTML con una hoja de estilos unificada (`css/estilos_cinemax.css`) y el panel administrativo (`admin_peliculas.php`) que consume JSON.
+- **Configuración y sesión:** `config/bootstrap.php` inicia la sesión, carga helpers de escape (`esc`, `escJs`), centraliza la protección CSRF (`csrfToken`, `csrfField`, `verificarCsrf`) y las guardias `requerirLogin()` y `cuentaActual()`.
+- **Lógica y acceso a datos:** ocho DAOs en `modelo/` (`ClienteDAO`, `PerfilDAO`, `ContenidoDAO`, `FavoritoDAO`, `ProgresoDAO`, `MembresiaDAO`, `ReporteDAO`, `VerDespuesDAO`) y utilidades (`PasswordUtil`, `TarjetaUtil`), eliminando SQL directo de las vistas.
+- **API:** `api/index.php` resuelve ruta y método, verifica autenticación (`401`) y rol/CSRF (`403`), valida con `api/validacion.php` y opera a través de `ContenidoDAO`; el panel `admin_peliculas.php` la consume mediante `fetch`.
 - **Persistencia:** PDO con consultas preparadas y `ATTR_EMULATE_PREPARES = false`; MariaDB con tablas InnoDB y claves foráneas.
-- **Despliegue:** XAMPP (Apache + MySQL/MariaDB) o Docker (`php:8.2-apache` + `mariadb:10.11`).
+- **Despliegue:** XAMPP (Apache + MariaDB 10.4) o Docker (`php:8.2-apache` + `mariadb:10.11`).
 
 ## 6.2 Estructura del código
 
@@ -384,18 +384,18 @@ Decisiones de diseño:
 
 ## 6.4 Seguridad
 
-- Consultas preparadas con PDO en toda la aplicación y en la API.
-- Contraseñas con SHA-256 + salt; las cuentas legacy en texto plano se re-hashean en el primer login; el script CLI de administradores usa `password_hash` (bcrypt).
-- Autorización en el servidor: `requerirLogin()`, validación de que el perfil pertenece al cliente, rol `administrador` consultado en la base de datos y `.htaccess` que bloquea archivos sensibles.
-- API con CSRF (`X-CSRF-Token` + `X-Requested-With`), `ETag`/`If-Match` y sin exponer contraseñas ni `video_url` a visitantes.
-- Sesión con `HttpOnly`, `SameSite=Lax` y regeneración de ID al iniciar sesión.
+- Consultas preparadas con PDO en toda la aplicación y en la API, encapsuladas en la capa DAO (`modelo/*DAO.php`).
+- Contraseñas protegidas con `password_hash` (**bcrypt**) en registros, cambios de clave y cuenta administradora de demostración, con migración transparente de cuentas previas SHA-256 + salt en el inicio de sesión.
+- Protección CSRF (`csrfField()` / `verificarCsrf()`) tanto en los formularios y acciones AJAX autenticadas de la aplicación web (`perfil.php`, `usuarios.php`, `membresia.php`, `pago.php`, `repertorio.php`, `favoritos.php`, `reproductor.php`) como en las escrituras de la API (`X-CSRF-Token` + `X-Requested-With`).
+- Autorización en el servidor: `requerirLogin()`, validación de propiedad de perfil mediante `PerfilDAO::perteneceACliente()`, verificación de rol `administrador` en base de datos y bloqueo de archivos sensibles en `.htaccess`.
+- Sesión con `HttpOnly`, `SameSite=Lax`, modo estricto y regeneración de ID al iniciar sesión; la API verifica autenticación (`401`) antes de CSRF (`403`), usa `ETag`/`If-Match` y omite `video_url` en respuestas públicas.
 - El archivo `.env` no se versiona; `.env.example` documenta las variables.
 
 ## 6.5 Despliegue y verificación
 
 | Entorno | Verificación realizada |
 |---|---|
-| XAMPP | Instalación limpia en `htdocs/PF_INGWEB_CINEMAX_API`. Se validó la sintaxis de los 29 archivos PHP sin errores, el acceso público a la portada, el inicio de sesión de cliente y administrador, las consultas a la API y el bloqueo HTTP (403) de los archivos SQL y la carpeta `docs/`. |
+| XAMPP | Instalación limpia en `htdocs/PF_INGWEB_CINEMAX_API`. Se validó la sintaxis de los 31 archivos PHP sin errores, el acceso público a la portada, el inicio de sesión de cliente y administrador, las consultas a la API y el bloqueo HTTP (403) de los archivos SQL y la carpeta `docs/`. |
 | Docker | Despliegue mediante `docker compose up -d --build`. El contenedor de verificación `db-check` validó el esquema (`API schema: OK`) y se comprobó el funcionamiento de la portada, el panel administrativo y la carga inicial de 4 clientes, 35 títulos y 4 perfiles. |
 
 El README documenta ambos caminos y las cuentas demo. El script de base elimina y recrea `cinemax_plus`; debe usarse en una instalación limpia.
@@ -439,7 +439,7 @@ El token CSRF se genera en la sesión y se expone en `admin_peliculas.php` media
 
 ## 7.4 Parámetros y datos requeridos
 
-**Parámetros de consulta (`GET /api/v1/peliculas`):**
+### Parámetros de consulta (`GET /api/v1/peliculas`)
 
 | Parámetro | Tipo | Valores permitidos | Por defecto |
 |---|---|---|---|
@@ -451,7 +451,7 @@ El token CSRF se genera en la sesión y se expone en `admin_peliculas.php` media
 | `limite` | integer | 1 a 100 | `20` |
 | `estado` | string | `activo`, `inactivo` (admin), `todos` (admin) | `activo` |
 
-**Cuerpo JSON (`POST` y `PUT`):**
+### Cuerpo JSON (`POST` y `PUT`)
 
 | Campo | Tipo | Requerido | Regla de validación |
 |---|---|---|---|
@@ -512,11 +512,36 @@ Respuesta `201 Created` (cabeceras `Location: /PF_INGWEB_CINEMAX_API/api/v1/peli
 
 **4. Actualizar un título (`PUT /api/v1/peliculas/61`, requiere sesión admin, CSRF y cabecera `If-Match: "1"`):**
 
-Se envía el objeto JSON completo con `estado` obligatorio. Si la versión coincide, responde `200 OK` con cabecera `ETag: "2"` y `data.version = 2`; si otro administrador modificó el registro previamente, devuelve `412 STALE_VERSION`.
+```json
+{
+  "titulo": "Documentación API (edición)",
+  "genero": "Drama",
+  "anio": 2024,
+  "duracion": 105,
+  "imagen_url": "https://example.com/doc.jpg",
+  "video_url": null,
+  "estado": "activo"
+}
+```
+
+Respuesta `200 OK` (cabecera `ETag: "2"`; si la versión cambió previamente devuelve `412 STALE_VERSION`):
+
+```json
+{
+  "success": true,
+  "data": {"id": 61, "titulo": "Documentación API (edición)", "genero": "Drama", "anio": 2024, "duracion": 105, "imagen_url": "https://example.com/doc.jpg", "video_url": null, "estado": "activo", "version": 2}
+}
+```
 
 **5. Desactivar un título (`DELETE /api/v1/peliculas/61`, requiere sesión admin y CSRF):**
 
-Ejecuta una baja lógica cambiando `estado` a `inactivo` para conservar favoritos y registros de avance. Responde `204 No Content` sin cuerpo y es idempotente. Para reactivar el título se envía un `PUT` con `estado: "activo"`.
+```http
+DELETE /PF_INGWEB_CINEMAX_API/api/v1/peliculas/61 HTTP/1.1
+X-Requested-With: XMLHttpRequest
+X-CSRF-Token: <token_vigente>
+```
+
+Respuesta: `204 No Content` (cuerpo vacío; cambia `estado` a `inactivo` para conservar favoritos y avance, y es idempotente; se reactiva mediante `PUT` con `estado: "activo"`).
 
 ## 7.6 Ejemplos de error
 
@@ -548,19 +573,19 @@ La vista `admin_peliculas.php` carga el cliente `api/admin.js`, el cual consume 
 
 | RF | Caso(s) de uso | Pantalla / ruta | Componente | Prueba(s) |
 |---|---|---|---|---|
-| RF-01 | CU-01, CU-16 | `registro.php`, `login.php` | `registro.php`, `PasswordUtil`, tabla `cliente` | CP-01, CP-03, CP-04, CP-05, CP-06 |
-| RF-02 | CU-02 | `login.php`, `logout.php` | `bootstrap.php`, `login.php`, `logout.php` | CP-01, CP-12 |
-| RF-03 | CU-03 | `perfil.php` | `perfil.php`, `PasswordUtil`, tabla `cliente` | CP-10, CP-26 |
-| RF-04 | CU-04 | `usuarios.php` | `usuarios.php`, tabla `usuarios`, cascada | CP-01, CP-09 |
+| RF-01 | CU-01, CU-16 | `registro.php`, `login.php` | `registro.php`, `ClienteDAO`, `PasswordUtil` | CP-01, CP-03, CP-04, CP-05, CP-06 |
+| RF-02 | CU-02 | `login.php`, `logout.php` | `bootstrap.php`, `ClienteDAO`, `login.php`, `logout.php` | CP-01, CP-12 |
+| RF-03 | CU-03 | `perfil.php` | `perfil.php`, `ClienteDAO`, `PasswordUtil`, CSRF | CP-10, CP-26, CP-32 |
+| RF-04 | CU-04 | `usuarios.php` | `usuarios.php`, `PerfilDAO`, cascada InnoDB | CP-01, CP-09, CP-31 |
 | RF-05 | CU-05, CU-16 | `membresia.php` | `MembresiaDAO`, `membresia.php` | CP-01, CP-29 |
-| RF-06 | CU-06 | `membresia.php`, `pago.php` | `MembresiaDAO`, `TarjetaUtil`, `pago.php` | CP-01, CP-07, CP-08 |
-| RF-07 | CU-07, CU-16 | `repertorio.php` | `ContenidoDAO`, `repertorio.php`, CSS | CP-01, CP-21, CP-22, CP-24, CP-29 |
-| RF-08 | CU-08 | `reproductor.php` | `ProgresoDAO`, `ContenidoDAO`, `reproductor.php` | CP-01 |
-| RF-09 | CU-09, CU-10 | `repertorio.php`, `favoritos.php` | `FavoritoDAO`, `VerDespuesDAO`, AJAX | CP-27, CP-28 |
-| RF-10 | CU-11, CU-12 | `reporte_avance.php`, `reporte_cuenta.php` | `ReporteDAO`, `ProgresoDAO` | CP-01, CP-25, CP-26 |
+| RF-06 | CU-06 | `membresia.php`, `pago.php` | `MembresiaDAO`, `TarjetaUtil`, `pago.php` | CP-01, CP-07, CP-08, CP-30 |
+| RF-07 | CU-07, CU-16 | `repertorio.php` | `ContenidoDAO`, `PerfilDAO`, `repertorio.php`, CSS | CP-01, CP-21, CP-22, CP-24, CP-29 |
+| RF-08 | CU-08 | `reproductor.php` | `ProgresoDAO`, `ContenidoDAO`, `PerfilDAO`, `reproductor.php` | CP-01 |
+| RF-09 | CU-09, CU-10 | `repertorio.php`, `favoritos.php` | `FavoritoDAO`, `VerDespuesDAO`, `PerfilDAO`, AJAX + CSRF | CP-27, CP-28 |
+| RF-10 | CU-11, CU-12 | `reporte_avance.php`, `reporte_cuenta.php` | `ReporteDAO`, `ProgresoDAO`, `PerfilDAO` | CP-01, CP-25, CP-26 |
 | RF-11 | CU-13 | `admin_peliculas.php` | `api/index.php`, `api/admin.js`, `ContenidoDAO` | CP-02, CP-20 |
-| RF-12 | CU-14 | `/api/v1/peliculas` | `api/index.php`, `api/validacion.php`, `ConexionDB` | CP-11, CP-14, CP-17, CP-18, CP-19, CP-20 |
-| RF-13 | CU-15 | Guards, panel y API | `bootstrap.php`, `.htaccess`, `api/index.php` | CP-12, CP-13, CP-14, CP-15, CP-16 |
+| RF-12 | CU-14 | `/api/v1/peliculas` | `api/index.php`, `api/validacion.php`, `ContenidoDAO` | CP-11, CP-14, CP-17, CP-18, CP-19, CP-20 |
+| RF-13 | CU-15 | Guards, panel y API | `bootstrap.php`, `PerfilDAO`, `.htaccess`, `api/index.php` | CP-12, CP-13, CP-14, CP-15, CP-16, CP-32 |
 
 La tabla completa, junto con la relación detallada entre requisitos, casos de uso y actores, se encuentra en `docs/trazabilidad.md`, y el detalle de cada caso de prueba en `docs/pruebas/casos-de-prueba.md`.
 
@@ -627,6 +652,9 @@ Para validar la aplicación se combinaron pruebas de endpoints con `curl`, recor
 | CP-27 | En catálogo, marcar favorito "John Wick 4", abrir Mis Favoritos y quitarlo | Título guardado en favoritos y retirado sin errores | Botón activo, título visible en favoritos y eliminado al quitar | Aprobado | Captura 08-favorito |
 | CP-28 | En catálogo, marcar "Ver más tarde" en "John Wick 4", comprobar fila y quitarlo | Fila visible con tarjeta y oculta al quitarlo | Fila "Ver más tarde" actualizada por AJAX | Aprobado | Captura 08-ver-más-tarde |
 | CP-29 | Sin sesión, visitar planes (`membresia.php`) y equipo (`contactanos.php`) | Planes y equipo visibles; contratar redirige al login | Planes visibles, botón redirige al login y equipo visible | Aprobado | Captura 09-planes |
+| CP-30 | Registrar cuenta nueva, completar pago Premium con tarjeta Luhn válida e intentar contratar Premium otra vez | Pago exitoso registrado y segundo intento bloqueado por membresía vigente | Caso automatizado en `cypress/e2e/10-premium-y-perfiles.cy.js` | En suite | Spec `10-premium` |
+| CP-31 | Crear perfil temporal en `usuarios.php`, confirmar eliminación y verificar desaparición | Perfil y registros dependientes eliminados en cascada (`ON DELETE CASCADE`) | Caso automatizado en `cypress/e2e/10-premium-y-perfiles.cy.js` | En suite | Spec `10-premium` |
+| CP-32 | Cliente autenticado intenta acceder/modificar perfil `4_juan` ajeno y enviar POST a `perfil.php` sin CSRF | Redirección en acceso cruzado, rechazo AJAX y HTTP `403` sin token CSRF | Caso automatizado en `cypress/e2e/04-permisos.cy.js` | En suite | Spec `04-permisos` |
 
 ## 9.4 Evidencias visuales
 
@@ -709,14 +737,23 @@ Durante la ejecución de las pruebas se detectaron y corrigieron los siguientes 
 
 **Docker:** copiar `.env.example` como `.env`, ajustar las contraseñas, ejecutar `docker compose up -d --build` y abrir `http://127.0.0.1:8080/`.
 
-**Pruebas:** ejecutar `npm install` y luego `CYPRESS_BASE_URL=http://localhost/PF_INGWEB_CINEMAX_API npx cypress run --browser chrome`.
+**Pruebas automatizadas (Cypress con Chrome):**
+
+```powershell
+# Windows (PowerShell)
+npm install
+$env:CYPRESS_BASE_URL="http://localhost/PF_INGWEB_CINEMAX_API"; npx cypress run --browser chrome
+
+# Linux / macOS / Git Bash
+CYPRESS_BASE_URL=http://localhost/PF_INGWEB_CINEMAX_API npx cypress run --browser chrome
+```
 
 ## Anexo B. Estructura y evidencias del repositorio
 
-- Código fuente y base de datos: raíz del repositorio, `database_mariadb.sql` y carpeta `database/`.
+- Código fuente y base de datos: raíz del repositorio, `modelo/` (8 DAOs + utilidades), `database_mariadb.sql` y carpeta `database/`.
 - Documentación de análisis y diseño: `README.md`, `CU_Y_ACTORES.md` y `docs/trazabilidad.md`.
 - Modelos UWE: `docs/uwe/` (4 archivos `.puml` y 7 diagramas PNG).
 - Diseño e interfaces: `docs/diseno/` (mapa del sitio, recorridos por rol y 16 capturas de pantallas).
-- Pruebas y evidencias: `docs/pruebas/` (casos detallados, log de ejecución, 15 capturas y 2 respuestas JSON).
+- Pruebas y evidencias: `cypress/e2e/` (10 suites) y `docs/pruebas/` (casos detallados, log de ejecución, 15 capturas y 2 respuestas JSON).
 - Documentación y colecciones de la API: `docs/api.md`, `docs/openapi.yaml`, `docs/api.http` y colección Postman.
-- Informe final: `docs/informe/Informe_CinemaxPlus.pdf`.
+- Informe final: entregado como archivo independiente `Informe_CinemaxPlus.pdf`.
