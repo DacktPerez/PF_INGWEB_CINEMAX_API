@@ -59,7 +59,7 @@
 
 ## Evidencias complementarias
 
-- **Log completo:** `docs/pruebas/ejecucion-cypress.txt` (29 pruebas, 0 fallos, 00:42).
+- **Log completo:** `docs/pruebas/ejecucion-cypress.txt` (29 pruebas, 0 fallos, 00:46).
 - **Respuestas JSON de la API:** `docs/pruebas/evidencias/api-listado.json` y `api-crud.json`.
 - **Capturas:** `docs/pruebas/capturas/` (15 PNG reales, tomadas por Cypress).
 - **Semilla restaurable:** `database_mariadb.sql` (InnoDB, claves foráneas, cuentas demo).
