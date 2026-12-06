@@ -21,10 +21,26 @@ paths:
         - { in: query, name: limite, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
         - { in: query, name: estado, schema: { type: string, enum: [activo, inactivo, todos], default: activo } }
       responses:
-        '200': { description: Listado y metadatos de paginación }
-        '401': { description: Se requiere sesión para listar estados no activos }
-        '403': { description: Se requiere administrador verificado }
-        '422': { description: Parámetro inválido }
+        '200':
+          description: Listado y metadatos de paginación
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListadoPeliculas' }
+        '401':
+          description: Se requiere sesión para listar estados no activos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '403':
+          description: Se requiere administrador verificado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '422':
+          description: Parámetro inválido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
     post:
       operationId: crearPelicula
       summary: Crear título (administrador)
@@ -37,12 +53,32 @@ paths:
       responses:
         '201':
           description: Creado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespuestaPelicula' }
           headers:
             Location: { schema: { type: string } }
             ETag: { schema: { type: string } }
-        '400': { description: JSON ilegible }
-        '403': { description: CSRF o permisos inválidos }
-        '422': { description: Datos inválidos }
+        '401':
+          description: Sesion sin una identidad activa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '400':
+          description: JSON ilegible
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '403':
+          description: CSRF o permisos inválidos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '422':
+          description: Datos inválidos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
   /peliculas/{id}:
     parameters:
       - { in: path, name: id, required: true, schema: { type: integer, minimum: 1 } }
@@ -51,9 +87,25 @@ paths:
       security: []
       summary: Obtener metadatos de un título
       responses:
-        '200': { description: Título encontrado }
-        '400': { description: ID inválido }
-        '404': { description: Inexistente o inactivo para público }
+        '200':
+          description: Título encontrado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespuestaPelicula' }
+          headers:
+            ETag:
+              description: Version del titulo; se devuelve a administradores verificados
+              schema: { type: string, pattern: '^"[0-9]+"$' }
+        '400':
+          description: ID inválido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '404':
+          description: Inexistente o inactivo para público
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
     put:
       operationId: reemplazarPelicula
       summary: Reemplazar título completo (administrador)
@@ -64,30 +116,133 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/PeliculaEntrada' }
+            schema: { $ref: '#/components/schemas/PeliculaReemplazo' }
       responses:
-        '200': { description: Reemplazado; incluye nuevo ETag }
-        '400': { description: JSON o ID inválido }
-        '403': { description: CSRF o permisos inválidos }
-        '404': { description: No existe }
-        '412': { description: If-Match obsoleto }
-        '422': { description: Datos inválidos }
+        '200':
+          description: Reemplazado; incluye nuevo ETag
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespuestaPelicula' }
+        '401':
+          description: Sesion sin una identidad activa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '400':
+          description: JSON o ID inválido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '403':
+          description: CSRF o permisos inválidos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '404':
+          description: No existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '412':
+          description: If-Match obsoleto
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '422':
+          description: Datos inválidos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
     delete:
       operationId: desactivarPelicula
       summary: Desactivar título (administrador, idempotente)
       security: [{ cookieSession: [], csrf: [], requestedWith: [] }]
       responses:
         '204': { description: 'Desactivado; respuesta sin cuerpo' }
-        '400': { description: ID inválido }
-        '403': { description: CSRF o permisos inválidos }
-        '404': { description: No existe }
+        '401':
+          description: Sesion sin una identidad activa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '400':
+          description: ID inválido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '403':
+          description: CSRF o permisos inválidos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '404':
+          description: No existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
 components:
   securitySchemes:
     cookieSession: { type: apiKey, in: cookie, name: PHPSESSID }
     csrf: { type: apiKey, in: header, name: X-CSRF-Token }
     requestedWith: { type: apiKey, in: header, name: X-Requested-With, description: Debe valer XMLHttpRequest }
   schemas:
+    ListadoPeliculas:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success: { type: boolean, enum: [true] }
+        data: { type: array, items: { $ref: '#/components/schemas/Pelicula' } }
+        meta:
+          type: object
+          required: [pagina, limite, total, total_paginas]
+          properties:
+            pagina: { type: integer }
+            limite: { type: integer }
+            total: { type: integer }
+            total_paginas: { type: integer }
+    RespuestaPelicula:
+      type: object
+      required: [success, data]
+      properties:
+        success: { type: boolean, enum: [true] }
+        data: { $ref: '#/components/schemas/Pelicula' }
+    Pelicula:
+      type: object
+      properties:
+        id: { type: integer }
+        titulo: { type: string }
+        genero: { type: string }
+        anio: { type: integer }
+        duracion: { type: integer }
+        imagen_url: { type: string }
+        estado: { type: string, enum: [activo, inactivo] }
+        video_url: { type: string, nullable: true }
+        version: { type: integer }
+    ApiError:
+      type: object
+      required: [success, error]
+      properties:
+        success: { type: boolean, enum: [false] }
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details: { type: object, additionalProperties: { type: string } }
     PeliculaEntrada:
+      allOf:
+        - { $ref: '#/components/schemas/PeliculaCampos' }
+        - type: object
+          properties:
+            estado: { type: string, enum: [activo, inactivo], default: activo }
+    PeliculaReemplazo:
+      allOf:
+        - { $ref: '#/components/schemas/PeliculaCampos' }
+        - type: object
+          required: [estado]
+          properties:
+            estado: { type: string, enum: [activo, inactivo] }
+    PeliculaCampos:
       type: object
       required: [titulo, genero, anio, duracion, imagen_url]
       properties:
@@ -97,4 +252,3 @@ components:
         duracion: { type: integer, minimum: 1, maximum: 600 }
         imagen_url: { type: string, format: uri, maxLength: 255 }
         video_url: { type: string, nullable: true, format: uri, maxLength: 255 }
-        estado: { type: string, enum: [activo, inactivo], default: activo }

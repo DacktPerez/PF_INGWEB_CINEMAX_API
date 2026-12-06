@@ -8,6 +8,7 @@ WebContent/WEB-INF/classes/modelo/
 
 # Backups locales de la BD
 backup/
+/local-work/
 
 # Archivos de sistema
 Thumbs.db

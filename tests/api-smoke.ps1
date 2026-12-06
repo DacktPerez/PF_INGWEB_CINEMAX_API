@@ -1,3 +1,4 @@
+#requires -Version 7.0
 [CmdletBinding()]
 param([string]$BaseUrl = 'http://127.0.0.1:18951')
 $ErrorActionPreference = 'Stop'
@@ -25,7 +26,7 @@ Check ((Request "$BaseUrl/api/v1/peliculas/99999999").StatusCode -eq 404) 'detal
 Check ((Request "$BaseUrl/api/v1/desconocida").StatusCode -eq 404) 'ruta desconocida = 404'
 $method = Request "$BaseUrl/api/v1/peliculas" 'PATCH'
 Check ($method.StatusCode -eq 405 -and ($method.Headers['Allow'] -join ', ') -eq 'GET, POST') 'método no permitido = 405 con Allow'
-foreach ($path in @('/database_mariadb.sql','/database/migrations/0.1.sql','/local-work/years.json','/docs/openapi.yaml')) {
+foreach ($path in @('/database_mariadb.sql','/database/migrations/0.1.sql','/local-work/test.env','/docs/openapi.yaml')) {
     Check ((Request "$BaseUrl$path").StatusCode -eq 403) "bloqueo HTTP de $path"
 }
 Write-Host 'Smoke test completado.'

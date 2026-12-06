@@ -96,6 +96,7 @@ CREATE TABLE `favs` (
   `id_contenido` int(11) NOT NULL,
   `fecha_agregado` timestamp NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id_fav`),
+  UNIQUE KEY `uq_usuario_contenido` (`usuario`,`id_contenido`),
   KEY `usuario` (`usuario`),
   KEY `id_contenido` (`id_contenido`)
 ) ENGINE=MyISAM AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

@@ -56,10 +56,11 @@ if ($escritura && (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') !== 'XMLHttpRequest
     || !hash_equals($_SESSION['csrf'], $_SERVER['HTTP_X_CSRF_TOKEN']))) {
     errorApi(403, 'FORBIDDEN', 'Verificación de solicitud fallida.');
 }
+$filtros = !$detalle && $metodo === 'GET' ? filtrosPeliculas($_GET) : null;
 $db = ConexionDB::getConexion();
 $cuenta = cuentaActual($db);
 $admin = $cuenta && (int)$cuenta['verificado'] === 1 && $cuenta['rol'] === 'administrador';
-if ($escritura || (!$detalle && ($_GET['estado'] ?? 'activo') !== 'activo')) {
+if ($escritura || ($filtros !== null && $filtros['estado'] !== 'activo')) {
     if (!$cuenta) {
         errorApi(401, 'UNAUTHENTICATED', 'Inicie sesión.');
     }
@@ -100,7 +101,7 @@ if ($detalle) {
     }
 }
 if ($metodo === 'GET') {
-    $f = filtrosPeliculas($_GET);
+    $f = $filtros;
     $cond = [];
     $args = [];
     foreach (['estado','genero'] as $campo) {

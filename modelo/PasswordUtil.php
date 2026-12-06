@@ -28,15 +28,23 @@ class PasswordUtil
         if ($input === null || $storedPassword === null) {
             return false;
         }
-        if (self::esLegacy($storedSalt)) {
+        if (self::esLegacy($storedSalt, $storedPassword)) {
             return hash_equals($storedPassword, $input);
+        }
+        if (self::esHashAdaptativo($storedPassword)) {
+            return password_verify($input, $storedPassword);
         }
         return hash_equals(strtolower($storedPassword), self::hash($input, $storedSalt));
     }
 
     /** true si la cuenta todavía usa texto plano (necesita migración). */
-    public static function esLegacy(?string $storedSalt): bool
+    public static function esLegacy(?string $storedSalt, ?string $storedPassword = null): bool
     {
-        return $storedSalt === null || $storedSalt === '';
+        return ($storedSalt === null || $storedSalt === '') && !self::esHashAdaptativo($storedPassword);
+    }
+
+    private static function esHashAdaptativo(?string $hash): bool
+    {
+        return $hash !== null && is_string(password_get_info($hash)['algo']);
     }
 }

@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $cliId = (int) $row['id'];
 
                     // Auto-migración: si la cuenta está en texto plano, la re-hasheamos
-                    if (PasswordUtil::esLegacy($storedSalt)) {
+                    if (PasswordUtil::esLegacy($storedSalt, $storedPass)) {
                         $nuevoSalt = PasswordUtil::generarSalt();
                         $nuevoHash = PasswordUtil::hash($password, $nuevoSalt);
                         $upd = $con->prepare(

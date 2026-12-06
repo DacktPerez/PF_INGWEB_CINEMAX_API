@@ -60,7 +60,7 @@ class FavoritoDAO
             return false;
         }
 
-        $psDml = $con->prepare("INSERT INTO favs (usuario, id_contenido)
+        $psDml = $con->prepare("INSERT IGNORE INTO favs (usuario, id_contenido)
             SELECT ?, id_contenido FROM contenido WHERE id_contenido = ? AND estado = 'activo'");
         $psDml->execute([$perfilKey, $idContenido]);
         return $psDml->rowCount() > 0;

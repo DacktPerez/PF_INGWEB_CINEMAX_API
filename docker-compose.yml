@@ -8,12 +8,25 @@ services:
       MARIADB_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD}
     volumes:
       - ./database_mariadb.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./database/zz-app-privileges.sql:/docker-entrypoint-initdb.d/zz-app-privileges.sql:ro
       - db_data:/var/lib/mysql
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 3s
       timeout: 5s
       retries: 20
+  db-check:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_NAME: cinemax_plus
+      DB_USER: cinemax
+      DB_PASS: ${DB_PASSWORD:?Defina DB_PASSWORD}
+    command: ["php", "/var/www/html/config/check_api_schema.php"]
+    restart: "no"
   web:
     build: .
     ports:
@@ -21,6 +34,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      db-check:
+        condition: service_completed_successfully
     environment:
       DB_HOST: db
       DB_USER: cinemax

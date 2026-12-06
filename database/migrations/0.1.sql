@@ -81,3 +81,7 @@ IF EXISTS (SELECT 1 FROM contenido WHERE anio IS NULL) THEN
 END IF//
 DELIMITER ;
 ALTER TABLE contenido MODIFY anio SMALLINT UNSIGNED NOT NULL;
+-- Conserva la fila más antigua y elimina asociaciones duplicadas antes de imponer unicidad.
+DELETE f1 FROM favs f1 JOIN favs f2
+ ON f1.usuario=f2.usuario AND f1.id_contenido=f2.id_contenido AND f1.id_fav>f2.id_fav;
+ALTER TABLE favs ADD UNIQUE INDEX IF NOT EXISTS uq_usuario_contenido (usuario,id_contenido);

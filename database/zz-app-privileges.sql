@@ -1,0 +1,2 @@
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'cinemax'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON cinemax_plus.* TO 'cinemax'@'%';
