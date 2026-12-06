@@ -10,7 +10,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $pass2  = trim((string) ($_POST['password2'] ?? ''));
     $nombre = trim((string) ($_POST['name'] ?? ''));
 
-    if (!str_contains($email, '@') || strlen($pass1) < 6 || $nombre === '') {
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)
+        || mb_strlen($email, 'UTF-8') > 100
+        || mb_strlen($nombre, 'UTF-8') < 2
+        || mb_strlen($nombre, 'UTF-8') > 100
+        || mb_strlen($pass1, 'UTF-8') < 6
+        || mb_strlen($pass1, 'UTF-8') > 100) {
         $mensaje = 'Datos inválidos. Verifica todos los campos.';
     } elseif ($pass1 !== $pass2) {
         $mensaje = 'Las contraseñas no coinciden.';

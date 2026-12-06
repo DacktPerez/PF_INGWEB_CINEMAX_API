@@ -9,7 +9,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email    = trim((string) ($_POST['email'] ?? ''));
     $password = trim((string) ($_POST['password'] ?? ''));
 
-    if (str_contains($email, '@') && strlen($password) >= 6) {
+    if (filter_var($email, FILTER_VALIDATE_EMAIL)
+        && mb_strlen($email, 'UTF-8') <= 100
+        && mb_strlen($password, 'UTF-8') >= 6
+        && mb_strlen($password, 'UTF-8') <= 100) {
         try {
             $con = ConexionDB::getConexion();
             $ps  = $con->prepare(
