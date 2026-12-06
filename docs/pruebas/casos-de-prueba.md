@@ -5,7 +5,7 @@
 **Entorno:** Windows 11 · XAMPP con PHP 8.2.12 · MariaDB 10.4.32 · Chrome 158 · Cypress 16.5.0 · Node 24.19.0
 **Aplicación:** `http://localhost/cinemax_api` (copia de trabajo; el README usa `PF_INGWEB_CINEMAX_API`)
 **Comando:** `CYPRESS_BASE_URL=http://localhost/cinemax_api npx cypress run --browser chrome`
-**Resultado global:** **26 de 26 pruebas aprobadas** (`docs/pruebas/ejecucion-cypress.txt`)
+**Resultado global:** **29 de 29 pruebas aprobadas** (`docs/pruebas/ejecucion-cypress.txt`)
 
 > Antes de ejecutar se reinstala la semilla con `mysql -u root < database_mariadb.sql`. Las pruebas crean clientes, perfiles y títulos temporales; por eso la base se restaura después de la ejecución.
 
@@ -20,6 +20,8 @@
 | Respuestas correctas y errores de la API | CP-11, CP-14, CP-17 a CP-20 | ✅ |
 | Navegación y visualización en móvil y computadora | CP-21 a CP-25 | ✅ |
 | Actualización de datos de la cuenta | CP-26 | ✅ |
+| Listas del usuario (favoritos y "Ver más tarde") | CP-27, CP-28 | ✅ |
+| Información pública del visitante | CP-29 | ✅ |
 
 ## Casos detallados
 
@@ -51,12 +53,15 @@
 | CP-24 | RF-07 / CU-07 | Catálogo a 1280×800 | Menú horizontal visible, sin hamburguesa | Menú visible; `.nav-toggle` oculto | ✅ | `capturas/06-movil-escritorio.cy.js/06-catalogo-escritorio.png` |
 | CP-25 | RF-10 / CU-12 | Reporte de cuenta a 375×812 | Sin desborde horizontal | `scrollWidth 375`, contenido visible | ✅ | `capturas/06-movil-escritorio.cy.js/06-cuenta-movil.png` |
 | CP-26 | RF-03 / CU-03 | Registro nuevo → login → cambiar nombre, correo y contraseña → logout → login con datos nuevos → reporte de cuenta | Cambios guardados y login con la nueva contraseña | “Datos actualizados correctamente.” y nombre nuevo en el reporte | ✅ | `capturas/07-perfil.cy.js/07-perfil-actualizado.png` |
+| CP-27 | RF-09 / CU-09 | Catálogo del perfil → favorito en “John Wick 4” → abrir Mis Favoritos → quitarlo | El título queda en favoritos y se puede quitar | Botón con clase `favorito`, título visible en la lista y eliminado al pulsar “Quitar” | ✅ | `capturas/08-favoritos.cy.js/08-favorito-agregado.png` |
+| CP-28 | RF-09 / CU-10 | Catálogo → reloj de “Ver más tarde” en “John Wick 4” → comprobar fila y quitarlo | La fila aparece con el título y desaparece al quitarlo | Fila “Ver más tarde” visible, tarjeta `verdespues-item-2` y sección oculta al quitar | ✅ | `capturas/08-favoritos.cy.js/08-ver-mas-tarde.png` |
+| CP-29 | RF-05 / CU-16 | Sin sesión: abrir planes y equipo | Planes y equipo visibles; contratar lleva al login | Planes Regular/Premium visibles, botón “Inicia sesión para contratar” y equipo visible | ✅ | `capturas/09-publico.cy.js/09-planes-visitante.png` |
 
 ## Evidencias complementarias
 
-- **Log completo:** `docs/pruebas/ejecucion-cypress.txt` (26 pruebas, 0 fallos, 00:37).
+- **Log completo:** `docs/pruebas/ejecucion-cypress.txt` (29 pruebas, 0 fallos, 00:42).
 - **Respuestas JSON de la API:** `docs/pruebas/evidencias/api-listado.json` y `api-crud.json`.
-- **Capturas:** `docs/pruebas/capturas/` (12 PNG reales, tomadas por Cypress).
+- **Capturas:** `docs/pruebas/capturas/` (15 PNG reales, tomadas por Cypress).
 - **Semilla restaurable:** `database_mariadb.sql` (InnoDB, claves foráneas, cuentas demo).
 
 ## Limitaciones pendientes
