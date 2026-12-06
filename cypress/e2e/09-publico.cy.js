@@ -15,6 +15,6 @@ describe('Información pública para visitantes', () => {
 
         cy.visit('/contactanos.php');
         cy.contains('Nuestro Equipo').should('be.visible');
-        cy.contains('Juan Pitti').should('be.visible');
+        cy.contains('Diego Pérez').should('be.visible');
     });
 });

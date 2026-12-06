@@ -146,7 +146,7 @@ package "Administración" {
     buttonNuevo
   }
 
-  class "API v1" <<processClass>> {
+  class "API v1" as API <<processClass>> {
     GET /peliculas
     GET /peliculas/{id}
     POST /peliculas

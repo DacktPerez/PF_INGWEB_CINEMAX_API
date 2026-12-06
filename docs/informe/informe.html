@@ -212,10 +212,10 @@ blockquote {
 <p class="subtitle">CinemaxPlus</p>
 <p class="tagline">Plataforma de streaming con PHP, MariaDB y API JSON</p>
 <div class="cover-meta">
-<p><strong>Facilitador:</strong> Ing. Vanessa Castillo M.Sc.</p>
-<p><strong>Integrantes:</strong> [COMPLETAR: nombres y cédulas]</p>
-<p><strong>Grupo:</strong> [COMPLETAR]</p>
-<p><strong>Fecha:</strong> [COMPLETAR]</p>
+<p><strong>Facilitadora:</strong> Ing. Vanessa Castillo M.Sc.</p>
+<p><strong>Integrantes:</strong> Mahmoud Elsayed (E-8-216509), Gabriel Gonzalez (8-1023-761), Michael Chen (8-1034-732), Andrés Wu (8-1027-2259), Diego Pérez (8-1030-939)</p>
+<p><strong>Grupo:</strong> 1SF131 – II Semestre</p>
+<p><strong>Fecha:</strong> 2026</p>
 </div>
 <p class="repo">Repositorio: https://github.com/DacktPerez/PF_INGWEB_CINEMAX_API</p>
 </div>
@@ -234,7 +234,7 @@ blockquote {
 <li>Pruebas y resultados</li>
 <li>Limitaciones, conclusiones y referencias</li>
 </ol>
-<p class="toc-note">Anexos: cuentas de demostración, instalación, estructura del repositorio y datos pendientes.</p>
+<p class="toc-note">Anexos: cuentas de demostración, instalación, estructura del repositorio y evidencias.</p>
 </div>
 
 <h1>2. Problema, objetivos y alcance</h1>
@@ -1166,14 +1166,136 @@ blockquote {
 </tr>
 </tbody>
 </table>
-<h2>7.4 Ejemplo de solicitud y respuesta</h2>
-<p><strong>Crear un título</strong></p>
-<pre><code class="language-http">POST /api/v1/peliculas
-Content-Type: application/json
-X-Requested-With: XMLHttpRequest
-X-CSRF-Token: &lt;token&gt;
-
-{
+<h2>7.4 Parámetros y datos requeridos</h2>
+<p><strong>Parámetros de consulta (<code>GET /api/v1/peliculas</code>):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Valores permitidos</th>
+<th>Por defecto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>genero</code></td>
+<td>string</td>
+<td>Acción, Comedia, Terror, Drama, Ciencia Ficción, Animación, Aventura</td>
+<td>todos</td>
+</tr>
+<tr>
+<td><code>buscar</code></td>
+<td>string</td>
+<td>Texto hasta 100 caracteres (búsqueda parcial en título)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>orden</code></td>
+<td>string</td>
+<td><code>id</code>, <code>titulo</code>, <code>anio</code>, <code>duracion</code></td>
+<td><code>id</code></td>
+</tr>
+<tr>
+<td><code>direccion</code></td>
+<td>string</td>
+<td><code>asc</code>, <code>desc</code></td>
+<td><code>asc</code></td>
+</tr>
+<tr>
+<td><code>pagina</code></td>
+<td>integer</td>
+<td>≥ 1</td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td><code>limite</code></td>
+<td>integer</td>
+<td>1 a 100</td>
+<td><code>20</code></td>
+</tr>
+<tr>
+<td><code>estado</code></td>
+<td>string</td>
+<td><code>activo</code>, <code>inactivo</code> (admin), <code>todos</code> (admin)</td>
+<td><code>activo</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cuerpo JSON (<code>POST</code> y <code>PUT</code>):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Requerido</th>
+<th>Regla de validación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>titulo</code></td>
+<td>string</td>
+<td>Sí</td>
+<td>1 a 150 caracteres, sin espacios al inicio/fin</td>
+</tr>
+<tr>
+<td><code>genero</code></td>
+<td>string</td>
+<td>Sí</td>
+<td>Uno de los 7 géneros permitidos</td>
+</tr>
+<tr>
+<td><code>anio</code></td>
+<td>integer</td>
+<td>Sí</td>
+<td>1888 a año actual + 1</td>
+</tr>
+<tr>
+<td><code>duracion</code></td>
+<td>integer</td>
+<td>Sí</td>
+<td>1 a 600 minutos</td>
+</tr>
+<tr>
+<td><code>imagen_url</code></td>
+<td>string</td>
+<td>Sí</td>
+<td>URL <code>http</code>/<code>https</code>, máx. 255 caracteres</td>
+</tr>
+<tr>
+<td><code>video_url</code></td>
+<td>string / <code>null</code></td>
+<td>No</td>
+<td>URL <code>http</code>/<code>https</code> (máx. 255) o <code>null</code></td>
+</tr>
+<tr>
+<td><code>estado</code></td>
+<td>string</td>
+<td>En <code>PUT</code> (opcional en <code>POST</code>)</td>
+<td><code>activo</code> (por defecto en <code>POST</code>) o <code>inactivo</code></td>
+</tr>
+</tbody>
+</table>
+<h2>7.5 Ejemplos de solicitud y respuesta por endpoint</h2>
+<p><strong>1. Consultar colección (<code>GET /api/v1/peliculas?genero=Animación&amp;limite=2</code>) — Respuesta <code>200 OK</code>:</strong></p>
+<pre><code class="language-json">{
+  &quot;success&quot;: true,
+  &quot;data&quot;: [
+    {&quot;id&quot;: 51, &quot;titulo&quot;: &quot;Toy Story&quot;, &quot;genero&quot;: &quot;Animación&quot;, &quot;anio&quot;: 1995, &quot;duracion&quot;: 120, &quot;imagen_url&quot;: &quot;https://img.youtube.com/vi/c51ND9Hdbw0/hqdefault.jpg&quot;, &quot;estado&quot;: &quot;activo&quot;},
+    {&quot;id&quot;: 52, &quot;titulo&quot;: &quot;Spirited Away&quot;, &quot;genero&quot;: &quot;Animación&quot;, &quot;anio&quot;: 2001, &quot;duracion&quot;: 120, &quot;imagen_url&quot;: &quot;https://img.youtube.com/vi/ByXuk9QqQkk/hqdefault.jpg&quot;, &quot;estado&quot;: &quot;activo&quot;}
+  ],
+  &quot;meta&quot;: {&quot;pagina&quot;: 1, &quot;limite&quot;: 2, &quot;total&quot;: 5, &quot;total_paginas&quot;: 3}
+}
+</code></pre>
+<p><strong>2. Consultar por identificador (<code>GET /api/v1/peliculas/1</code>) — Respuesta <code>200 OK</code> (público sin <code>video_url</code>; admin agrega <code>video_url</code>, <code>version</code> y cabecera <code>ETag</code>):</strong></p>
+<pre><code class="language-json">{
+  &quot;success&quot;: true,
+  &quot;data&quot;: {&quot;id&quot;: 1, &quot;titulo&quot;: &quot;Mad Max: Fury Road&quot;, &quot;genero&quot;: &quot;Acción&quot;, &quot;anio&quot;: 2015, &quot;duracion&quot;: 120, &quot;imagen_url&quot;: &quot;https://img.youtube.com/vi/hEJnMQG9ev8/hqdefault.jpg&quot;, &quot;estado&quot;: &quot;activo&quot;}
+}
+</code></pre>
+<p><strong>3. Crear un título (<code>POST /api/v1/peliculas</code>) — Requiere sesión admin, <code>X-Requested-With: XMLHttpRequest</code> y <code>X-CSRF-Token</code>:</strong></p>
+<pre><code class="language-json">{
   &quot;titulo&quot;: &quot;Documentacion API&quot;,
   &quot;genero&quot;: &quot;Drama&quot;,
   &quot;anio&quot;: 2024,
@@ -1183,24 +1305,17 @@ X-CSRF-Token: &lt;token&gt;
   &quot;estado&quot;: &quot;activo&quot;
 }
 </code></pre>
-<p><strong>Respuesta 201</strong></p>
+<p>Respuesta <code>201 Created</code> (cabeceras <code>Location: /PF_INGWEB_CINEMAX_API/api/v1/peliculas/61</code>, <code>ETag: "1"</code>):</p>
 <pre><code class="language-json">{
   &quot;success&quot;: true,
-  &quot;data&quot;: {
-    &quot;id&quot;: 61,
-    &quot;titulo&quot;: &quot;Documentacion API&quot;,
-    &quot;genero&quot;: &quot;Drama&quot;,
-    &quot;anio&quot;: 2024,
-    &quot;duracion&quot;: 100,
-    &quot;imagen_url&quot;: &quot;https://example.com/doc.jpg&quot;,
-    &quot;video_url&quot;: null,
-    &quot;estado&quot;: &quot;activo&quot;,
-    &quot;version&quot;: 1
-  }
+  &quot;data&quot;: {&quot;id&quot;: 61, &quot;titulo&quot;: &quot;Documentacion API&quot;, &quot;genero&quot;: &quot;Drama&quot;, &quot;anio&quot;: 2024, &quot;duracion&quot;: 100, &quot;imagen_url&quot;: &quot;https://example.com/doc.jpg&quot;, &quot;video_url&quot;: null, &quot;estado&quot;: &quot;activo&quot;, &quot;version&quot;: 1}
 }
 </code></pre>
-<p>Cabeceras: <code>Location: /PF_INGWEB_CINEMAX_API/api/v1/peliculas/61</code>, <code>ETag: "1"</code>.</p>
-<h2>7.5 Ejemplos de error</h2>
+<p><strong>4. Actualizar un título (<code>PUT /api/v1/peliculas/61</code>) — Requiere sesión admin, CSRF y cabecera <code>If-Match: "1"</code>:</strong></p>
+<p>Envía el objeto JSON completo (con <code>estado</code> obligatorio). Respuesta <code>200 OK</code> con cabecera <code>ETag: "2"</code> y <code>data.version = 2</code>. Si otro administrador modificó el registro, devuelve <code>412 STALE_VERSION</code>.</p>
+<p><strong>5. Desactivar un título (<code>DELETE /api/v1/peliculas/61</code>) — Requiere sesión admin y CSRF:</strong></p>
+<p>Realiza baja lógica (<code>estado = 'inactivo'</code>, conserva favoritos y progreso). Respuesta <code>204 No Content</code> sin cuerpo (idempotente). Para reactivarlo se usa <code>PUT</code> con <code>estado: "activo"</code>.</p>
+<h2>7.6 Ejemplos de error</h2>
 <pre><code class="language-json">{&quot;success&quot;:false,&quot;error&quot;:{&quot;code&quot;:&quot;UNAUTHENTICATED&quot;,&quot;message&quot;:&quot;Inicie sesión.&quot;}}
 </code></pre>
 <pre><code class="language-json">{&quot;success&quot;:false,&quot;error&quot;:{&quot;code&quot;:&quot;FORBIDDEN&quot;,&quot;message&quot;:&quot;Verificación de solicitud fallida.&quot;}}
@@ -1211,7 +1326,7 @@ X-CSRF-Token: &lt;token&gt;
 </code></pre>
 <pre><code class="language-json">{&quot;success&quot;:false,&quot;error&quot;:{&quot;code&quot;:&quot;STALE_VERSION&quot;,&quot;message&quot;:&quot;Recargue el título antes de editar.&quot;}}
 </code></pre>
-<h2>7.6 Consumo desde la aplicación</h2>
+<h2>7.7 Consumo desde la aplicación</h2>
 <p><code>admin_peliculas.php</code> carga <code>api/admin.js</code>, que usa <code>fetch</code> para listar, crear, editar y desactivar. Envía la cookie de sesión, <code>X-Requested-With</code>, <code>X-CSRF-Token</code> y, en <code>PUT</code>, <code>If-Match</code>. Esto demuestra el requisito de que al menos una pantalla consuma la API propia.</p>
 <h1>8. Tabla de trazabilidad</h1>
 <table>
@@ -1412,183 +1527,243 @@ X-CSRF-Token: &lt;token&gt;
 <thead>
 <tr>
 <th>ID</th>
-<th>Caso</th>
-<th>Resultado</th>
+<th>Pasos</th>
+<th>Resultado esperado</th>
+<th>Resultado obtenido</th>
+<th>Estado</th>
 <th>Evidencia</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>CP-01</td>
-<td>Registro, membresía, perfil, catálogo, reproducción y reporte</td>
+<td>Registro → login → Regular → crear perfil → filtrar Acción → reproductor → guardar avance 60/120 → reportes</td>
+<td>Flujo completo persistido; avance 50 % visible en reportes</td>
+<td>Recorrido completado; <code>POST /reproductor.php</code> devolvió <code>{"ok":true}</code>; reporte mostró 50 %</td>
 <td>✅</td>
 <td>Captura 01-flujo y log</td>
 </tr>
 <tr>
 <td>CP-02</td>
-<td>Crear, editar, desactivar y reactivar desde el panel</td>
+<td>Login admin → panel → crear título → editar → desactivar → reactivar</td>
+<td>Título creado, editado, inactivo y reactivado con aviso de guardado</td>
+<td>Título editado visible como <code>activo</code> con mensaje “Cambios guardados.”</td>
 <td>✅</td>
 <td>Captura 02-admin</td>
 </tr>
 <tr>
 <td>CP-03</td>
-<td>Registro con datos inválidos</td>
+<td><code>POST /registro.php</code> con nombre vacío, correo <code>invalido</code> y clave <code>123</code></td>
+<td>Rechazo con mensaje de datos inválidos</td>
+<td>HTTP 200 con “Datos inválidos. Verifica todos los campos.”</td>
 <td>✅</td>
 <td>Log</td>
 </tr>
 <tr>
 <td>CP-04</td>
-<td>Correo ya registrado</td>
+<td><code>POST /registro.php</code> con correo existente <code>carlos@gmail.com</code></td>
+<td>Rechazo por correo duplicado</td>
+<td>Mensaje “El correo ya está registrado.”</td>
 <td>✅</td>
 <td>Log</td>
 </tr>
 <tr>
 <td>CP-05</td>
-<td>Contraseñas que no coinciden</td>
+<td><code>POST /registro.php</code> con contraseñas distintas</td>
+<td>Rechazo por confirmación</td>
+<td>Mensaje “Las contraseñas no coinciden.”</td>
 <td>✅</td>
 <td>Log</td>
 </tr>
 <tr>
 <td>CP-06</td>
-<td>Campos obligatorios del registro</td>
+<td>Abrir registro vacío y pulsar “Crear cuenta”</td>
+<td>Mensajes de campos obligatorios sin enviar</td>
+<td>Tres mensajes visibles; formulario no enviado</td>
 <td>✅</td>
 <td>Captura 03-registro</td>
 </tr>
 <tr>
 <td>CP-07</td>
-<td>Tarjeta que no pasa Luhn</td>
+<td>Elegir Premium → enviar tarjeta <code>4111 1111 1111 1112</code> sin JS</td>
+<td>Rechazo por algoritmo de Luhn en servidor</td>
+<td>“Número de tarjeta inválido. No supera la verificación del algoritmo de Luhn.”</td>
 <td>✅</td>
 <td>Captura 03-pago</td>
 </tr>
 <tr>
 <td>CP-08</td>
-<td>Tarjeta vencida</td>
+<td>Elegir Premium → tarjeta válida con expiración <code>01/20</code></td>
+<td>Rechazo por tarjeta vencida</td>
+<td>Mensaje “La tarjeta está vencida.”</td>
 <td>✅</td>
 <td>Log</td>
 </tr>
 <tr>
 <td>CP-09</td>
-<td>Perfil vacío o mayor a 50 caracteres</td>
+<td><code>POST /usuarios.php</code> con nombre vacío y con 51 caracteres</td>
+<td>Rechazo por longitud de nombre</td>
+<td>“El nombre debe tener entre 1 y 50 caracteres.” en ambos</td>
 <td>✅</td>
 <td>Log</td>
 </tr>
 <tr>
 <td>CP-10</td>
-<td>Correo duplicado al actualizar la cuenta</td>
+<td>Login <code>diego@cinemax.test</code> → <code>POST /perfil.php</code> con correo de Carlos</td>
+<td>Rechazo por correo duplicado</td>
+<td>“Ese correo ya está registrado por otra cuenta.”</td>
 <td>✅</td>
 <td>Log</td>
 </tr>
 <tr>
 <td>CP-11</td>
-<td>API 422 con datos inválidos</td>
+<td>Admin → <code>POST /api/v1/peliculas</code> con título vacío, género inválido y año 1800</td>
+<td>HTTP 422 con detalle por campo</td>
+<td>HTTP 422 <code>VALIDATION_ERROR</code> con <code>details.titulo</code></td>
 <td>✅</td>
 <td>Log</td>
 </tr>
 <tr>
 <td>CP-12</td>
-<td>Rutas privadas sin sesión</td>
+<td>Sin sesión: visitar <code>/usuarios.php</code> y pedir <code>/reporte_cuenta.php</code></td>
+<td>Redirección <code>302</code> a <code>login.php</code></td>
+<td><code>302</code> a <code>login.php</code> y visita redirigida</td>
 <td>✅</td>
 <td>Log</td>
 </tr>
 <tr>
 <td>CP-13</td>
-<td>Cliente en el panel administrativo</td>
+<td>Login cliente → pedir <code>/admin_peliculas.php</code></td>
+<td>HTTP 403 acceso restringido</td>
+<td>HTTP 403 con “Acceso restringido.”</td>
 <td>✅</td>
 <td>Log</td>
 </tr>
 <tr>
 <td>CP-14</td>
-<td>API sin sesión y sin CSRF</td>
+<td>Sin sesión: <code>GET ?estado=inactivo</code> y <code>POST</code> sin CSRF</td>
+<td>401 <code>UNAUTHENTICATED</code> y 403 <code>FORBIDDEN</code></td>
+<td>401 <code>UNAUTHENTICATED</code> y 403 <code>FORBIDDEN</code></td>
 <td>✅</td>
 <td>Log</td>
 </tr>
 <tr>
 <td>CP-15</td>
-<td>Bloqueo visual del panel</td>
+<td>Cliente abre <code>/admin_peliculas.php</code> en navegador</td>
+<td>Pantalla de acceso restringido</td>
+<td>Texto “Acceso restringido.” visible</td>
 <td>✅</td>
 <td>Captura 04-acceso</td>
 </tr>
 <tr>
 <td>CP-16</td>
-<td>Archivos <code>.sql</code>, migración, OpenAPI y checker</td>
+<td>Pedir por HTTP <code>.sql</code>, migración, OpenAPI y checker CLI</td>
+<td>403 en archivos protegidos y 404 en checker CLI</td>
+<td>403, 403, 403 y 404</td>
 <td>✅</td>
 <td>Log</td>
 </tr>
 <tr>
 <td>CP-17</td>
-<td>Listado público sin datos sensibles</td>
+<td><code>GET /api/v1/peliculas</code></td>
+<td>200 JSON, colección activa sin <code>video_url</code></td>
+<td>200, <code>success=true</code>, 35 títulos, sin <code>video_url</code></td>
 <td>✅</td>
 <td>JSON <code>api-listado</code></td>
 </tr>
 <tr>
 <td>CP-18</td>
-<td>Detalle y filtros</td>
+<td><code>GET /api/v1/peliculas/1</code> y <code>?genero=Animación&amp;limite=2</code></td>
+<td>Detalle id 1 y filtro de 2 títulos de Animación</td>
+<td>200 con id 1; 2 títulos de Animación</td>
 <td>✅</td>
 <td>Log</td>
 </tr>
 <tr>
 <td>CP-19</td>
-<td>Errores públicos 404, 422, 405 y 401</td>
+<td>Id <code>999999</code>, <code>limite=101</code>, ruta inválida, <code>PATCH</code> y <code>estado=inactivo</code> sin sesión</td>
+<td>404, 422, 404, 405 con <code>Allow</code> y 401</td>
+<td>Todos los códigos y errores esperados</td>
 <td>✅</td>
 <td>Log</td>
 </tr>
 <tr>
 <td>CP-20</td>
-<td>Ciclo administrativo con ETag y baja lógica</td>
+<td>Admin: <code>POST</code> → <code>GET</code> ETag → <code>PUT</code> sin/con <code>If-Match</code> → <code>PUT</code> obsoleto → <code>DELETE</code> → <code>GET</code> público</td>
+<td>201, 200, 412, 200, 412, 204 y 404 público</td>
+<td>Ciclo completo con ETag y baja lógica verificado</td>
 <td>✅</td>
-<td>JSON <code>api-crud</code></td>
+<td>JSON <code>api-crud</code> y log</td>
 </tr>
 <tr>
 <td>CP-21</td>
-<td>Portada en escritorio</td>
+<td>Portada en escritorio a 1280×800</td>
+<td>Hero, botones y noticias visibles; sin <code>href="#"</code></td>
+<td>Correcto; ningún enlace <code>href="#"</code></td>
 <td>✅</td>
 <td>Captura 06-portada</td>
 </tr>
 <tr>
 <td>CP-22</td>
-<td>Portada en móvil sin desbordes</td>
+<td>Portada en móvil a 375×812</td>
+<td>Sin desborde horizontal; botones visibles</td>
+<td><code>scrollWidth &lt;= innerWidth</code>; botones visibles</td>
 <td>✅</td>
 <td>Captura 06-portada-móvil</td>
 </tr>
 <tr>
 <td>CP-23</td>
-<td>Menú móvil y navegación a favoritos</td>
+<td>Catálogo móvil → abrir menú hamburguesa → “Mis Favoritos”</td>
+<td>Menú desplegable visible y navegación correcta</td>
+<td>Menú abierto y navegación a <code>favoritos.php</code></td>
 <td>✅</td>
-<td>Captura 06-menu</td>
+<td>Capturas 06-menu y favoritos</td>
 </tr>
 <tr>
 <td>CP-24</td>
-<td>Navegación horizontal en escritorio</td>
+<td>Catálogo en escritorio a 1280×800</td>
+<td>Barra horizontal visible; hamburguesa oculta</td>
+<td>Menú visible; <code>.nav-toggle</code> oculto</td>
 <td>✅</td>
 <td>Captura 06-catálogo</td>
 </tr>
 <tr>
 <td>CP-25</td>
-<td>Reporte de cuenta en móvil</td>
+<td>Reporte de cuenta en móvil a 375×812</td>
+<td>Sin desborde horizontal</td>
+<td><code>scrollWidth = 375</code>, tablas desplazables</td>
 <td>✅</td>
 <td>Captura 06-cuenta</td>
 </tr>
 <tr>
 <td>CP-26</td>
-<td>Actualización de nombre, correo y contraseña</td>
+<td>Registro → cambiar nombre, correo y clave → logout → login nuevo → reporte</td>
+<td>Datos actualizados y login con nueva contraseña</td>
+<td>“Datos actualizados correctamente.” y nuevo nombre en reporte</td>
 <td>✅</td>
 <td>Captura 07-perfil</td>
 </tr>
 <tr>
 <td>CP-27</td>
-<td>Agregar y quitar favorito</td>
+<td>Catálogo → marcar favorito “John Wick 4” → abrir Mis Favoritos → quitarlo</td>
+<td>Título guardado en favoritos y quitado sin errores</td>
+<td>Botón activo, visible en favoritos y eliminado al quitar</td>
 <td>✅</td>
 <td>Captura 08-favorito</td>
 </tr>
 <tr>
 <td>CP-28</td>
-<td>Agregar y quitar “Ver más tarde”</td>
+<td>Catálogo → marcar “Ver más tarde” en “John Wick 4” → verificar fila → quitarlo</td>
+<td>Fila visible con tarjeta y oculta al quitarlo</td>
+<td>Fila “Ver más tarde” actualizada por AJAX</td>
 <td>✅</td>
 <td>Captura 08-ver-más-tarde</td>
 </tr>
 <tr>
 <td>CP-29</td>
-<td>Planes y equipo sin sesión</td>
+<td>Sin sesión: visitar planes (<code>membresia.php</code>) y equipo (<code>contactanos.php</code>)</td>
+<td>Planes y equipo visibles; contratar lleva al login</td>
+<td>Planes visibles, botón lleva al login y equipo visible</td>
 <td>✅</td>
 <td>Captura 09-planes</td>
 </tr>
@@ -1664,13 +1839,6 @@ X-CSRF-Token: &lt;token&gt;
 <li>MDN Web Docs. <em>HTML video, Fetch API, CSS Grid y Flexbox</em>. https://developer.mozilla.org/</li>
 <li>Documentación del proyecto: <code>README.md</code>, <code>docs/api.md</code>, <code>docs/trazabilidad.md</code>, <code>CU_Y_ACTORES.md</code>.</li>
 </ul>
-<h2>10.4 Datos pendientes de completar</h2>
-<ul>
-<li>Nombres y cédulas de los integrantes.</li>
-<li>Número de grupo.</li>
-<li>Fecha de entrega.</li>
-<li>Confirmar si el equipo del repositorio (Juan Pitti, Virgilio Peff, Diego Pérez, Eric Solis y Jonathan Quintero) es el mismo que presenta el proyecto; el repositorio los lista en <code>contactanos.php</code>.</li>
-</ul>
 <div class="pagebreak"></div>
 
 <h1>Anexo A. Cuentas de demostración e instalación</h1>
@@ -1707,7 +1875,7 @@ X-CSRF-Token: &lt;token&gt;
 <ul>
 <li>Código y base: raíz del repositorio, <code>database_mariadb.sql</code>, <code>database/</code>.</li>
 <li>Documentación: <code>README.md</code>, <code>CU_Y_ACTORES.md</code>, <code>docs/</code>.</li>
-<li>UWE: <code>docs/uwe/</code> (4 <code>.puml</code> + 4 PNG).</li>
+<li>UWE: <code>docs/uwe/</code> (4 <code>.puml</code> + 7 PNG).</li>
 <li>Diseño: <code>docs/diseno/</code> (mapa, recorridos y 16 prototipos).</li>
 <li>Pruebas: <code>docs/pruebas/</code> (casos, log, 15 capturas y 2 JSON).</li>
 <li>API: <code>docs/api.md</code>, <code>docs/openapi.yaml</code>, <code>docs/api.http</code>, Postman.</li>

@@ -22,7 +22,7 @@ form,section{padding:1rem;background:#23242b;margin:1rem 0;border-radius:.5rem}
 label{display:inline-grid;gap:.25rem;margin:.4rem}input,button,select{font:inherit;padding:.45rem}
 button{cursor:pointer}li{margin:.5rem 0}a{color:#9edaff}#mensaje{min-height:1.4em}
 </style>
-<main><a href="logout.php">Cerrar sesión</a><h1>Catálogo CINEMAX</h1>
+<main><a href="perfil.php">Mis datos</a> &middot; <a href="logout.php">Cerrar sesión</a><h1>Catálogo CINEMAX</h1>
 <form id="busqueda"><label>Buscar título<input name="buscar" maxlength="100"></label>
 <label>Mostrar<select name="estado"><option value="todos">Todos</option><option>activo</option><option>inactivo</option></select></label><button>Buscar</button></form>
 <section aria-label="Resultados"><ul id="lista"></ul><button id="anterior">Anterior</button>

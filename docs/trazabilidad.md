@@ -1,7 +1,7 @@
 # Trazabilidad de requisitos, casos de uso, pantallas, componentes y pruebas
 
 **Proyecto:** CinemaxPlus — Guía de Actividad N.º 12
-**Versión:** rama `terminar-entrega` (integrada desde `api`)
+**Versión:** entrega final (integrada desde `api` y `entrega-final`)
 **Pruebas:** 29 casos aprobados en `docs/pruebas/ejecucion-cypress.txt`
 
 ## 1. Requisitos funcionales

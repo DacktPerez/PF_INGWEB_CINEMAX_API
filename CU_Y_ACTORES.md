@@ -1,7 +1,7 @@
 # Actores, casos de uso y escenarios — CinemaxPlus
 
 **Proyecto:** CinemaxPlus — Guía de Actividad N.º 12
-**Versión:** rama `terminar-entrega` (integrada desde `api`)
+**Versión:** entrega final (integrada desde `api` y `entrega-final`)
 **Alcance:** plataforma de streaming con catálogo, perfiles, membresías, reportes, API JSON y panel administrativo.
 
 Este documento describe la versión **final** del sistema. Los requisitos funcionales (RF-01 a RF-13) y su trazabilidad están en `docs/trazabilidad.md`; las pruebas en `docs/pruebas/casos-de-prueba.md`.

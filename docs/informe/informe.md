@@ -6,10 +6,10 @@
 <p class="subtitle">CinemaxPlus</p>
 <p class="tagline">Plataforma de streaming con PHP, MariaDB y API JSON</p>
 <div class="cover-meta">
-<p><strong>Facilitador:</strong> Ing. Vanessa Castillo M.Sc.</p>
-<p><strong>Integrantes:</strong> [COMPLETAR: nombres y cédulas]</p>
-<p><strong>Grupo:</strong> [COMPLETAR]</p>
-<p><strong>Fecha:</strong> [COMPLETAR]</p>
+<p><strong>Facilitadora:</strong> Ing. Vanessa Castillo M.Sc.</p>
+<p><strong>Integrantes:</strong> Mahmoud Elsayed (E-8-216509), Gabriel Gonzalez (8-1023-761), Michael Chen (8-1034-732), Andrés Wu (8-1027-2259), Diego Pérez (8-1030-939)</p>
+<p><strong>Grupo:</strong> 1SF131 – II Semestre</p>
+<p><strong>Fecha:</strong> 2026</p>
 </div>
 <p class="repo">Repositorio: https://github.com/DacktPerez/PF_INGWEB_CINEMAX_API</p>
 </div>
@@ -28,7 +28,7 @@
 <li>Pruebas y resultados</li>
 <li>Limitaciones, conclusiones y referencias</li>
 </ol>
-<p class="toc-note">Anexos: cuentas de demostración, instalación, estructura del repositorio y datos pendientes.</p>
+<p class="toc-note">Anexos: cuentas de demostración, instalación, estructura del repositorio y evidencias.</p>
 </div>
 
 # 2. Problema, objetivos y alcance
@@ -437,16 +437,59 @@ El token CSRF se obtiene de la sesión y se publica en `admin_peliculas.php` com
 | — | Método no permitido | — | — | 405 + `Allow` |
 | — | Error no controlado | — | — | 500 `INTERNAL_ERROR` |
 
-## 7.4 Ejemplo de solicitud y respuesta
+## 7.4 Parámetros y datos requeridos
 
-**Crear un título**
+**Parámetros de consulta (`GET /api/v1/peliculas`):**
 
-```http
-POST /api/v1/peliculas
-Content-Type: application/json
-X-Requested-With: XMLHttpRequest
-X-CSRF-Token: <token>
+| Parámetro | Tipo | Valores permitidos | Por defecto |
+|---|---|---|---|
+| `genero` | string | Acción, Comedia, Terror, Drama, Ciencia Ficción, Animación, Aventura | todos |
+| `buscar` | string | Texto hasta 100 caracteres (búsqueda parcial en título) | — |
+| `orden` | string | `id`, `titulo`, `anio`, `duracion` | `id` |
+| `direccion` | string | `asc`, `desc` | `asc` |
+| `pagina` | integer | ≥ 1 | `1` |
+| `limite` | integer | 1 a 100 | `20` |
+| `estado` | string | `activo`, `inactivo` (admin), `todos` (admin) | `activo` |
 
+**Cuerpo JSON (`POST` y `PUT`):**
+
+| Campo | Tipo | Requerido | Regla de validación |
+|---|---|---|---|
+| `titulo` | string | Sí | 1 a 150 caracteres, sin espacios al inicio/fin |
+| `genero` | string | Sí | Uno de los 7 géneros permitidos |
+| `anio` | integer | Sí | 1888 a año actual + 1 |
+| `duracion` | integer | Sí | 1 a 600 minutos |
+| `imagen_url` | string | Sí | URL `http`/`https`, máx. 255 caracteres |
+| `video_url` | string / `null` | No | URL `http`/`https` (máx. 255) o `null` |
+| `estado` | string | En `PUT` (opcional en `POST`) | `activo` (por defecto en `POST`) o `inactivo` |
+
+## 7.5 Ejemplos de solicitud y respuesta por endpoint
+
+**1. Consultar colección (`GET /api/v1/peliculas?genero=Animación&limite=2`) — Respuesta `200 OK`:**
+
+```json
+{
+  "success": true,
+  "data": [
+    {"id": 51, "titulo": "Toy Story", "genero": "Animación", "anio": 1995, "duracion": 120, "imagen_url": "https://img.youtube.com/vi/c51ND9Hdbw0/hqdefault.jpg", "estado": "activo"},
+    {"id": 52, "titulo": "Spirited Away", "genero": "Animación", "anio": 2001, "duracion": 120, "imagen_url": "https://img.youtube.com/vi/ByXuk9QqQkk/hqdefault.jpg", "estado": "activo"}
+  ],
+  "meta": {"pagina": 1, "limite": 2, "total": 5, "total_paginas": 3}
+}
+```
+
+**2. Consultar por identificador (`GET /api/v1/peliculas/1`) — Respuesta `200 OK` (público sin `video_url`; admin agrega `video_url`, `version` y cabecera `ETag`):**
+
+```json
+{
+  "success": true,
+  "data": {"id": 1, "titulo": "Mad Max: Fury Road", "genero": "Acción", "anio": 2015, "duracion": 120, "imagen_url": "https://img.youtube.com/vi/hEJnMQG9ev8/hqdefault.jpg", "estado": "activo"}
+}
+```
+
+**3. Crear un título (`POST /api/v1/peliculas`) — Requiere sesión admin, `X-Requested-With: XMLHttpRequest` y `X-CSRF-Token`:**
+
+```json
 {
   "titulo": "Documentacion API",
   "genero": "Drama",
@@ -458,28 +501,24 @@ X-CSRF-Token: <token>
 }
 ```
 
-**Respuesta 201**
+Respuesta `201 Created` (cabeceras `Location: /PF_INGWEB_CINEMAX_API/api/v1/peliculas/61`, `ETag: "1"`):
 
 ```json
 {
   "success": true,
-  "data": {
-    "id": 61,
-    "titulo": "Documentacion API",
-    "genero": "Drama",
-    "anio": 2024,
-    "duracion": 100,
-    "imagen_url": "https://example.com/doc.jpg",
-    "video_url": null,
-    "estado": "activo",
-    "version": 1
-  }
+  "data": {"id": 61, "titulo": "Documentacion API", "genero": "Drama", "anio": 2024, "duracion": 100, "imagen_url": "https://example.com/doc.jpg", "video_url": null, "estado": "activo", "version": 1}
 }
 ```
 
-Cabeceras: `Location: /PF_INGWEB_CINEMAX_API/api/v1/peliculas/61`, `ETag: "1"`.
+**4. Actualizar un título (`PUT /api/v1/peliculas/61`) — Requiere sesión admin, CSRF y cabecera `If-Match: "1"`:**
 
-## 7.5 Ejemplos de error
+Envía el objeto JSON completo (con `estado` obligatorio). Respuesta `200 OK` con cabecera `ETag: "2"` y `data.version = 2`. Si otro administrador modificó el registro, devuelve `412 STALE_VERSION`.
+
+**5. Desactivar un título (`DELETE /api/v1/peliculas/61`) — Requiere sesión admin y CSRF:**
+
+Realiza baja lógica (`estado = 'inactivo'`, conserva favoritos y progreso). Respuesta `204 No Content` sin cuerpo (idempotente). Para reactivarlo se usa `PUT` con `estado: "activo"`.
+
+## 7.6 Ejemplos de error
 
 ```json
 {"success":false,"error":{"code":"UNAUTHENTICATED","message":"Inicie sesión."}}
@@ -501,7 +540,7 @@ Cabeceras: `Location: /PF_INGWEB_CINEMAX_API/api/v1/peliculas/61`, `ETag: "1"`.
 {"success":false,"error":{"code":"STALE_VERSION","message":"Recargue el título antes de editar."}}
 ```
 
-## 7.6 Consumo desde la aplicación
+## 7.7 Consumo desde la aplicación
 
 `admin_peliculas.php` carga `api/admin.js`, que usa `fetch` para listar, crear, editar y desactivar. Envía la cookie de sesión, `X-Requested-With`, `X-CSRF-Token` y, en `PUT`, `If-Match`. Esto demuestra el requisito de que al menos una pantalla consuma la API propia.
 
@@ -557,37 +596,37 @@ Se combinaron pruebas HTTP con `curl`, recorridos manuales en navegador y 29 pru
 
 ## 9.3 Casos y resultados
 
-| ID | Caso | Resultado | Evidencia |
-|---|---|---|---|
-| CP-01 | Registro, membresía, perfil, catálogo, reproducción y reporte | ✅ | Captura 01-flujo y log |
-| CP-02 | Crear, editar, desactivar y reactivar desde el panel | ✅ | Captura 02-admin |
-| CP-03 | Registro con datos inválidos | ✅ | Log |
-| CP-04 | Correo ya registrado | ✅ | Log |
-| CP-05 | Contraseñas que no coinciden | ✅ | Log |
-| CP-06 | Campos obligatorios del registro | ✅ | Captura 03-registro |
-| CP-07 | Tarjeta que no pasa Luhn | ✅ | Captura 03-pago |
-| CP-08 | Tarjeta vencida | ✅ | Log |
-| CP-09 | Perfil vacío o mayor a 50 caracteres | ✅ | Log |
-| CP-10 | Correo duplicado al actualizar la cuenta | ✅ | Log |
-| CP-11 | API 422 con datos inválidos | ✅ | Log |
-| CP-12 | Rutas privadas sin sesión | ✅ | Log |
-| CP-13 | Cliente en el panel administrativo | ✅ | Log |
-| CP-14 | API sin sesión y sin CSRF | ✅ | Log |
-| CP-15 | Bloqueo visual del panel | ✅ | Captura 04-acceso |
-| CP-16 | Archivos `.sql`, migración, OpenAPI y checker | ✅ | Log |
-| CP-17 | Listado público sin datos sensibles | ✅ | JSON `api-listado` |
-| CP-18 | Detalle y filtros | ✅ | Log |
-| CP-19 | Errores públicos 404, 422, 405 y 401 | ✅ | Log |
-| CP-20 | Ciclo administrativo con ETag y baja lógica | ✅ | JSON `api-crud` |
-| CP-21 | Portada en escritorio | ✅ | Captura 06-portada |
-| CP-22 | Portada en móvil sin desbordes | ✅ | Captura 06-portada-móvil |
-| CP-23 | Menú móvil y navegación a favoritos | ✅ | Captura 06-menu |
-| CP-24 | Navegación horizontal en escritorio | ✅ | Captura 06-catálogo |
-| CP-25 | Reporte de cuenta en móvil | ✅ | Captura 06-cuenta |
-| CP-26 | Actualización de nombre, correo y contraseña | ✅ | Captura 07-perfil |
-| CP-27 | Agregar y quitar favorito | ✅ | Captura 08-favorito |
-| CP-28 | Agregar y quitar “Ver más tarde” | ✅ | Captura 08-ver-más-tarde |
-| CP-29 | Planes y equipo sin sesión | ✅ | Captura 09-planes |
+| ID | Pasos | Resultado esperado | Resultado obtenido | Estado | Evidencia |
+|---|---|---|---|---|---|
+| CP-01 | Registro → login → Regular → crear perfil → filtrar Acción → reproductor → guardar avance 60/120 → reportes | Flujo completo persistido; avance 50 % visible en reportes | Recorrido completado; `POST /reproductor.php` devolvió `{"ok":true}`; reporte mostró 50 % | ✅ | Captura 01-flujo y log |
+| CP-02 | Login admin → panel → crear título → editar → desactivar → reactivar | Título creado, editado, inactivo y reactivado con aviso de guardado | Título editado visible como `activo` con mensaje “Cambios guardados.” | ✅ | Captura 02-admin |
+| CP-03 | `POST /registro.php` con nombre vacío, correo `invalido` y clave `123` | Rechazo con mensaje de datos inválidos | HTTP 200 con “Datos inválidos. Verifica todos los campos.” | ✅ | Log |
+| CP-04 | `POST /registro.php` con correo existente `carlos@gmail.com` | Rechazo por correo duplicado | Mensaje “El correo ya está registrado.” | ✅ | Log |
+| CP-05 | `POST /registro.php` con contraseñas distintas | Rechazo por confirmación | Mensaje “Las contraseñas no coinciden.” | ✅ | Log |
+| CP-06 | Abrir registro vacío y pulsar “Crear cuenta” | Mensajes de campos obligatorios sin enviar | Tres mensajes visibles; formulario no enviado | ✅ | Captura 03-registro |
+| CP-07 | Elegir Premium → enviar tarjeta `4111 1111 1111 1112` sin JS | Rechazo por algoritmo de Luhn en servidor | “Número de tarjeta inválido. No supera la verificación del algoritmo de Luhn.” | ✅ | Captura 03-pago |
+| CP-08 | Elegir Premium → tarjeta válida con expiración `01/20` | Rechazo por tarjeta vencida | Mensaje “La tarjeta está vencida.” | ✅ | Log |
+| CP-09 | `POST /usuarios.php` con nombre vacío y con 51 caracteres | Rechazo por longitud de nombre | “El nombre debe tener entre 1 y 50 caracteres.” en ambos | ✅ | Log |
+| CP-10 | Login `diego@cinemax.test` → `POST /perfil.php` con correo de Carlos | Rechazo por correo duplicado | “Ese correo ya está registrado por otra cuenta.” | ✅ | Log |
+| CP-11 | Admin → `POST /api/v1/peliculas` con título vacío, género inválido y año 1800 | HTTP 422 con detalle por campo | HTTP 422 `VALIDATION_ERROR` con `details.titulo` | ✅ | Log |
+| CP-12 | Sin sesión: visitar `/usuarios.php` y pedir `/reporte_cuenta.php` | Redirección `302` a `login.php` | `302` a `login.php` y visita redirigida | ✅ | Log |
+| CP-13 | Login cliente → pedir `/admin_peliculas.php` | HTTP 403 acceso restringido | HTTP 403 con “Acceso restringido.” | ✅ | Log |
+| CP-14 | Sin sesión: `GET ?estado=inactivo` y `POST` sin CSRF | 401 `UNAUTHENTICATED` y 403 `FORBIDDEN` | 401 `UNAUTHENTICATED` y 403 `FORBIDDEN` | ✅ | Log |
+| CP-15 | Cliente abre `/admin_peliculas.php` en navegador | Pantalla de acceso restringido | Texto “Acceso restringido.” visible | ✅ | Captura 04-acceso |
+| CP-16 | Pedir por HTTP `.sql`, migración, OpenAPI y checker CLI | 403 en archivos protegidos y 404 en checker CLI | 403, 403, 403 y 404 | ✅ | Log |
+| CP-17 | `GET /api/v1/peliculas` | 200 JSON, colección activa sin `video_url` | 200, `success=true`, 35 títulos, sin `video_url` | ✅ | JSON `api-listado` |
+| CP-18 | `GET /api/v1/peliculas/1` y `?genero=Animación&limite=2` | Detalle id 1 y filtro de 2 títulos de Animación | 200 con id 1; 2 títulos de Animación | ✅ | Log |
+| CP-19 | Id `999999`, `limite=101`, ruta inválida, `PATCH` y `estado=inactivo` sin sesión | 404, 422, 404, 405 con `Allow` y 401 | Todos los códigos y errores esperados | ✅ | Log |
+| CP-20 | Admin: `POST` → `GET` ETag → `PUT` sin/con `If-Match` → `PUT` obsoleto → `DELETE` → `GET` público | 201, 200, 412, 200, 412, 204 y 404 público | Ciclo completo con ETag y baja lógica verificado | ✅ | JSON `api-crud` y log |
+| CP-21 | Portada en escritorio a 1280×800 | Hero, botones y noticias visibles; sin `href="#"` | Correcto; ningún enlace `href="#"` | ✅ | Captura 06-portada |
+| CP-22 | Portada en móvil a 375×812 | Sin desborde horizontal; botones visibles | `scrollWidth <= innerWidth`; botones visibles | ✅ | Captura 06-portada-móvil |
+| CP-23 | Catálogo móvil → abrir menú hamburguesa → “Mis Favoritos” | Menú desplegable visible y navegación correcta | Menú abierto y navegación a `favoritos.php` | ✅ | Capturas 06-menu y favoritos |
+| CP-24 | Catálogo en escritorio a 1280×800 | Barra horizontal visible; hamburguesa oculta | Menú visible; `.nav-toggle` oculto | ✅ | Captura 06-catálogo |
+| CP-25 | Reporte de cuenta en móvil a 375×812 | Sin desborde horizontal | `scrollWidth = 375`, tablas desplazables | ✅ | Captura 06-cuenta |
+| CP-26 | Registro → cambiar nombre, correo y clave → logout → login nuevo → reporte | Datos actualizados y login con nueva contraseña | “Datos actualizados correctamente.” y nuevo nombre en reporte | ✅ | Captura 07-perfil |
+| CP-27 | Catálogo → marcar favorito “John Wick 4” → abrir Mis Favoritos → quitarlo | Título guardado en favoritos y quitado sin errores | Botón activo, visible en favoritos y eliminado al quitar | ✅ | Captura 08-favorito |
+| CP-28 | Catálogo → marcar “Ver más tarde” en “John Wick 4” → verificar fila → quitarlo | Fila visible con tarjeta y oculta al quitarlo | Fila “Ver más tarde” actualizada por AJAX | ✅ | Captura 08-ver-más-tarde |
+| CP-29 | Sin sesión: visitar planes (`membresia.php`) y equipo (`contactanos.php`) | Planes y equipo visibles; contratar lleva al login | Planes visibles, botón lleva al login y equipo visible | ✅ | Captura 09-planes |
 
 ## 9.4 Evidencias visuales
 
@@ -662,13 +701,6 @@ Las pruebas detectaron y se corrigieron antes de la entrega:
 - MDN Web Docs. *HTML video, Fetch API, CSS Grid y Flexbox*. https://developer.mozilla.org/
 - Documentación del proyecto: `README.md`, `docs/api.md`, `docs/trazabilidad.md`, `CU_Y_ACTORES.md`.
 
-## 10.4 Datos pendientes de completar
-
-- Nombres y cédulas de los integrantes.
-- Número de grupo.
-- Fecha de entrega.
-- Confirmar si el equipo del repositorio (Juan Pitti, Virgilio Peff, Diego Pérez, Eric Solis y Jonathan Quintero) es el mismo que presenta el proyecto; el repositorio los lista en `contactanos.php`.
-
 <div class="pagebreak"></div>
 
 # Anexo A. Cuentas de demostración e instalación
@@ -689,7 +721,7 @@ Las pruebas detectaron y se corrigieron antes de la entrega:
 
 - Código y base: raíz del repositorio, `database_mariadb.sql`, `database/`.
 - Documentación: `README.md`, `CU_Y_ACTORES.md`, `docs/`.
-- UWE: `docs/uwe/` (4 `.puml` + 4 PNG).
+- UWE: `docs/uwe/` (4 `.puml` + 7 PNG).
 - Diseño: `docs/diseno/` (mapa, recorridos y 16 prototipos).
 - Pruebas: `docs/pruebas/` (casos, log, 15 capturas y 2 JSON).
 - API: `docs/api.md`, `docs/openapi.yaml`, `docs/api.http`, Postman.

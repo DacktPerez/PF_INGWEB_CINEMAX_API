@@ -3,17 +3,17 @@
 **Proyecto Semestral · Ingeniería Web · Guía de Actividad N.º 12**
 **Duración objetivo: 15 minutos** (+ preguntas)
 
-> Este guion está pensado para que los cinco integrantes se repartan la presentación. Los nombres y el orden son una propuesta: reemplazar `[COMPLETAR]` con el reparto real antes de sustentar.
+> Este guion está pensado para que los cinco integrantes del grupo **1SF131** se repartan la presentación (orden ajustable antes de sustentar).
 
 ## 1. Reparto sugerido
 
 | Bloque | Tiempo | Quién | Contenido |
 |---|---|---|---|
-| Apertura, problema y alcance | 0:00–2:30 | [COMPLETAR: Integrante A] | Contexto, usuarios, objetivo, alcance |
-| Modelos UWE | 2:30–5:30 | [COMPLETAR: Integrante B] | Requisitos, contenido, navegación, presentación |
-| Demo del proceso principal | 5:30–8:30 | [COMPLETAR: Integrante C] | Registro/login, membresía, perfil, catálogo, reproducción, reporte |
-| Usuario, administrador y API | 8:30–13:00 | [COMPLETAR: Integrante D] | Datos de cuenta, favoritos, panel admin, API y error |
-| Pruebas, limitaciones y cierre | 13:00–15:00 | [COMPLETAR: Integrante E] | 29/29, cobertura, límites, conclusiones |
+| Apertura, problema y alcance | 0:00–2:30 | Mahmoud Elsayed | Contexto, usuarios, objetivo, alcance |
+| Modelos UWE | 2:30–5:30 | Andrés Wu | Requisitos, contenido, navegación, presentación |
+| Demo del proceso principal | 5:30–8:30 | Gabriel Gonzalez | Registro/login, membresía, perfil, catálogo, reproducción, reporte |
+| Usuario, administrador y API | 8:30–13:00 | Michael Chen | Datos de cuenta, favoritos, panel admin, API y error |
+| Pruebas, limitaciones y cierre | 13:00–15:00 | Diego Pérez | 29/29, cobertura, límites, conclusiones |
 
 Todos deben poder responder preguntas sobre **cualquier** parte: al final hay una sección de preguntas probables con respuestas cortas.
 
@@ -103,8 +103,8 @@ Abrir el panel → DevTools → Network, o Postman/`.http`:
 {"success":false,"error":{"code":"MOVIE_NOT_FOUND","message":"Título inexistente."}}
 ```
 
-- `POST /api/v1/peliculas` sin sesión → **401 `UNAUTHENTICATED`**.
-- Con sesión admin y sin `X-CSRF-Token` → **403 `FORBIDDEN`**.
+- `GET /api/v1/peliculas?estado=inactivo` sin sesión → **401 `UNAUTHENTICATED`**.
+- `POST /api/v1/peliculas` sin sesión o sin `X-CSRF-Token` → **403 `FORBIDDEN`**.
 - Con datos inválidos (título vacío, género inexistente, año 1800) → **422 `VALIDATION_ERROR`** con `details`.
 - `PUT` con `If-Match` obsoleto → **412 `STALE_VERSION`**.
 

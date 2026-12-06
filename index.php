@@ -2,10 +2,13 @@
 declare(strict_types=1);
 require_once __DIR__ . '/config/bootstrap.php';
 
-// Landing pública. Si ya hay sesión iniciada, vamos directo a los perfiles.
+// Landing pública. Si ya hay sesión iniciada, redirige según el rol.
 if (isset($_SESSION['clienteId'])) {
-    header('Location: usuarios.php');
-    exit;
+    $cuenta = cuentaActual(ConexionDB::getConexion());
+    if ($cuenta && (int)$cuenta['verificado'] === 1) {
+        header('Location: ' . ($cuenta['rol'] === 'administrador' ? 'admin_peliculas.php' : 'usuarios.php'));
+        exit;
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -33,6 +36,10 @@ if (isset($_SESSION['clienteId'])) {
             <a href="registro.php" class="btn btn-primary btn-large">Reg&iacute;strate gratis</a>
             <a href="login.php" class="btn btn-outline btn-large">Iniciar sesi&oacute;n</a>
         </div>
+
+        <p style="margin: 14px 0 0; font-size: 0.95rem;">
+            <a href="membresia.php" style="color:var(--brand); text-decoration:underline;">Ver planes de membres&iacute;a</a>
+        </p>
 
         <section class="news-section">
             <h2>Noticias e Informaci&oacute;n</h2>
@@ -76,7 +83,8 @@ if (isset($_SESSION['clienteId'])) {
     </div>
 
     <footer class="landing-footer">
-        <p>&copy; 2025 CinemaxPlus Inc. &mdash;
+        <p>&copy; 2026 CinemaxPlus Inc. &mdash;
+          <a href="membresia.php" style="color:var(--brand); text-decoration:none;">Ver planes</a> &middot;
           <a href="contactanos.php" style="color:var(--brand); text-decoration:none;">Nuestro Equipo</a>
         </p>
     </footer>
