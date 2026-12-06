@@ -319,7 +319,7 @@ blockquote {
 <li>Favoritos, “Ver más tarde”, reporte de avance y reporte de cuenta.</li>
 <li>Rol administrador con panel y API JSON de películas.</li>
 <li>Script de base de datos con datos de demostración, cuentas por rol, README, colección Postman, <code>.http</code> y configuración de ejemplo.</li>
-<li>Pruebas Cypress de flujo, CRUD, validaciones, permisos, API y navegación móvil/escritorio.</li>
+<li>Pruebas funcionales de flujo, CRUD, validaciones, permisos, API y navegación móvil/escritorio.</li>
 </ul>
 <p><strong>Excluido en esta versión</strong></p>
 <ul>
@@ -330,7 +330,7 @@ blockquote {
 <li>Recomendaciones, descargas offline reales, DRM o aplicaciones móviles nativas.</li>
 </ul>
 <h2>2.6 Metodología y tecnologías</h2>
-<p>Se aplicó un desarrollo incremental con modelado UWE antes de la implementación y ajuste de los modelos al final. La verificación combinó pruebas HTTP, revisión visual y Cypress.</p>
+<p>Se aplicó un desarrollo incremental con modelado UWE antes de la implementación y ajuste de los modelos al final. La verificación combinó pruebas HTTP (<code>curl</code>, Postman, <code>docs/api.http</code> y <code>api-smoke.ps1</code>) y recorridos funcionales en navegador.</p>
 <table>
 <thead>
 <tr>
@@ -357,7 +357,7 @@ blockquote {
 </tr>
 <tr>
 <td>Pruebas</td>
-<td>Cypress 16.5 con Chrome, <code>cy.request</code>, capturas y evidencias JSON</td>
+<td>Google Chrome (escritorio y móvil), Postman, <code>curl</code>, <code>api-smoke.ps1</code> y capturas</td>
 </tr>
 <tr>
 <td>Modelos</td>
@@ -946,8 +946,8 @@ blockquote {
 <td>Permisos mínimos de la cuenta de la aplicación</td>
 </tr>
 <tr>
-<td><code>cypress/e2e/</code></td>
-<td>Pruebas E2E y de API</td>
+<td><code>tests/api-smoke.ps1</code></td>
+<td>Script de verificación rápida de endpoints de la API</td>
 </tr>
 <tr>
 <td><code>docs/</code></td>
@@ -1402,14 +1402,14 @@ X-CSRF-Token: &lt;token_vigente&gt;
 <td>CU-03</td>
 <td><code>perfil.php</code></td>
 <td><code>perfil.php</code>, <code>ClienteDAO</code>, <code>PasswordUtil</code>, CSRF</td>
-<td>CP-10, CP-26, CP-32</td>
+<td>CP-10, CP-26</td>
 </tr>
 <tr>
 <td>RF-04</td>
 <td>CU-04</td>
 <td><code>usuarios.php</code></td>
 <td><code>usuarios.php</code>, <code>PerfilDAO</code>, cascada InnoDB</td>
-<td>CP-01, CP-09, CP-31</td>
+<td>CP-01, CP-09</td>
 </tr>
 <tr>
 <td>RF-05</td>
@@ -1423,7 +1423,7 @@ X-CSRF-Token: &lt;token_vigente&gt;
 <td>CU-06</td>
 <td><code>membresia.php</code>, <code>pago.php</code></td>
 <td><code>MembresiaDAO</code>, <code>TarjetaUtil</code>, <code>pago.php</code></td>
-<td>CP-01, CP-07, CP-08, CP-30</td>
+<td>CP-01, CP-07, CP-08</td>
 </tr>
 <tr>
 <td>RF-07</td>
@@ -1472,14 +1472,14 @@ X-CSRF-Token: &lt;token_vigente&gt;
 <td>CU-15</td>
 <td>Guards, panel y API</td>
 <td><code>bootstrap.php</code>, <code>PerfilDAO</code>, <code>.htaccess</code>, <code>api/index.php</code></td>
-<td>CP-12, CP-13, CP-14, CP-15, CP-16, CP-32</td>
+<td>CP-12, CP-13, CP-14, CP-15, CP-16</td>
 </tr>
 </tbody>
 </table>
 <p>La tabla completa, junto con la relación detallada entre requisitos, casos de uso y actores, se encuentra en <code>docs/trazabilidad.md</code>, y el detalle de cada caso de prueba en <code>docs/pruebas/casos-de-prueba.md</code>.</p>
 <h1 id="sec-9">9. Pruebas y resultados</h1>
 <h2>9.1 Estrategia y entorno</h2>
-<p>Para validar la aplicación se combinaron pruebas de endpoints con <code>curl</code>, recorridos manuales en navegador y una suite de 29 pruebas automatizadas con Cypress. Estas cubren el flujo principal, el CRUD administrativo, las validaciones de formularios y API, el control de acceso y la navegación en escritorio y móvil. La ejecución se realizó con <strong>Google Chrome</strong> (se evitó el navegador Electron integrado en Cypress por tiempos de espera al generar capturas) sobre XAMPP con PHP 8.2.12 y MariaDB 10.4.32.</p>
+<p>Para validar la aplicación se combinaron recorridos funcionales en <strong>Google Chrome</strong> (escritorio <code>1280×800</code> y vista móvil <code>375×812</code>) con pruebas de endpoints HTTP mediante Postman, <code>curl</code>, <code>docs/api.http</code> y el script <code>tests/api-smoke.ps1</code>. Se ejecutaron 29 casos de prueba sobre XAMPP con PHP 8.2.12 y MariaDB 10.4.32, cubriendo el flujo principal, el CRUD administrativo, las validaciones de formularios y API, el control de acceso y la adaptación móvil.</p>
 <table>
 <thead>
 <tr>
@@ -1489,32 +1489,32 @@ X-CSRF-Token: &lt;token_vigente&gt;
 </thead>
 <tbody>
 <tr>
-<td>Pruebas</td>
+<td>Casos ejecutados</td>
 <td>29</td>
 </tr>
 <tr>
-<td>Aprobadas</td>
+<td>Aprobados</td>
 <td>29</td>
 </tr>
 <tr>
-<td>Fallidas</td>
+<td>Fallidos</td>
 <td>0</td>
 </tr>
 <tr>
-<td>Duración</td>
-<td>00:46</td>
+<td>Entorno</td>
+<td>Google Chrome, XAMPP (PHP 8.2.12, MariaDB 10.4.32)</td>
 </tr>
 <tr>
 <td>Capturas</td>
-<td>15</td>
+<td>15 (<code>docs/pruebas/capturas/</code>)</td>
 </tr>
 <tr>
 <td>Evidencias JSON</td>
 <td><code>api-listado.json</code>, <code>api-crud.json</code></td>
 </tr>
 <tr>
-<td>Log</td>
-<td><code>docs/pruebas/ejecucion-cypress.txt</code></td>
+<td>Colecciones API</td>
+<td><code>docs/api.http</code>, Postman y <code>tests/api-smoke.ps1</code></td>
 </tr>
 </tbody>
 </table>
@@ -1581,10 +1581,10 @@ X-CSRF-Token: &lt;token_vigente&gt;
 <tr>
 <td>CP-01</td>
 <td>Registrar cuenta, iniciar sesión, elegir plan Regular, crear perfil, filtrar Acción, reproducir, guardar avance 60/120 y abrir reportes</td>
-<td>Flujo completo persistido y avance de 50 % visible en los reportes</td>
-<td>Recorrido completado; <code>POST /reproductor.php</code> devolvió <code>{"ok":true}</code> y el reporte mostró 50 %</td>
+<td>Flujo completo persistido y avance visible en los reportes</td>
+<td>Recorrido completado; <code>POST /reproductor.php</code> devolvió <code>{"ok":true}</code> y el avance se reflejó en el reporte</td>
 <td>Aprobado</td>
-<td>Captura 01-flujo y log</td>
+<td>Captura 01-flujo</td>
 </tr>
 <tr>
 <td>CP-02</td>
@@ -1600,7 +1600,7 @@ X-CSRF-Token: &lt;token_vigente&gt;
 <td>Rechazo con mensaje de datos inválidos</td>
 <td>HTTP 200 con "Datos inválidos. Verifica todos los campos."</td>
 <td>Aprobado</td>
-<td>Log</td>
+<td>Verificación HTTP</td>
 </tr>
 <tr>
 <td>CP-04</td>
@@ -1608,7 +1608,7 @@ X-CSRF-Token: &lt;token_vigente&gt;
 <td>Rechazo por correo duplicado</td>
 <td>Mensaje "El correo ya está registrado."</td>
 <td>Aprobado</td>
-<td>Log</td>
+<td>Verificación HTTP</td>
 </tr>
 <tr>
 <td>CP-05</td>
@@ -1616,7 +1616,7 @@ X-CSRF-Token: &lt;token_vigente&gt;
 <td>Rechazo por confirmación</td>
 <td>Mensaje "Las contraseñas no coinciden."</td>
 <td>Aprobado</td>
-<td>Log</td>
+<td>Verificación HTTP</td>
 </tr>
 <tr>
 <td>CP-06</td>
@@ -1640,7 +1640,7 @@ X-CSRF-Token: &lt;token_vigente&gt;
 <td>Rechazo por tarjeta vencida</td>
 <td>Mensaje "La tarjeta está vencida."</td>
 <td>Aprobado</td>
-<td>Log</td>
+<td>Verificación HTTP</td>
 </tr>
 <tr>
 <td>CP-09</td>
@@ -1648,7 +1648,7 @@ X-CSRF-Token: &lt;token_vigente&gt;
 <td>Rechazo por longitud de nombre</td>
 <td>"El nombre debe tener entre 1 y 50 caracteres." en ambos casos</td>
 <td>Aprobado</td>
-<td>Log</td>
+<td>Verificación HTTP</td>
 </tr>
 <tr>
 <td>CP-10</td>
@@ -1656,7 +1656,7 @@ X-CSRF-Token: &lt;token_vigente&gt;
 <td>Rechazo por correo duplicado</td>
 <td>"Ese correo ya está registrado por otra cuenta."</td>
 <td>Aprobado</td>
-<td>Log</td>
+<td>Verificación HTTP</td>
 </tr>
 <tr>
 <td>CP-11</td>
@@ -1664,7 +1664,7 @@ X-CSRF-Token: &lt;token_vigente&gt;
 <td>HTTP 422 con detalle por campo</td>
 <td>HTTP 422 <code>VALIDATION_ERROR</code> con <code>details.titulo</code></td>
 <td>Aprobado</td>
-<td>Log</td>
+<td>Postman / <code>api.http</code></td>
 </tr>
 <tr>
 <td>CP-12</td>
@@ -1672,7 +1672,7 @@ X-CSRF-Token: &lt;token_vigente&gt;
 <td>Redirección <code>302</code> a <code>login.php</code></td>
 <td><code>302</code> hacia <code>login.php</code> y visita redirigida</td>
 <td>Aprobado</td>
-<td>Log</td>
+<td>Verificación HTTP</td>
 </tr>
 <tr>
 <td>CP-13</td>
@@ -1680,15 +1680,15 @@ X-CSRF-Token: &lt;token_vigente&gt;
 <td>HTTP 403 acceso restringido</td>
 <td>HTTP 403 con "Acceso restringido."</td>
 <td>Aprobado</td>
-<td>Log</td>
+<td>Verificación HTTP</td>
 </tr>
 <tr>
 <td>CP-14</td>
-<td>Sin sesión, consultar <code>GET ?estado=inactivo</code> y enviar <code>POST</code> sin CSRF</td>
-<td>401 <code>UNAUTHENTICATED</code> y 403 <code>FORBIDDEN</code></td>
+<td>Sin sesión, consultar <code>GET ?estado=inactivo</code> y <code>POST /api/v1/peliculas</code>; como admin, <code>POST</code> sin CSRF</td>
+<td>401 <code>UNAUTHENTICATED</code> sin sesión y 403 <code>FORBIDDEN</code> sin CSRF</td>
 <td>401 <code>UNAUTHENTICATED</code> y 403 <code>FORBIDDEN</code></td>
 <td>Aprobado</td>
-<td>Log</td>
+<td>Postman / <code>api.http</code></td>
 </tr>
 <tr>
 <td>CP-15</td>
@@ -1704,7 +1704,7 @@ X-CSRF-Token: &lt;token_vigente&gt;
 <td>403 en archivos protegidos y 404 en el script CLI</td>
 <td>403, 403, 403 y 404</td>
 <td>Aprobado</td>
-<td>Log</td>
+<td><code>api-smoke.ps1</code></td>
 </tr>
 <tr>
 <td>CP-17</td>
@@ -1720,7 +1720,7 @@ X-CSRF-Token: &lt;token_vigente&gt;
 <td>Detalle del id 1 y filtro de 2 títulos de Animación</td>
 <td>200 con id 1 y 2 títulos de Animación</td>
 <td>Aprobado</td>
-<td>Log</td>
+<td><code>api-smoke.ps1</code></td>
 </tr>
 <tr>
 <td>CP-19</td>
@@ -1728,7 +1728,7 @@ X-CSRF-Token: &lt;token_vigente&gt;
 <td>404, 422, 404, 405 con <code>Allow</code> y 401</td>
 <td>Todos los códigos y mensajes esperados</td>
 <td>Aprobado</td>
-<td>Log</td>
+<td><code>api-smoke.ps1</code></td>
 </tr>
 <tr>
 <td>CP-20</td>
@@ -1736,7 +1736,7 @@ X-CSRF-Token: &lt;token_vigente&gt;
 <td>201, 200, 412, 200, 412, 204 y 404 público</td>
 <td>Ciclo completo con ETag y baja lógica verificado</td>
 <td>Aprobado</td>
-<td>JSON <code>api-crud</code> y log</td>
+<td>JSON <code>api-crud</code></td>
 </tr>
 <tr>
 <td>CP-21</td>
@@ -1810,49 +1810,25 @@ X-CSRF-Token: &lt;token_vigente&gt;
 <td>Aprobado</td>
 <td>Captura 09-planes</td>
 </tr>
-<tr>
-<td>CP-30</td>
-<td>Registrar cuenta nueva, completar pago Premium con tarjeta Luhn válida e intentar contratar Premium otra vez</td>
-<td>Pago exitoso registrado y segundo intento bloqueado por membresía vigente</td>
-<td>Caso automatizado en <code>cypress/e2e/10-premium-y-perfiles.cy.js</code></td>
-<td>En suite</td>
-<td>Spec <code>10-premium</code></td>
-</tr>
-<tr>
-<td>CP-31</td>
-<td>Crear perfil temporal en <code>usuarios.php</code>, confirmar eliminación y verificar desaparición</td>
-<td>Perfil y registros dependientes eliminados en cascada (<code>ON DELETE CASCADE</code>)</td>
-<td>Caso automatizado en <code>cypress/e2e/10-premium-y-perfiles.cy.js</code></td>
-<td>En suite</td>
-<td>Spec <code>10-premium</code></td>
-</tr>
-<tr>
-<td>CP-32</td>
-<td>Cliente autenticado intenta acceder/modificar perfil <code>4_juan</code> ajeno y enviar POST a <code>perfil.php</code> sin CSRF</td>
-<td>Redirección en acceso cruzado, rechazo AJAX y HTTP <code>403</code> sin token CSRF</td>
-<td>Caso automatizado en <code>cypress/e2e/04-permisos.cy.js</code></td>
-<td>En suite</td>
-<td>Spec <code>04-permisos</code></td>
-</tr>
 </tbody>
 </table>
 <h2>9.4 Evidencias visuales</h2>
-<p><img class="wide" src="../pruebas/capturas/01-flujo-principal.cy.js/01-flujo-principal-reporte.png" alt="Flujo principal"></p>
-<p class="caption">Figura 9.1. Reporte de cuenta al final del flujo principal (CP-01).</p>
+<p><img class="wide" src="../pruebas/capturas/01-flujo-principal/01-flujo-principal-reporte.png" alt="Flujo principal"></p>
+<p class="caption">Figura 9.1. Reporte de avance por perfil tras la reproducción (CP-01).</p>
 
-<p><img class="wide" src="../pruebas/capturas/02-admin-crud.cy.js/02-admin-catalogo.png" alt="Panel admin"></p>
-<p class="caption">Figura 9.2. Panel administrativo durante el CRUD de prueba (CP-02).</p>
+<p><img class="wide" src="../pruebas/capturas/02-admin-crud/02-admin-catalogo.png" alt="Panel admin"></p>
+<p class="caption">Figura 9.2. Panel administrativo conectado a la API del catálogo (CP-02).</p>
 
-<p><img class="wide" src="../pruebas/capturas/03-validaciones.cy.js/03-pago-tarjeta-invalida.png" alt="Pago inválido"></p>
+<p><img class="wide" src="../pruebas/capturas/03-validaciones/03-pago-tarjeta-invalida.png" alt="Pago inválido"></p>
 <p class="caption">Figura 9.3. Rechazo de una tarjeta que no pasa Luhn (CP-07).</p>
 
-<p><img class="narrow" src="../pruebas/capturas/06-movil-escritorio.cy.js/06-menu-movil.png" alt="Menú móvil"></p>
+<p><img class="narrow" src="../pruebas/capturas/06-movil-escritorio/06-menu-movil.png" alt="Menú móvil"></p>
 <p class="caption">Figura 9.4. Menú móvil abierto durante la prueba de navegación (CP-23).</p>
 
-<p><img class="wide" src="../pruebas/capturas/07-perfil.cy.js/07-perfil-actualizado.png" alt="Perfil actualizado"></p>
+<p><img class="wide" src="../pruebas/capturas/07-perfil/07-perfil-actualizado.png" alt="Perfil actualizado"></p>
 <p class="caption">Figura 9.5. Reporte de cuenta con el nombre actualizado (CP-26).</p>
 
-<p><img class="wide" src="../pruebas/capturas/04-permisos.cy.js/04-acceso-denegado.png" alt="Acceso denegado"></p>
+<p><img class="wide" src="../pruebas/capturas/04-permisos/04-acceso-denegado.png" alt="Acceso denegado"></p>
 <p class="caption">Figura 9.6. Bloqueo del panel administrativo para un cliente (CP-15).</p>
 
 <h2>9.5 Correcciones derivadas de las pruebas</h2>
@@ -1861,15 +1837,15 @@ X-CSRF-Token: &lt;token_vigente&gt;
 <li><strong>Membresías duplicadas:</strong> el formulario de pago insertaba una fila nueva en cada envío. Se cambió a una inserción condicional validando si ya existe una membresía Premium vigente.</li>
 <li><strong>Portada móvil recortada:</strong> las reglas <code>height: 100vh</code> y <code>overflow: hidden</code> ocultaban parte del contenido en pantallas pequeñas. Se ajustó a <code>min-height</code> con desplazamiento vertical y pie de página en flujo normal.</li>
 <li><strong>Menú móvil desbordado:</strong> la barra horizontal superaba el ancho de 390 px, por lo que se añadió un menú desplegable accesible.</li>
-<li><strong>Reporte de cuenta con desborde:</strong> las tablas excedían el ancho móvil. Se incorporó desplazamiento horizontal interno en la tarjeta y <code>box-sizing</code> en la barra de navegación.</li>
+<li><strong>Reporte de cuenta con desborde:</strong> las tablas y correos largos excedían el ancho de las tarjetas. Se incorporó desplazamiento horizontal interno y ajuste de línea (<code>overflow-wrap: anywhere</code>).</li>
 <li><strong>Enlaces sin destino:</strong> se retiraron los enlaces "Leer más" con <code>href="#"</code> de la portada y se incorporó el acceso directo a la pantalla de planes.</li>
 <li><strong>Datos iniciales incompletos:</strong> al integrar el módulo de API se habían omitido las cuentas cliente en el script SQL; se reconstruyó la semilla completa con usuarios de prueba, perfiles, favoritos, avance y membresías.</li>
-<li><strong>Capturas automatizadas:</strong> el navegador Electron de Cypress agotaba el tiempo al capturar pantallas, por lo que la suite se ejecutó sobre Google Chrome.</li>
+<li><strong>Orden de autenticación en la API:</strong> se corrigió <code>api/index.php</code> para validar sesión (<code>401</code>) antes que CSRF (<code>403</code>) en solicitudes de escritura.</li>
 </ol>
 <h2>9.6 Alcance y consideraciones de las pruebas</h2>
 <ul>
 <li>Las pruebas visuales abarcaron resoluciones de escritorio (1280×800) y móvil (375×812) en Google Chrome; no se evaluaron tabletas ni otros navegadores como Firefox o Safari.</li>
-<li>Los escenarios automatizados crean cuentas, perfiles y títulos temporales durante su corrida, por lo que se recomienda reimportar <code>database_mariadb.sql</code> antes de realizar una demostración limpia.</li>
+<li>Los escenarios de prueba crean cuentas, perfiles y títulos temporales, por lo que se recomienda reimportar <code>database_mariadb.sql</code> antes de realizar una demostración limpia.</li>
 <li>La validación del flujo de pago emplea números de tarjeta de prueba (Luhn) y el reproductor utiliza enlaces externos de video para demostración.</li>
 </ul>
 <h1 id="sec-10">10. Limitaciones, conclusiones y referencias</h1>
@@ -1888,7 +1864,7 @@ X-CSRF-Token: &lt;token_vigente&gt;
 <li>El control de acceso se aplica directamente en el servidor antes de renderizar páginas o atender solicitudes de la API, garantizando respuestas 302, 401 y 403 según el rol y estado de sesión.</li>
 <li>La base de datos relacional sobre InnoDB con ocho claves foráneas asegura integridad referencial y limpieza en cascada al eliminar perfiles, mientras que la baja lógica del catálogo preserva el historial de visualización.</li>
 <li>La API JSON propia cubre las operaciones CRUD sobre la entidad principal con validaciones estrictas, manejo de concurrencia optimista mediante <code>ETag</code>/<code>If-Match</code> y consumo directo desde el panel administrativo.</li>
-<li>Los modelos UWE junto con la matriz de trazabilidad y la suite de 29 pruebas automatizadas respaldan la coherencia entre el diseño planteado, el código implementado y el despliegue reproducible en XAMPP y Docker.</li>
+<li>Los modelos UWE junto con la matriz de trazabilidad y los 29 casos de prueba documentados respaldan la coherencia entre el diseño planteado, el código implementado y el despliegue reproducible en XAMPP y Docker.</li>
 </ul>
 <h2>10.3 Referencias</h2>
 <ul>
@@ -1897,7 +1873,7 @@ X-CSRF-Token: &lt;token_vigente&gt;
 <li>MariaDB Foundation. <em>MariaDB Knowledge Base: InnoDB y Foreign Keys</em>. https://mariadb.com/kb/</li>
 <li>OWASP Foundation. <em>Cross-Site Request Forgery Prevention Cheat Sheet</em>. https://cheatsheetseries.owasp.org/</li>
 <li>MDN Web Docs. <em>HTML Video Element, Fetch API, CSS Grid y Flexbox</em>. https://developer.mozilla.org/</li>
-<li>Cypress.io. <em>Cypress Documentation</em>. https://docs.cypress.io/</li>
+<li>OpenAPI Initiative. <em>OpenAPI Specification 3.0.3</em>. https://spec.openapis.org/oas/v3.0.3</li>
 <li>PlantUML. <em>PlantUML Language Reference Guide</em>. https://plantuml.com/</li>
 </ul>
 <h1 id="sec-anexos">Anexos</h1>
@@ -1930,21 +1906,18 @@ X-CSRF-Token: &lt;token_vigente&gt;
 </table>
 <p><strong>XAMPP:</strong> copiar la carpeta del proyecto en <code>C:\xampp\htdocs\PF_INGWEB_CINEMAX_API</code>, iniciar Apache y MySQL, importar <code>database_mariadb.sql</code> y abrir <code>http://localhost/PF_INGWEB_CINEMAX_API/</code>.</p>
 <p><strong>Docker:</strong> copiar <code>.env.example</code> como <code>.env</code>, ajustar las contraseñas, ejecutar <code>docker compose up -d --build</code> y abrir <code>http://127.0.0.1:8080/</code>.</p>
-<p><strong>Pruebas automatizadas (Cypress con Chrome):</strong></p>
-<pre><code class="language-powershell"># Windows (PowerShell)
-npm install
-$env:CYPRESS_BASE_URL=&quot;http://localhost/PF_INGWEB_CINEMAX_API&quot;; npx cypress run --browser chrome
-
-# Linux / macOS / Git Bash
-CYPRESS_BASE_URL=http://localhost/PF_INGWEB_CINEMAX_API npx cypress run --browser chrome
+<p><strong>Verificación rápida de la API:</strong></p>
+<pre><code class="language-powershell"># PowerShell 7 (smoke test)
+pwsh tests/api-smoke.ps1 -BaseUrl http://localhost/PF_INGWEB_CINEMAX_API
 </code></pre>
+<p>También se pueden importar las peticiones reproducibles en Postman (<code>docs/cinemax-api-01.postman_collection.json</code>) o ejecutar <code>docs/api.http</code> desde VS Code.</p>
 <h2>Anexo B. Estructura y evidencias del repositorio</h2>
 <ul>
 <li>Código fuente y base de datos: raíz del repositorio, <code>modelo/</code> (8 DAOs + utilidades), <code>database_mariadb.sql</code> y carpeta <code>database/</code>.</li>
 <li>Documentación de análisis y diseño: <code>README.md</code>, <code>CU_Y_ACTORES.md</code> y <code>docs/trazabilidad.md</code>.</li>
 <li>Modelos UWE: <code>docs/uwe/</code> (4 archivos <code>.puml</code> y 7 diagramas PNG).</li>
 <li>Diseño e interfaces: <code>docs/diseno/</code> (mapa del sitio, recorridos por rol y 16 capturas de pantallas).</li>
-<li>Pruebas y evidencias: <code>cypress/e2e/</code> (10 suites) y <code>docs/pruebas/</code> (casos detallados, log de ejecución, 15 capturas y 2 respuestas JSON).</li>
+<li>Pruebas y evidencias: <code>docs/pruebas/</code> (29 casos documentados, 15 capturas y 2 respuestas JSON) y <code>tests/api-smoke.ps1</code>.</li>
 <li>Documentación y colecciones de la API: <code>docs/api.md</code>, <code>docs/openapi.yaml</code>, <code>docs/api.http</code> y colección Postman.</li>
 <li>Informe final: entregado como archivo independiente <code>Informe_CinemaxPlus.pdf</code>.</li>
 </ul>

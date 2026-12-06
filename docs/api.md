@@ -385,7 +385,7 @@ En PowerShell, usa `curl.exe` y adapta las comillas; la colección Postman evita
 - **Postman:** importa `docs/cinemax-api-01.postman_collection.json`. Las variables ya traen `baseUrl` (`http://localhost/PF_INGWEB_CINEMAX_API`), `email` (`admin@test.com`) y `password` (`123456`). El ítem 2 extrae el CSRF y lo guarda en `{{csrfToken}}`.
 - **VS Code REST Client:** abre `docs/api.http`, ejecuta el login y el panel, copia el token en `@csrf` y ejecuta las demás peticiones.
 - **Smoke:** `tests/api-smoke.ps1` valida rutas públicas y bloqueos de archivos (requiere PowerShell 7).
-- **Cypress:** `cypress/e2e/05-api.cy.js` prueba el ciclo completo y guarda evidencias JSON en `docs/pruebas/evidencias/`.
+- **Evidencias JSON:** `docs/pruebas/evidencias/api-listado.json` y `api-crud.json` documentan respuestas reales de la API.
 
 ## 12. Seguridad y limitaciones
 

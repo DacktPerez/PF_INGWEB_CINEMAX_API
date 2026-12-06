@@ -9,6 +9,5 @@ local-work/
 database/
 .env
 .env.*
-cypress/
 tests/
 docs/

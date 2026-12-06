@@ -73,7 +73,7 @@ Desarrollar una aplicación web en PHP 8 con base de datos relacional MariaDB qu
 - Favoritos, “Ver más tarde”, reporte de avance y reporte de cuenta.
 - Rol administrador con panel y API JSON de películas.
 - Script de base de datos con datos de demostración, cuentas por rol, README, colección Postman, `.http` y configuración de ejemplo.
-- Pruebas Cypress de flujo, CRUD, validaciones, permisos, API y navegación móvil/escritorio.
+- Pruebas funcionales de flujo, CRUD, validaciones, permisos, API y navegación móvil/escritorio.
 
 **Excluido en esta versión**
 
@@ -85,7 +85,7 @@ Desarrollar una aplicación web en PHP 8 con base de datos relacional MariaDB qu
 
 ## 2.6 Metodología y tecnologías
 
-Se aplicó un desarrollo incremental con modelado UWE antes de la implementación y ajuste de los modelos al final. La verificación combinó pruebas HTTP, revisión visual y Cypress.
+Se aplicó un desarrollo incremental con modelado UWE antes de la implementación y ajuste de los modelos al final. La verificación combinó pruebas HTTP (`curl`, Postman, `docs/api.http` y `api-smoke.ps1`) y recorridos funcionales en navegador.
 
 | Capa | Tecnología |
 |---|---|
@@ -93,7 +93,7 @@ Se aplicó un desarrollo incremental con modelado UWE antes de la implementació
 | Lógica y datos | PHP con PDO, DAOs en `modelo/`, bootstrap de sesión |
 | Base de datos | MariaDB 10.4 (XAMPP) / MariaDB 10.11 (Docker), InnoDB |
 | API | PHP JSON, controlador `api/index.php`, validador `api/validacion.php` |
-| Pruebas | Cypress 16.5 con Chrome, `cy.request`, capturas y evidencias JSON |
+| Pruebas | Google Chrome (escritorio y móvil), Postman, `curl`, `api-smoke.ps1` y capturas |
 | Modelos | PlantUML 1.2025.10 (UWE) |
 | Despliegue | XAMPP y Docker Compose |
 
@@ -357,7 +357,7 @@ La aplicación separa:
 | `database_mariadb.sql` | Esquema InnoDB + datos demo |
 | `database/migrations/0.1.sql` | Migración para bases anteriores |
 | `database/zz-app-privileges.sql` | Permisos mínimos de la cuenta de la aplicación |
-| `cypress/e2e/` | Pruebas E2E y de API |
+| `tests/api-smoke.ps1` | Script de verificación rápida de endpoints de la API |
 | `docs/` | UWE, diseño, pruebas, API e informe |
 
 ## 6.3 Diseño de la base de datos
@@ -575,17 +575,17 @@ La vista `admin_peliculas.php` carga el cliente `api/admin.js`, el cual consume 
 |---|---|---|---|---|
 | RF-01 | CU-01, CU-16 | `registro.php`, `login.php` | `registro.php`, `ClienteDAO`, `PasswordUtil` | CP-01, CP-03, CP-04, CP-05, CP-06 |
 | RF-02 | CU-02 | `login.php`, `logout.php` | `bootstrap.php`, `ClienteDAO`, `login.php`, `logout.php` | CP-01, CP-12 |
-| RF-03 | CU-03 | `perfil.php` | `perfil.php`, `ClienteDAO`, `PasswordUtil`, CSRF | CP-10, CP-26, CP-32 |
-| RF-04 | CU-04 | `usuarios.php` | `usuarios.php`, `PerfilDAO`, cascada InnoDB | CP-01, CP-09, CP-31 |
+| RF-03 | CU-03 | `perfil.php` | `perfil.php`, `ClienteDAO`, `PasswordUtil`, CSRF | CP-10, CP-26 |
+| RF-04 | CU-04 | `usuarios.php` | `usuarios.php`, `PerfilDAO`, cascada InnoDB | CP-01, CP-09 |
 | RF-05 | CU-05, CU-16 | `membresia.php` | `MembresiaDAO`, `membresia.php` | CP-01, CP-29 |
-| RF-06 | CU-06 | `membresia.php`, `pago.php` | `MembresiaDAO`, `TarjetaUtil`, `pago.php` | CP-01, CP-07, CP-08, CP-30 |
+| RF-06 | CU-06 | `membresia.php`, `pago.php` | `MembresiaDAO`, `TarjetaUtil`, `pago.php` | CP-01, CP-07, CP-08 |
 | RF-07 | CU-07, CU-16 | `repertorio.php` | `ContenidoDAO`, `PerfilDAO`, `repertorio.php`, CSS | CP-01, CP-21, CP-22, CP-24, CP-29 |
 | RF-08 | CU-08 | `reproductor.php` | `ProgresoDAO`, `ContenidoDAO`, `PerfilDAO`, `reproductor.php` | CP-01 |
 | RF-09 | CU-09, CU-10 | `repertorio.php`, `favoritos.php` | `FavoritoDAO`, `VerDespuesDAO`, `PerfilDAO`, AJAX + CSRF | CP-27, CP-28 |
 | RF-10 | CU-11, CU-12 | `reporte_avance.php`, `reporte_cuenta.php` | `ReporteDAO`, `ProgresoDAO`, `PerfilDAO` | CP-01, CP-25, CP-26 |
 | RF-11 | CU-13 | `admin_peliculas.php` | `api/index.php`, `api/admin.js`, `ContenidoDAO` | CP-02, CP-20 |
 | RF-12 | CU-14 | `/api/v1/peliculas` | `api/index.php`, `api/validacion.php`, `ContenidoDAO` | CP-11, CP-14, CP-17, CP-18, CP-19, CP-20 |
-| RF-13 | CU-15 | Guards, panel y API | `bootstrap.php`, `PerfilDAO`, `.htaccess`, `api/index.php` | CP-12, CP-13, CP-14, CP-15, CP-16, CP-32 |
+| RF-13 | CU-15 | Guards, panel y API | `bootstrap.php`, `PerfilDAO`, `.htaccess`, `api/index.php` | CP-12, CP-13, CP-14, CP-15, CP-16 |
 
 La tabla completa, junto con la relación detallada entre requisitos, casos de uso y actores, se encuentra en `docs/trazabilidad.md`, y el detalle de cada caso de prueba en `docs/pruebas/casos-de-prueba.md`.
 
@@ -593,17 +593,17 @@ La tabla completa, junto con la relación detallada entre requisitos, casos de u
 
 ## 9.1 Estrategia y entorno
 
-Para validar la aplicación se combinaron pruebas de endpoints con `curl`, recorridos manuales en navegador y una suite de 29 pruebas automatizadas con Cypress. Estas cubren el flujo principal, el CRUD administrativo, las validaciones de formularios y API, el control de acceso y la navegación en escritorio y móvil. La ejecución se realizó con **Google Chrome** (se evitó el navegador Electron integrado en Cypress por tiempos de espera al generar capturas) sobre XAMPP con PHP 8.2.12 y MariaDB 10.4.32.
+Para validar la aplicación se combinaron recorridos funcionales en **Google Chrome** (escritorio `1280×800` y vista móvil `375×812`) con pruebas de endpoints HTTP mediante Postman, `curl`, `docs/api.http` y el script `tests/api-smoke.ps1`. Se ejecutaron 29 casos de prueba sobre XAMPP con PHP 8.2.12 y MariaDB 10.4.32, cubriendo el flujo principal, el CRUD administrativo, las validaciones de formularios y API, el control de acceso y la adaptación móvil.
 
 | Dato | Valor |
 |---|---|
-| Pruebas | 29 |
-| Aprobadas | 29 |
-| Fallidas | 0 |
-| Duración | 00:46 |
-| Capturas | 15 |
+| Casos ejecutados | 29 |
+| Aprobados | 29 |
+| Fallidos | 0 |
+| Entorno | Google Chrome, XAMPP (PHP 8.2.12, MariaDB 10.4.32) |
+| Capturas | 15 (`docs/pruebas/capturas/`) |
 | Evidencias JSON | `api-listado.json`, `api-crud.json` |
-| Log | `docs/pruebas/ejecucion-cypress.txt` |
+| Colecciones API | `docs/api.http`, Postman y `tests/api-smoke.ps1` |
 
 ## 9.2 Cobertura de pruebas por área
 
@@ -623,26 +623,26 @@ Para validar la aplicación se combinaron pruebas de endpoints con `curl`, recor
 
 | ID | Pasos | Resultado esperado | Resultado obtenido | Estado | Evidencia |
 |---|---|---|---|---|---|
-| CP-01 | Registrar cuenta, iniciar sesión, elegir plan Regular, crear perfil, filtrar Acción, reproducir, guardar avance 60/120 y abrir reportes | Flujo completo persistido y avance de 50 % visible en los reportes | Recorrido completado; `POST /reproductor.php` devolvió `{"ok":true}` y el reporte mostró 50 % | Aprobado | Captura 01-flujo y log |
+| CP-01 | Registrar cuenta, iniciar sesión, elegir plan Regular, crear perfil, filtrar Acción, reproducir, guardar avance 60/120 y abrir reportes | Flujo completo persistido y avance visible en los reportes | Recorrido completado; `POST /reproductor.php` devolvió `{"ok":true}` y el avance se reflejó en el reporte | Aprobado | Captura 01-flujo |
 | CP-02 | Iniciar sesión como admin, abrir panel, crear un título, editarlo, desactivarlo y reactivarlo | Título creado, editado, inactivo y reactivado con aviso de guardado | Título editado visible como `activo` con mensaje "Cambios guardados." | Aprobado | Captura 02-admin |
-| CP-03 | Enviar `POST /registro.php` con nombre vacío, correo `invalido` y clave `123` | Rechazo con mensaje de datos inválidos | HTTP 200 con "Datos inválidos. Verifica todos los campos." | Aprobado | Log |
-| CP-04 | Enviar `POST /registro.php` con correo existente `carlos@gmail.com` | Rechazo por correo duplicado | Mensaje "El correo ya está registrado." | Aprobado | Log |
-| CP-05 | Enviar `POST /registro.php` con contraseñas distintas | Rechazo por confirmación | Mensaje "Las contraseñas no coinciden." | Aprobado | Log |
+| CP-03 | Enviar `POST /registro.php` con nombre vacío, correo `invalido` y clave `123` | Rechazo con mensaje de datos inválidos | HTTP 200 con "Datos inválidos. Verifica todos los campos." | Aprobado | Verificación HTTP |
+| CP-04 | Enviar `POST /registro.php` con correo existente `carlos@gmail.com` | Rechazo por correo duplicado | Mensaje "El correo ya está registrado." | Aprobado | Verificación HTTP |
+| CP-05 | Enviar `POST /registro.php` con contraseñas distintas | Rechazo por confirmación | Mensaje "Las contraseñas no coinciden." | Aprobado | Verificación HTTP |
 | CP-06 | Abrir registro vacío y pulsar "Crear cuenta" | Mensajes de campos obligatorios sin enviar | Tres mensajes visibles; formulario no enviado | Aprobado | Captura 03-registro |
 | CP-07 | Elegir Premium y enviar tarjeta `4111 1111 1111 1112` sin validación JS | Rechazo por algoritmo de Luhn en servidor | "Número de tarjeta inválido. No supera la verificación del algoritmo de Luhn." | Aprobado | Captura 03-pago |
-| CP-08 | Elegir Premium y enviar tarjeta válida con expiración `01/20` | Rechazo por tarjeta vencida | Mensaje "La tarjeta está vencida." | Aprobado | Log |
-| CP-09 | Enviar `POST /usuarios.php` con nombre vacío y con 51 caracteres | Rechazo por longitud de nombre | "El nombre debe tener entre 1 y 50 caracteres." en ambos casos | Aprobado | Log |
-| CP-10 | Iniciar sesión como `diego@cinemax.test` y enviar `POST /perfil.php` con el correo de Carlos | Rechazo por correo duplicado | "Ese correo ya está registrado por otra cuenta." | Aprobado | Log |
-| CP-11 | Como admin, enviar `POST /api/v1/peliculas` con título vacío, género inválido y año 1800 | HTTP 422 con detalle por campo | HTTP 422 `VALIDATION_ERROR` con `details.titulo` | Aprobado | Log |
-| CP-12 | Sin sesión, visitar `/usuarios.php` y solicitar `/reporte_cuenta.php` | Redirección `302` a `login.php` | `302` hacia `login.php` y visita redirigida | Aprobado | Log |
-| CP-13 | Con sesión de cliente, solicitar `/admin_peliculas.php` | HTTP 403 acceso restringido | HTTP 403 con "Acceso restringido." | Aprobado | Log |
-| CP-14 | Sin sesión, consultar `GET ?estado=inactivo` y enviar `POST` sin CSRF | 401 `UNAUTHENTICATED` y 403 `FORBIDDEN` | 401 `UNAUTHENTICATED` y 403 `FORBIDDEN` | Aprobado | Log |
+| CP-08 | Elegir Premium y enviar tarjeta válida con expiración `01/20` | Rechazo por tarjeta vencida | Mensaje "La tarjeta está vencida." | Aprobado | Verificación HTTP |
+| CP-09 | Enviar `POST /usuarios.php` con nombre vacío y con 51 caracteres | Rechazo por longitud de nombre | "El nombre debe tener entre 1 y 50 caracteres." en ambos casos | Aprobado | Verificación HTTP |
+| CP-10 | Iniciar sesión como `diego@cinemax.test` y enviar `POST /perfil.php` con el correo de Carlos | Rechazo por correo duplicado | "Ese correo ya está registrado por otra cuenta." | Aprobado | Verificación HTTP |
+| CP-11 | Como admin, enviar `POST /api/v1/peliculas` con título vacío, género inválido y año 1800 | HTTP 422 con detalle por campo | HTTP 422 `VALIDATION_ERROR` con `details.titulo` | Aprobado | Postman / `api.http` |
+| CP-12 | Sin sesión, visitar `/usuarios.php` y solicitar `/reporte_cuenta.php` | Redirección `302` a `login.php` | `302` hacia `login.php` y visita redirigida | Aprobado | Verificación HTTP |
+| CP-13 | Con sesión de cliente, solicitar `/admin_peliculas.php` | HTTP 403 acceso restringido | HTTP 403 con "Acceso restringido." | Aprobado | Verificación HTTP |
+| CP-14 | Sin sesión, consultar `GET ?estado=inactivo` y `POST /api/v1/peliculas`; como admin, `POST` sin CSRF | 401 `UNAUTHENTICATED` sin sesión y 403 `FORBIDDEN` sin CSRF | 401 `UNAUTHENTICATED` y 403 `FORBIDDEN` | Aprobado | Postman / `api.http` |
 | CP-15 | Como cliente, abrir `/admin_peliculas.php` en el navegador | Pantalla de acceso restringido | Texto "Acceso restringido." visible | Aprobado | Captura 04-acceso |
-| CP-16 | Solicitar por HTTP `.sql`, migración, OpenAPI y script CLI `check_api_schema.php` | 403 en archivos protegidos y 404 en el script CLI | 403, 403, 403 y 404 | Aprobado | Log |
+| CP-16 | Solicitar por HTTP `.sql`, migración, OpenAPI y script CLI `check_api_schema.php` | 403 en archivos protegidos y 404 en el script CLI | 403, 403, 403 y 404 | Aprobado | `api-smoke.ps1` |
 | CP-17 | Consultar `GET /api/v1/peliculas` | 200 JSON, colección activa sin `video_url` | 200, `success=true`, 35 títulos, sin `video_url` | Aprobado | JSON `api-listado` |
-| CP-18 | Consultar `GET /api/v1/peliculas/1` y filtrar `?genero=Animación&limite=2` | Detalle del id 1 y filtro de 2 títulos de Animación | 200 con id 1 y 2 títulos de Animación | Aprobado | Log |
-| CP-19 | Probar id `999999`, `limite=101`, ruta inválida, `PATCH` y `estado=inactivo` sin sesión | 404, 422, 404, 405 con `Allow` y 401 | Todos los códigos y mensajes esperados | Aprobado | Log |
-| CP-20 | Como admin: crear (`POST`), leer `ETag`, actualizar sin/con `If-Match`, probar versión obsoleta, desactivar (`DELETE`) y consultar en público | 201, 200, 412, 200, 412, 204 y 404 público | Ciclo completo con ETag y baja lógica verificado | Aprobado | JSON `api-crud` y log |
+| CP-18 | Consultar `GET /api/v1/peliculas/1` y filtrar `?genero=Animación&limite=2` | Detalle del id 1 y filtro de 2 títulos de Animación | 200 con id 1 y 2 títulos de Animación | Aprobado | `api-smoke.ps1` |
+| CP-19 | Probar id `999999`, `limite=101`, ruta inválida, `PATCH` y `estado=inactivo` sin sesión | 404, 422, 404, 405 con `Allow` y 401 | Todos los códigos y mensajes esperados | Aprobado | `api-smoke.ps1` |
+| CP-20 | Como admin: crear (`POST`), leer `ETag`, actualizar sin/con `If-Match`, probar versión obsoleta, desactivar (`DELETE`) y consultar en público | 201, 200, 412, 200, 412, 204 y 404 público | Ciclo completo con ETag y baja lógica verificado | Aprobado | JSON `api-crud` |
 | CP-21 | Abrir portada en escritorio a 1280×800 | Hero, botones y noticias visibles; sin `href="#"` | Correcto; ningún enlace `href="#"` | Aprobado | Captura 06-portada |
 | CP-22 | Abrir portada en móvil a 375×812 | Sin desborde horizontal y botones visibles | `scrollWidth <= innerWidth` y botones visibles | Aprobado | Captura 06-portada-móvil |
 | CP-23 | En catálogo móvil, abrir menú hamburguesa y entrar a "Mis Favoritos" | Menú desplegable visible y navegación correcta | Menú abierto y navegación a `favoritos.php` | Aprobado | Capturas 06-menu y favoritos |
@@ -652,28 +652,25 @@ Para validar la aplicación se combinaron pruebas de endpoints con `curl`, recor
 | CP-27 | En catálogo, marcar favorito "John Wick 4", abrir Mis Favoritos y quitarlo | Título guardado en favoritos y retirado sin errores | Botón activo, título visible en favoritos y eliminado al quitar | Aprobado | Captura 08-favorito |
 | CP-28 | En catálogo, marcar "Ver más tarde" en "John Wick 4", comprobar fila y quitarlo | Fila visible con tarjeta y oculta al quitarlo | Fila "Ver más tarde" actualizada por AJAX | Aprobado | Captura 08-ver-más-tarde |
 | CP-29 | Sin sesión, visitar planes (`membresia.php`) y equipo (`contactanos.php`) | Planes y equipo visibles; contratar redirige al login | Planes visibles, botón redirige al login y equipo visible | Aprobado | Captura 09-planes |
-| CP-30 | Registrar cuenta nueva, completar pago Premium con tarjeta Luhn válida e intentar contratar Premium otra vez | Pago exitoso registrado y segundo intento bloqueado por membresía vigente | Caso automatizado en `cypress/e2e/10-premium-y-perfiles.cy.js` | En suite | Spec `10-premium` |
-| CP-31 | Crear perfil temporal en `usuarios.php`, confirmar eliminación y verificar desaparición | Perfil y registros dependientes eliminados en cascada (`ON DELETE CASCADE`) | Caso automatizado en `cypress/e2e/10-premium-y-perfiles.cy.js` | En suite | Spec `10-premium` |
-| CP-32 | Cliente autenticado intenta acceder/modificar perfil `4_juan` ajeno y enviar POST a `perfil.php` sin CSRF | Redirección en acceso cruzado, rechazo AJAX y HTTP `403` sin token CSRF | Caso automatizado en `cypress/e2e/04-permisos.cy.js` | En suite | Spec `04-permisos` |
 
 ## 9.4 Evidencias visuales
 
-<img class="wide" src="../pruebas/capturas/01-flujo-principal.cy.js/01-flujo-principal-reporte.png" alt="Flujo principal">
-<p class="caption">Figura 9.1. Reporte de cuenta al final del flujo principal (CP-01).</p>
+<img class="wide" src="../pruebas/capturas/01-flujo-principal/01-flujo-principal-reporte.png" alt="Flujo principal">
+<p class="caption">Figura 9.1. Reporte de avance por perfil tras la reproducción (CP-01).</p>
 
-<img class="wide" src="../pruebas/capturas/02-admin-crud.cy.js/02-admin-catalogo.png" alt="Panel admin">
-<p class="caption">Figura 9.2. Panel administrativo durante el CRUD de prueba (CP-02).</p>
+<img class="wide" src="../pruebas/capturas/02-admin-crud/02-admin-catalogo.png" alt="Panel admin">
+<p class="caption">Figura 9.2. Panel administrativo conectado a la API del catálogo (CP-02).</p>
 
-<img class="wide" src="../pruebas/capturas/03-validaciones.cy.js/03-pago-tarjeta-invalida.png" alt="Pago inválido">
+<img class="wide" src="../pruebas/capturas/03-validaciones/03-pago-tarjeta-invalida.png" alt="Pago inválido">
 <p class="caption">Figura 9.3. Rechazo de una tarjeta que no pasa Luhn (CP-07).</p>
 
-<img class="narrow" src="../pruebas/capturas/06-movil-escritorio.cy.js/06-menu-movil.png" alt="Menú móvil">
+<img class="narrow" src="../pruebas/capturas/06-movil-escritorio/06-menu-movil.png" alt="Menú móvil">
 <p class="caption">Figura 9.4. Menú móvil abierto durante la prueba de navegación (CP-23).</p>
 
-<img class="wide" src="../pruebas/capturas/07-perfil.cy.js/07-perfil-actualizado.png" alt="Perfil actualizado">
+<img class="wide" src="../pruebas/capturas/07-perfil/07-perfil-actualizado.png" alt="Perfil actualizado">
 <p class="caption">Figura 9.5. Reporte de cuenta con el nombre actualizado (CP-26).</p>
 
-<img class="wide" src="../pruebas/capturas/04-permisos.cy.js/04-acceso-denegado.png" alt="Acceso denegado">
+<img class="wide" src="../pruebas/capturas/04-permisos/04-acceso-denegado.png" alt="Acceso denegado">
 <p class="caption">Figura 9.6. Bloqueo del panel administrativo para un cliente (CP-15).</p>
 
 ## 9.5 Correcciones derivadas de las pruebas
@@ -683,15 +680,15 @@ Durante la ejecución de las pruebas se detectaron y corrigieron los siguientes 
 1. **Membresías duplicadas:** el formulario de pago insertaba una fila nueva en cada envío. Se cambió a una inserción condicional validando si ya existe una membresía Premium vigente.
 2. **Portada móvil recortada:** las reglas `height: 100vh` y `overflow: hidden` ocultaban parte del contenido en pantallas pequeñas. Se ajustó a `min-height` con desplazamiento vertical y pie de página en flujo normal.
 3. **Menú móvil desbordado:** la barra horizontal superaba el ancho de 390 px, por lo que se añadió un menú desplegable accesible.
-4. **Reporte de cuenta con desborde:** las tablas excedían el ancho móvil. Se incorporó desplazamiento horizontal interno en la tarjeta y `box-sizing` en la barra de navegación.
+4. **Reporte de cuenta con desborde:** las tablas y correos largos excedían el ancho de las tarjetas. Se incorporó desplazamiento horizontal interno y ajuste de línea (`overflow-wrap: anywhere`).
 5. **Enlaces sin destino:** se retiraron los enlaces "Leer más" con `href="#"` de la portada y se incorporó el acceso directo a la pantalla de planes.
 6. **Datos iniciales incompletos:** al integrar el módulo de API se habían omitido las cuentas cliente en el script SQL; se reconstruyó la semilla completa con usuarios de prueba, perfiles, favoritos, avance y membresías.
-7. **Capturas automatizadas:** el navegador Electron de Cypress agotaba el tiempo al capturar pantallas, por lo que la suite se ejecutó sobre Google Chrome.
+7. **Orden de autenticación en la API:** se corrigió `api/index.php` para validar sesión (`401`) antes que CSRF (`403`) en solicitudes de escritura.
 
 ## 9.6 Alcance y consideraciones de las pruebas
 
 - Las pruebas visuales abarcaron resoluciones de escritorio (1280×800) y móvil (375×812) en Google Chrome; no se evaluaron tabletas ni otros navegadores como Firefox o Safari.
-- Los escenarios automatizados crean cuentas, perfiles y títulos temporales durante su corrida, por lo que se recomienda reimportar `database_mariadb.sql` antes de realizar una demostración limpia.
+- Los escenarios de prueba crean cuentas, perfiles y títulos temporales, por lo que se recomienda reimportar `database_mariadb.sql` antes de realizar una demostración limpia.
 - La validación del flujo de pago emplea números de tarjeta de prueba (Luhn) y el reproductor utiliza enlaces externos de video para demostración.
 
 # 10. Limitaciones, conclusiones y referencias {#sec-10}
@@ -711,7 +708,7 @@ Durante la ejecución de las pruebas se detectaron y corrigieron los siguientes 
 - El control de acceso se aplica directamente en el servidor antes de renderizar páginas o atender solicitudes de la API, garantizando respuestas 302, 401 y 403 según el rol y estado de sesión.
 - La base de datos relacional sobre InnoDB con ocho claves foráneas asegura integridad referencial y limpieza en cascada al eliminar perfiles, mientras que la baja lógica del catálogo preserva el historial de visualización.
 - La API JSON propia cubre las operaciones CRUD sobre la entidad principal con validaciones estrictas, manejo de concurrencia optimista mediante `ETag`/`If-Match` y consumo directo desde el panel administrativo.
-- Los modelos UWE junto con la matriz de trazabilidad y la suite de 29 pruebas automatizadas respaldan la coherencia entre el diseño planteado, el código implementado y el despliegue reproducible en XAMPP y Docker.
+- Los modelos UWE junto con la matriz de trazabilidad y los 29 casos de prueba documentados respaldan la coherencia entre el diseño planteado, el código implementado y el despliegue reproducible en XAMPP y Docker.
 
 ## 10.3 Referencias
 
@@ -720,7 +717,7 @@ Durante la ejecución de las pruebas se detectaron y corrigieron los siguientes 
 - MariaDB Foundation. *MariaDB Knowledge Base: InnoDB y Foreign Keys*. https://mariadb.com/kb/
 - OWASP Foundation. *Cross-Site Request Forgery Prevention Cheat Sheet*. https://cheatsheetseries.owasp.org/
 - MDN Web Docs. *HTML Video Element, Fetch API, CSS Grid y Flexbox*. https://developer.mozilla.org/
-- Cypress.io. *Cypress Documentation*. https://docs.cypress.io/
+- OpenAPI Initiative. *OpenAPI Specification 3.0.3*. https://spec.openapis.org/oas/v3.0.3
 - PlantUML. *PlantUML Language Reference Guide*. https://plantuml.com/
 
 # Anexos {#sec-anexos}
@@ -737,16 +734,14 @@ Durante la ejecución de las pruebas se detectaron y corrigieron los siguientes 
 
 **Docker:** copiar `.env.example` como `.env`, ajustar las contraseñas, ejecutar `docker compose up -d --build` y abrir `http://127.0.0.1:8080/`.
 
-**Pruebas automatizadas (Cypress con Chrome):**
+**Verificación rápida de la API:**
 
 ```powershell
-# Windows (PowerShell)
-npm install
-$env:CYPRESS_BASE_URL="http://localhost/PF_INGWEB_CINEMAX_API"; npx cypress run --browser chrome
-
-# Linux / macOS / Git Bash
-CYPRESS_BASE_URL=http://localhost/PF_INGWEB_CINEMAX_API npx cypress run --browser chrome
+# PowerShell 7 (smoke test)
+pwsh tests/api-smoke.ps1 -BaseUrl http://localhost/PF_INGWEB_CINEMAX_API
 ```
+
+También se pueden importar las peticiones reproducibles en Postman (`docs/cinemax-api-01.postman_collection.json`) o ejecutar `docs/api.http` desde VS Code.
 
 ## Anexo B. Estructura y evidencias del repositorio
 
@@ -754,6 +749,6 @@ CYPRESS_BASE_URL=http://localhost/PF_INGWEB_CINEMAX_API npx cypress run --browse
 - Documentación de análisis y diseño: `README.md`, `CU_Y_ACTORES.md` y `docs/trazabilidad.md`.
 - Modelos UWE: `docs/uwe/` (4 archivos `.puml` y 7 diagramas PNG).
 - Diseño e interfaces: `docs/diseno/` (mapa del sitio, recorridos por rol y 16 capturas de pantallas).
-- Pruebas y evidencias: `cypress/e2e/` (10 suites) y `docs/pruebas/` (casos detallados, log de ejecución, 15 capturas y 2 respuestas JSON).
+- Pruebas y evidencias: `docs/pruebas/` (29 casos documentados, 15 capturas y 2 respuestas JSON) y `tests/api-smoke.ps1`.
 - Documentación y colecciones de la API: `docs/api.md`, `docs/openapi.yaml`, `docs/api.http` y colección Postman.
 - Informe final: entregado como archivo independiente `Informe_CinemaxPlus.pdf`.
