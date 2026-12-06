@@ -29,6 +29,7 @@ $enc = $pk !== '' ? urlencode($pk) : '';
       <?php endif; ?>
       <a href="contactanos.php" class="active">Nuestro Equipo</a>
     </div>
+    <button class="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false">&#9776;</button>
   </nav>
 
   <div class="team-header">
@@ -94,5 +95,6 @@ $enc = $pk !== '' ? urlencode($pk) : '';
     <?php endif; ?>
   </footer>
 
+  <script src="js/nav.js"></script>
 </body>
 </html>

@@ -36,6 +36,7 @@ $avances = ReporteDAO::avance($perfilKey);
             <a href="reporte_avance.php" class="active">Mi Avance</a>
             <a href="reporte_cuenta.php">Mi Cuenta</a>
         </div>
+        <button class="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false">&#9776;</button>
         <a href="usuarios.php" class="user-icon" title="Cambiar perfil">
             <?= esc(mb_strtoupper(mb_substr($perfilNombre, 0, 1, 'UTF-8'), 'UTF-8')) ?>
         </a>
@@ -117,5 +118,6 @@ $avances = ReporteDAO::avance($perfilKey);
         <p>&copy; 2025 CinemaxPlus Inc.</p>
     </footer>
 
+    <script src="js/nav.js"></script>
 </body>
 </html>

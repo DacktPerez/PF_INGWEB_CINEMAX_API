@@ -59,7 +59,6 @@ if (isset($_SESSION['clienteId'])) {
                             revelando escenarios nunca antes vistos y nuevos
                             personajes que llegar&aacute;n a la gran pantalla.
                         </p>
-                        <a href="#">Leer m&aacute;s</a>
                     </div>
 
                     <div class="news-card">
@@ -69,7 +68,6 @@ if (isset($_SESSION['clienteId'])) {
                             pel&iacute;culas que llegar&aacute;n pr&oacute;ximamente a los cines y
                             plataformas de streaming.
                         </p>
-                        <a href="#">Leer m&aacute;s</a>
                     </div>
                 </div>
             </div>
@@ -77,8 +75,8 @@ if (isset($_SESSION['clienteId'])) {
 
     </div>
 
-    <footer style="position: absolute; bottom: 0; width: 100%; background: transparent; border: none;">
-        <p style="color: var(--cinemax-gray-medium);">&copy; 2025 CinemaxPlus Inc. &mdash;
+    <footer class="landing-footer">
+        <p>&copy; 2025 CinemaxPlus Inc. &mdash;
           <a href="contactanos.php" style="color:var(--brand); text-decoration:none;">Nuestro Equipo</a>
         </p>
     </footer>

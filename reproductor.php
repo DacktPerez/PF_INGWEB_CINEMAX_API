@@ -102,6 +102,7 @@ $perfilNombre = (string) ($_SESSION['perfilNombre'] ?? '');
       <a href="reporte_avance.php">Mi Avance</a>
       <a href="reporte_cuenta.php">Mi Cuenta</a>
     </div>
+    <button class="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false">&#9776;</button>
     <a href="usuarios.php" class="user-icon" title="Cambiar perfil">
       <?= $perfilNombre === '' ? '?' : esc(mb_strtoupper(mb_substr($perfilNombre, 0, 1, 'UTF-8'), 'UTF-8')) ?>
     </a>
@@ -154,5 +155,6 @@ $perfilNombre = (string) ($_SESSION['perfilNombre'] ?? '');
     window.addEventListener('beforeunload', guardarAvance);
   </script><?php endif; ?>
 
+  <script src="js/nav.js"></script>
 </body>
 </html>

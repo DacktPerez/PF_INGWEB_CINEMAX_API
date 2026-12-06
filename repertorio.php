@@ -158,6 +158,7 @@ $perfilEnc = urlencode($perfil);
       <a href="reporte_cuenta.php">Mi Cuenta</a>
       <a href="contactanos.php">Nuestro Equipo</a>
     </div>
+    <button class="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false">&#9776;</button>
     <a href="usuarios.php" class="user-icon" title="Cambiar perfil">
       <?= $perfilNombre === '' ? '?' : esc(mb_strtoupper(mb_substr($perfilNombre, 0, 1, 'UTF-8'), 'UTF-8')) ?>
     </a>
@@ -386,5 +387,6 @@ $perfilEnc = urlencode($perfil);
     }
   </script>
 
+  <script src="js/nav.js"></script>
 </body>
 </html>
