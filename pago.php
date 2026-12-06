@@ -41,6 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pagoExitoso = str_contains(mb_strtolower($mensaje, 'UTF-8'), 'pago exitoso');
 
         if ($pagoExitoso) {
+            unset($_SESSION['tipoMembresia']);
             header('Refresh: 3; URL=usuarios.php');
         }
     }
@@ -50,6 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Procesar Pago - CinemaxPlus</title>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="stylesheet" href="css/estilos_cinemax.css">

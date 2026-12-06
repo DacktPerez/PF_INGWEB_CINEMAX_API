@@ -2,17 +2,21 @@
 declare(strict_types=1);
 require_once __DIR__ . '/config/bootstrap.php';
 
-$clienteId = requerirLogin();
-$mensaje   = null;
+$autenticado = isset($_SESSION['clienteId']);
+$clienteId   = $autenticado ? (int) $_SESSION['clienteId'] : 0;
+$mensaje     = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!$autenticado) {
+        header('Location: login.php');
+        exit;
+    }
+
     $tipo = (string) ($_POST['tipoMembresia'] ?? '');
 
     if (!MembresiaDAO::seleccionar($tipo)) {
         $mensaje = 'Tipo de membresía inválido.';
     } else {
-        $_SESSION['tipoMembresia'] = $tipo;
-
         if (strcasecmp($tipo, 'regular') === 0) {
             MembresiaDAO::registrarRegular($clienteId);
             header('Location: usuarios.php');
@@ -20,8 +24,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if (strcasecmp($tipo, 'premium') === 0) {
-            header('Location: pago.php');
-            exit;
+            if (MembresiaDAO::premiumActiva($clienteId)) {
+                $mensaje = 'Ya tienes una membresía Premium activa.';
+            } else {
+                $_SESSION['tipoMembresia'] = $tipo;
+                header('Location: pago.php');
+                exit;
+            }
         }
     }
 }
@@ -30,6 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Seleccionar Membres&iacute;a - CinemaxPlus</title>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="stylesheet" href="css/estilos_cinemax.css">
@@ -112,6 +122,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <h1 class="membership-title">Elige tu membres&iacute;a</h1>
         <p class="membership-subtitle">Selecciona el plan que deseas usar en CinemaxPlus.</p>
 
+        <?php if (!$autenticado): ?>
+            <div style="max-width:680px;margin:0 auto 10px;padding:12px 16px;border:1px solid var(--surface-border);border-radius:8px;color:var(--cinemax-gray-lighter);background:rgba(255,255,255,.04);font-size:14px;">
+                Puedes consultar los planes sin cuenta. Para contratar, <a href="login.php" style="color:var(--brand);">inicia sesi&oacute;n</a>.
+            </div>
+        <?php endif; ?>
+
         <?php if ($mensaje !== null): ?>
             <div class="alert"><?= esc($mensaje) ?></div>
         <?php endif; ?>
@@ -126,10 +142,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <li>Anuncios incluidos</li>
                     <li>1 dispositivo a la vez</li>
                 </ul>
+                <?php if ($autenticado): ?>
                 <form action="membresia.php" method="post">
                     <input type="hidden" name="tipoMembresia" value="regular">
                     <button type="submit" class="btn btn-secondary">Seleccionar Regular</button>
                 </form>
+                <?php else: ?>
+                <a href="login.php" class="btn btn-secondary">Inicia sesi&oacute;n para contratar</a>
+                <?php endif; ?>
             </div>
 
             <div class="membership-card featured">
@@ -141,10 +161,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <li>4 dispositivos simult&aacute;neos</li>
                     <li>Descargas offline</li>
                 </ul>
+                <?php if ($autenticado): ?>
                 <form action="membresia.php" method="post">
                     <input type="hidden" name="tipoMembresia" value="premium">
                     <button type="submit" class="btn btn-primary">Seleccionar Premium</button>
                 </form>
+                <?php else: ?>
+                <a href="login.php" class="btn btn-primary">Inicia sesi&oacute;n para contratar</a>
+                <?php endif; ?>
             </div>
         </div>
     </div>
