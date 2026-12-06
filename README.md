@@ -1,78 +1,125 @@
-# CINEMAX Plus
+# CinemaxPlus
 
-Plataforma académica de streaming en PHP 8 y MariaDB. La rama `api` añade la API JSON versionada y una pantalla administrativa para mantener el catálogo.
+Plataforma académica de streaming (estilo Netflix) desarrollada con **PHP 8 + Apache + MariaDB/MySQL (PDO)**. Incluye catálogo, perfiles, favoritos, progreso de reproducción, membresías y una **API JSON versionada** con panel de administración.
 
-Para recorrer el código, consulte la [guía de arquitectura de la API](api/README.md). Para preparar la entrega, consulte el [informe para agentes](informe.md).
+Proyecto semestral de **Ingeniería Web (UTP-FISC)**.
 
-## Ejecución aislada con Docker
+## Funcionalidades
 
-Requiere Docker Compose. Cree `local-work/test.env` (no se versiona) con `DB_ROOT_PASSWORD`, `DB_PASSWORD` y `WEB_PORT=18951`; use secretos aleatorios. Arranque con:
+- Registro, inicio y cierre de sesión con contraseñas hasheadas (SHA-256 + salt; bcrypt para administradores).
+- Actualización de los datos de la cuenta (nombre, correo y contraseña).
+- Membresías Regular (gratis) y Premium (pago simulado con validación de tarjeta por algoritmo de Luhn).
+- Perfiles por cuenta; favoritos, "Ver más tarde" y avance de reproducción **por perfil**.
+- Catálogo de 35 títulos con filtro por género, reproductor HTML5 y reanudación del avance.
+- Reportes de avance y de cuenta.
+- Rol **administrador** con panel para crear, editar, desactivar y reactivar títulos mediante la API.
+- **API JSON** `GET/POST/PUT/DELETE` sobre `contenido`, con paginación, filtros, validación, ETag y CSRF.
 
-```powershell
-docker compose -p cinemax01qa --env-file local-work/test.env up -d --build
+## Requisitos
+
+- PHP 8.1 o superior con extensión `pdo_mysql` (XAMPP 8.2 es suficiente).
+- MySQL 8 o MariaDB 10.4+.
+- Docker Desktop + Docker Compose (opcional, para la ejecución containerizada).
+- Node.js 18+ (solo para las pruebas Cypress).
+
+## Cuentas de demostración
+
+| Rol | Correo | Contraseña | Acceso |
+|---|---|---|---|
+| Visitante | — | — | Portada, planes y equipo |
+| Cliente | `carlos@gmail.com` | `123456` | Catálogo, perfiles, favoritos, reportes |
+| Administrador | `admin@test.com` | `123456` | Panel `/admin_peliculas.php` y API |
+
+> Cambia estas contraseñas en un entorno real. Las cuentas viven en `database_mariadb.sql` con hash y salt.
+
+## Instalación con XAMPP (recomendada)
+
+1. Copia la carpeta del proyecto a `C:\xampp\htdocs\PF_INGWEB_CINEMAX_API`.
+2. Inicia **Apache** y **MySQL** desde el Panel de Control de XAMPP.
+3. Importa la base de datos:
+   - phpMyAdmin → *Importar* → `database_mariadb.sql`, o
+   - terminal: `C:\xampp\mysql\bin\mysql.exe -u root < database_mariadb.sql`.
+4. Abre `http://localhost/PF_INGWEB_CINEMAX_API/` e inicia sesión con una cuenta demo.
+
+El script **elimina y recrea** la base `cinemax_plus` (`DROP DATABASE IF EXISTS`) y carga 35 títulos, 4 perfiles, favoritos, avance y membresías de demostración. Úsalo solo en una instalación limpia.
+
+La conexión usa por defecto `localhost:3306`, base `cinemax_plus`, usuario `root` sin contraseña. Se puede cambiar con las variables de entorno `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` y `DB_PASS`.
+
+## Instalación con Docker
+
+Requiere Docker Desktop en ejecución.
+
+```bash
+cp .env.example .env
+# edita .env y cambia DB_ROOT_PASSWORD y DB_PASSWORD
+docker compose up -d --build
 ```
 
-La base nueva carga `database_mariadb.sql` una sola vez al crear el volumen y luego limita la cuenta de aplicación mediante `database/zz-app-privileges.sql`. No vuelva a importar esa semilla sobre datos existentes. Para una instalación anterior, haga copia de seguridad y aplique una sola vez `database/migrations/0.1.sql`; la migración conserva cuentas e historial.
+Abre `http://127.0.0.1:8080/`. El servicio `db` importa `database_mariadb.sql` al crear el volumen y luego aplica `database/zz-app-privileges.sql` para que la cuenta de la aplicación (`cinemax`) solo tenga `SELECT, INSERT, UPDATE, DELETE`. El servicio `db-check` valida el esquema antes de publicar la web.
 
-### Actualizar un volumen MariaDB existente
+Para reiniciar la base desde cero (borra los datos del volumen):
 
-En un volumen previo, las variables `MARIADB_USER` y `MARIADB_PASSWORD` de Compose no crean ni cambian usuarios: MariaDB solo las aplica al inicializar un volumen vacío. Antes de actualizar, detenga el sitio y arranque únicamente la base:
-
-```powershell
-docker compose -p cinemax01qa --env-file local-work/test.env stop web
-docker compose -p cinemax01qa --env-file local-work/test.env up -d db
-docker compose -p cinemax01qa --env-file local-work/test.env exec db mariadb -uroot -p cinemax_plus
+```bash
+docker compose down -v
+docker compose up -d --build
 ```
 
-Introduzca la contraseña DBA que ya tiene guardada ese volumen. En el cliente MariaDB, cree o actualice la cuenta de aplicación con el mismo valor que `DB_PASSWORD` en `local-work/test.env` (reemplace el marcador; dentro de un literal SQL, duplique cada comilla simple):
+Para una base creada con una versión anterior, haz copia de seguridad y aplica una sola vez `database/migrations/0.1.sql` como DBA; conserva cuentas e historial. El detalle está en `docs/api.md`.
 
-```sql
-CREATE USER IF NOT EXISTS 'cinemax'@'%' IDENTIFIED BY 'VALOR_DE_DB_PASSWORD';
-ALTER USER 'cinemax'@'%' IDENTIFIED BY 'VALOR_DE_DB_PASSWORD';
-REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'cinemax'@'%';
-GRANT SELECT, INSERT, UPDATE, DELETE ON cinemax_plus.* TO 'cinemax'@'%';
-FLUSH PRIVILEGES;
+## API
+
+Base local con XAMPP: `http://localhost/PF_INGWEB_CINEMAX_API/api/v1/peliculas`.
+
+- Contrato: [`docs/openapi.yaml`](docs/openapi.yaml).
+- Documentación por endpoint con ejemplos: [`docs/api.md`](docs/api.md).
+- Colección Postman: `docs/cinemax-api-01.postman_collection.json`.
+- Peticiones reproducibles: `docs/api.http`.
+
+Las escrituras (`POST`, `PUT`, `DELETE`) requieren sesión de administrador, `X-Requested-With: XMLHttpRequest` y `X-CSRF-Token`. `PUT` además exige `If-Match` con el `ETag` vigente. `DELETE` es una **baja lógica** (`estado = 'inactivo'`), por lo que conserva el historial de los perfiles.
+
+La pantalla `admin_peliculas.php` consume la API con `fetch` y es la evidencia de integración.
+
+## Estructura
+
+```
+api/                 Controlador de la API, validador y cliente JS del panel
+config/              Bootstrap, guardias de sesión, scripts CLI
+modelo/              DAOs y utilidades (PDO, PasswordUtil, TarjetaUtil)
+css/                 Estilos globales
+img/                 Avatares y fotos del equipo
+docs/                OpenAPI, documentación de API, UWE, pruebas y diseño
+cypress/             Specs y fixtures de las pruebas E2E
+database/            Migración 0.1 y permisos de la cuenta de aplicación
+*.php                Páginas de la aplicación
+database_mariadb.sql Esquema + datos de demostración (InnoDB, claves foráneas)
 ```
 
-En una base nueva, Compose ejecuta `database/zz-app-privileges.sql` después de importar la semilla para limitar `cinemax` a esos permisos CRUD. En un volumen existente, después de aprovisionar la cuenta, cierre el cliente y ejecute la migración 0.1 como DBA. `db-check` consulta las columnas que usa la API y rechaza años pendientes; web no se inicia ni publica el puerto si falta una tabla o columna, hay años nulos o falla PDO:
+## Pruebas
 
-```powershell
-docker compose -p cinemax01qa --env-file local-work/test.env cp database/migrations/0.1.sql db:/tmp/cinemax-migration-0.1.sql
-docker compose -p cinemax01qa --env-file local-work/test.env exec db mariadb -uroot -p cinemax_plus -e "source /tmp/cinemax-migration-0.1.sql"
-docker compose -p cinemax01qa --env-file local-work/test.env up -d --build
-docker compose -p cinemax01qa --env-file local-work/test.env exec web php /var/www/html/config/check_api_schema.php
+### Cypress (navegador y API)
+
+```bash
+npm install
+CYPRESS_BASE_URL=http://localhost/PF_INGWEB_CINEMAX_API npx cypress run
 ```
 
-Abra la API después de que el chequeo termine con código 0 y muestre `API schema: OK`. El volumen existente conserva su contraseña DBA al cambiar `DB_ROOT_PASSWORD`.
+Los casos, resultados y capturas están en `docs/pruebas/`. También se puede abrir el runner con `npx cypress open`.
 
-Cree el primer administrador en la terminal del contenedor. El comando pide la contraseña por entrada estándar, nunca como argumento:
+### Smoke de la API
 
-```powershell
-docker compose -p cinemax01qa --env-file local-work/test.env exec web php config/crear_admin.php admin@ejemplo.test
-```
+`tests/api-smoke.ps1` requiere PowerShell 7 (`pwsh`). También puedes usar `docs/api.http` desde VS Code (extensión REST Client) o los ejemplos `curl` de `docs/api.md`.
 
-La contraseña debe tener al menos 16 caracteres. Las cuentas creadas por el registro normal reciben rol `cliente`.
+## Seguridad
 
-## API 0.1
+- Consultas parametrizadas con PDO en toda la aplicación.
+- Autorización verificada en el servidor: `requerirLogin()`, validación de perfil perteneciente al cliente y rol `administrador` comprobado contra la base de datos.
+- API con CSRF, `ETag`/`If-Match` y sin exponer contraseñas ni `video_url` a visitantes.
+- `.htaccess` bloquea `.sql`, `.env`, `.yaml`, `docs/`, `database/`, `tests/`, `cypress/` y `.git`.
+- El archivo `.env` no se versiona; usa `.env.example` como plantilla.
 
-Base local: `http://127.0.0.1:18951/api/v1/peliculas`. Consulte [docs/openapi.yaml](docs/openapi.yaml) para contratos y respuestas. La pantalla administrativa se abre en `/admin_peliculas.php` con una cuenta administradora.
+## Limitaciones conocidas
 
-Para una edición autenticada, conserve la cookie de sesión y envíe `X-Requested-With: XMLHttpRequest` y `X-CSRF-Token` (token de la sesión). `PUT` también requiere el `ETag` recibido mediante `If-Match`. `DELETE` es una baja lógica.
-
-## Verificación HTTP
-
-Con el contenedor activo, ejecute el smoke test público:
-
-```powershell
-pwsh -File .\tests\api-smoke.ps1 -BaseUrl http://127.0.0.1:18951
-```
-
-El smoke test requiere PowerShell 7 o posterior (`pwsh`).
-
-El script comprueba listado, detalle, filtros, tipos JSON, errores de ruta/método y que SQL/archivos locales no se sirvan. Las operaciones administrativas requieren sesión y CSRF y se documentan en OpenAPI.
-
-## Referencias de datos
-
-La obra con ID 51 conserva el título `Toy Story`; su año corresponde a la película original (1995), verificado por IMDb `tt0114709`. La miniatura heredada apunta al tráiler de *Toy Story 5*. Se preserva esa URL existente por continuidad visual y porque el título almacenado es el dato canónico de esta versión.
-
-Importe `docs/cinemax-api-01.postman_collection.json` en Postman para el ciclo administrativo; ejecute `tests/api-smoke.ps1` para validar las rutas públicas y los bloqueos de archivos locales.
+- El pago es simulado: no se conecta con una pasarela real ni cobra dinero.
+- No se envían correos de verificación ni de recuperación de contraseña.
+- Los videos son URLs externas de demostración; pueden depender de disponibilidad de terceros.
+- El panel administrativo gestiona el catálogo; la gestión de cuentas y membresías se haría en una iteración futura.
