@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CinemaxPlus — Proyecto Semestral</title>
+<meta name="author" content="Equipo CinemaxPlus — Ingeniería Web, UTP">
+<meta name="description" content="Informe del Proyecto Semestral CinemaxPlus: análisis, UWE, arquitectura, API, trazabilidad y pruebas.">
+<style>
+@page {
+  size: A4;
+  margin: 17mm 15mm 17mm 15mm;
+  @bottom-center {
+    content: "CinemaxPlus · Proyecto Semestral · " counter(page);
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 8pt;
+    color: #6b7a72;
+  }
+}
+@page :first {
+  @bottom-center { content: none; }
+}
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 9.8pt;
+  line-height: 1.42;
+  color: #1f2a24;
+}
+p { margin: 0 0 6px; text-align: justify; }
+h1 {
+  font-size: 19pt;
+  color: #0f5132;
+  border-bottom: 2.5px solid #198754;
+  padding-bottom: 4px;
+  margin: 0 0 10px;
+  page-break-before: always;
+  page-break-after: avoid;
+}
+h2 {
+  font-size: 13pt;
+  color: #146c43;
+  margin: 14px 0 6px;
+  border-left: 4px solid #198754;
+  padding-left: 7px;
+  page-break-after: avoid;
+}
+h3 {
+  font-size: 11pt;
+  color: #1f2a24;
+  margin: 11px 0 4px;
+  page-break-after: avoid;
+}
+ul, ol { margin: 4px 0 8px 18px; padding: 0; }
+li { margin-bottom: 3px; }
+strong { color: #164a32; }
+a { color: #146c43; text-decoration: none; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 6px 0 10px;
+  font-size: 7.6pt;
+  line-height: 1.3;
+}
+th {
+  background: #e8f5e9;
+  color: #0f5132;
+  font-weight: 600;
+  text-align: left;
+}
+th, td {
+  border: 1px solid #b7d7c0;
+  padding: 3px 4px;
+  vertical-align: top;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+thead { display: table-header-group; }
+tr { page-break-inside: avoid; }
+th:first-child, td:first-child { min-width: 2.1cm; }
+code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 8pt;
+  background: #f2f6f3;
+  padding: 1px 3px;
+  border-radius: 3px;
+}
+pre {
+  background: #f6f9f7;
+  border: 1px solid #d7e6dc;
+  border-left: 4px solid #198754;
+  padding: 6px 8px;
+  margin: 6px 0 10px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 7.4pt;
+  line-height: 1.35;
+  page-break-inside: avoid;
+}
+pre code { background: none; padding: 0; font-size: inherit; }
+img {
+  max-width: 100%;
+  max-height: 20cm;
+  width: auto;
+  display: block;
+  margin: 5px auto 2px;
+  border: 1px solid #cfded4;
+}
+img.wide { width: 100%; height: auto; }
+img.tall { max-height: 22cm; width: auto; }
+img.narrow { max-width: 9cm; }
+.caption {
+  font-size: 7.8pt;
+  color: #5c6b62;
+  text-align: center;
+  font-style: italic;
+  margin: 0 0 9px;
+}
+.cover {
+  page-break-after: always;
+  text-align: center;
+  padding-top: 22mm;
+}
+.cover p { text-align: center; }
+.cover .uni {
+  font-size: 14pt;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #0f5132;
+  margin: 0;
+}
+.cover .fac {
+  font-size: 10pt;
+  color: #4a5a51;
+  margin: 3px 0 0;
+  line-height: 1.5;
+}
+.cover .course {
+  font-size: 12pt;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #198754;
+  margin: 20mm 0 0;
+}
+.cover h1 {
+  font-size: 30pt;
+  border: none;
+  page-break-before: avoid;
+  margin: 3mm 0 0;
+  color: #0f5132;
+  line-height: 1.1;
+}
+.cover .subtitle {
+  font-size: 33pt;
+  font-weight: 800;
+  color: #146c43;
+  margin: 1mm 0 0;
+  letter-spacing: 0.5px;
+}
+.cover .tagline {
+  font-size: 11.5pt;
+  color: #4a5a51;
+  margin: 2mm 0 0;
+}
+.cover-meta {
+  display: inline-block;
+  text-align: left;
+  margin-top: 18mm;
+  border-top: 1px solid #cfe3d6;
+  border-bottom: 1px solid #cfe3d6;
+  padding: 7px 14px;
+  font-size: 10.5pt;
+  line-height: 1.9;
+}
+.cover-meta p { margin: 0; text-align: left; }
+.repo {
+  font-size: 8.5pt;
+  color: #6b7a72;
+  margin-top: 14mm;
+  word-break: break-all;
+}
+.toc {
+  page-break-after: always;
+  padding-top: 4mm;
+}
+.toc-title {
+  font-size: 20pt;
+  color: #0f5132;
+  border: none;
+  border-bottom: 2.5px solid #198754;
+  padding: 0 0 5px;
+  margin: 0 0 8mm;
+}
+.toc ol { font-size: 11pt; line-height: 2.0; margin-left: 8mm; }
+.toc-note { font-size: 9pt; color: #6b7a72; margin-top: 12mm; }
+.pagebreak { page-break-after: always; }
+blockquote {
+  border-left: 3px solid #cfded4;
+  margin: 6px 0;
+  padding: 4px 10px;
+  color: #4a5a51;
+  background: #f8fbf9;
+}
+</style>
+</head>
+<body>
+<div class="cover">
+<p class="uni">UNIVERSIDAD TECNOLÓGICA DE PANAMÁ</p>
+<p class="fac">Facultad de Ingeniería de Sistemas Computacionales<br>Departamento de Programación de Computadoras</p>
+<p class="course">INGENIERÍA WEB</p>
+<h1>Proyecto Semestral</h1>
+<p class="subtitle">CinemaxPlus</p>
+<p class="tagline">Plataforma de streaming con PHP, MariaDB y API JSON</p>
+<div class="cover-meta">
+<p><strong>Facilitador:</strong> Ing. Vanessa Castillo M.Sc.</p>
+<p><strong>Integrantes:</strong> [COMPLETAR: nombres y cédulas]</p>
+<p><strong>Grupo:</strong> [COMPLETAR]</p>
+<p><strong>Fecha:</strong> [COMPLETAR]</p>
+</div>
+<p class="repo">Repositorio: https://github.com/DacktPerez/PF_INGWEB_CINEMAX_API</p>
+</div>
+
+<div class="toc">
+<h2 class="toc-title">Contenido</h2>
+<ol>
+<li>Portada e integrantes</li>
+<li>Problema, objetivos y alcance</li>
+<li>Requisitos y casos de uso</li>
+<li>Modelos UWE</li>
+<li>Diseño de contenido, mapa del sitio y prototipos</li>
+<li>Arquitectura de la aplicación y diseño de la base de datos</li>
+<li>Documentación de la API</li>
+<li>Tabla de trazabilidad</li>
+<li>Pruebas y resultados</li>
+<li>Limitaciones, conclusiones y referencias</li>
+</ol>
+<p class="toc-note">Anexos: cuentas de demostración, instalación, estructura del repositorio y datos pendientes.</p>
+</div>
+
+<h1>2. Problema, objetivos y alcance</h1>
+<h2>2.1 Contexto y problema</h2>
+<p>El consumo de cine y series se reparte entre varias plataformas, con catálogos, perfiles y listas separadas. Para un usuario resulta difícil recordar qué título estaba viendo, en qué perfil y en qué punto; para un administrador, mantener un catálogo coherente sin una herramienta de gestión es propenso a errores. En el contexto académico, además, se necesita demostrar un flujo completo que integre análisis, modelado UWE, interfaz, base de datos, backend y API.</p>
+<p><strong>CinemaxPlus</strong> resuelve ese problema con una aplicación web que centraliza un catálogo de 35 títulos, perfiles por cuenta, favoritos, lista “Ver más tarde”, avance de reproducción, membresías y reportes. El administrador mantiene el catálogo desde un panel que consume una API JSON propia. El pago Premium es simulado y valida la tarjeta con el algoritmo de Luhn.</p>
+<h2>2.2 Usuarios y necesidades</h2>
+<table>
+<thead>
+<tr>
+<th>Usuario</th>
+<th>Necesidad principal</th>
+<th>Funciones asociadas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Visitante</td>
+<td>Conocer la propuesta y comparar planes antes de registrarse</td>
+<td>Portada, planes, equipo, registro y login</td>
+</tr>
+<tr>
+<td>Cliente</td>
+<td>Ver contenido, organizarlo y retomarlo donde lo dejó</td>
+<td>Perfiles, catálogo, reproductor, favoritos, “Ver más tarde”, reportes, datos de cuenta</td>
+</tr>
+<tr>
+<td>Administrador</td>
+<td>Mantener el catálogo disponible y consistente</td>
+<td>Panel de catálogo, alta, edición, baja lógica y reactivación mediante API</td>
+</tr>
+<tr>
+<td>Pasarela simulada</td>
+<td>Validar el medio de pago del plan Premium</td>
+<td>Luhn, CVV y fecha de vencimiento</td>
+</tr>
+</tbody>
+</table>
+<h2>2.3 Objetivo general</h2>
+<p>Desarrollar una aplicación web en PHP 8 con base de datos relacional MariaDB que permita a un cliente completar el proceso de registro, membresía, selección de perfil, reproducción y seguimiento de contenido, y a un administrador gestionar el catálogo mediante una API JSON documentada, aplicando la metodología UWE y verificación con pruebas automatizadas.</p>
+<h2>2.4 Objetivos específicos</h2>
+<ol>
+<li>Definir requisitos funcionales verificables y casos de uso con escenarios principales y alternos.</li>
+<li>Elaborar los modelos UWE de requisitos, contenido, navegación y presentación coherentes con la implementación final.</li>
+<li>Implementar registro, login, logout, actualización de datos de cuenta y control de acceso por rol verificados en el servidor.</li>
+<li>Diseñar una base de datos relacional con al menos siete tablas del dominio, claves foráneas e integridad referencial.</li>
+<li>Implementar el CRUD del catálogo, el proceso de membresía/premium y el guardado de avance por perfil.</li>
+<li>Desarrollar una API JSON propia con validación, códigos HTTP coherentes, CSRF, ETag y documentación por endpoint.</li>
+<li>Consumir la API desde la pantalla administrativa y demostrar el flujo completo con pruebas en escritorio y móvil.</li>
+</ol>
+<h2>2.5 Alcance</h2>
+<p><strong>Incluido</strong></p>
+<ul>
+<li>Registro, login, logout y actualización de nombre, correo y contraseña.</li>
+<li>Membresías Regular y Premium con pago simulado.</li>
+<li>Perfiles de streaming con avatar y género favorito.</li>
+<li>Catálogo de 35 títulos, filtro por género, reproductor HTML5 y avance por perfil.</li>
+<li>Favoritos, “Ver más tarde”, reporte de avance y reporte de cuenta.</li>
+<li>Rol administrador con panel y API JSON de películas.</li>
+<li>Script de base de datos con datos de demostración, cuentas por rol, README, colección Postman, <code>.http</code> y configuración de ejemplo.</li>
+<li>Pruebas Cypress de flujo, CRUD, validaciones, permisos, API y navegación móvil/escritorio.</li>
+</ul>
+<p><strong>Excluido en esta versión</strong></p>
+<ul>
+<li>Pasarela de pago real y cobro de dinero.</li>
+<li>Verificación de correo y recuperación de contraseña.</li>
+<li>Edición de perfiles de streaming existentes (se crean y eliminan; la cuenta sí se actualiza).</li>
+<li>Gestión administrativa de cuentas y membresías.</li>
+<li>Recomendaciones, descargas offline reales, DRM o aplicaciones móviles nativas.</li>
+</ul>
+<h2>2.6 Metodología y tecnologías</h2>
+<p>Se aplicó un desarrollo incremental con modelado UWE antes de la implementación y ajuste de los modelos al final. La verificación combinó pruebas HTTP, revisión visual y Cypress.</p>
+<table>
+<thead>
+<tr>
+<th>Capa</th>
+<th>Tecnología</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Presentación</td>
+<td>HTML5, CSS3, JavaScript, PHP 8.2</td>
+</tr>
+<tr>
+<td>Lógica y datos</td>
+<td>PHP con PDO, DAOs en <code>modelo/</code>, bootstrap de sesión</td>
+</tr>
+<tr>
+<td>Base de datos</td>
+<td>MariaDB 10.4 (XAMPP) / MariaDB 10.11 (Docker), InnoDB</td>
+</tr>
+<tr>
+<td>API</td>
+<td>PHP JSON, controlador <code>api/index.php</code>, validador <code>api/validacion.php</code></td>
+</tr>
+<tr>
+<td>Pruebas</td>
+<td>Cypress 16.5 con Chrome, <code>cy.request</code>, capturas y evidencias JSON</td>
+</tr>
+<tr>
+<td>Modelos</td>
+<td>PlantUML 1.2025.10 (UWE)</td>
+</tr>
+<tr>
+<td>Despliegue</td>
+<td>XAMPP y Docker Compose</td>
+</tr>
+</tbody>
+</table>
+<h1>3. Requisitos y casos de uso</h1>
+<h2>3.1 Requisitos funcionales</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requisito</th>
+<th>Criterio verificable</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RF-01</td>
+<td>Registro de cuenta</td>
+<td>El visitante crea una cuenta con nombre, correo único y contraseña de al menos 6 caracteres; se rechazan datos inválidos y correos repetidos.</td>
+</tr>
+<tr>
+<td>RF-02</td>
+<td>Inicio y cierre de sesión</td>
+<td>Credenciales válidas inician sesión; las rutas privadas redirigen al login sin sesión; el logout destruye la sesión.</td>
+</tr>
+<tr>
+<td>RF-03</td>
+<td>Actualización de datos de la cuenta</td>
+<td>El usuario cambia nombre, correo único y contraseña con la contraseña actual; los cambios se reflejan en la sesión y el reporte.</td>
+</tr>
+<tr>
+<td>RF-04</td>
+<td>Gestión de perfiles de streaming</td>
+<td>El cliente crea y elimina perfiles con nombre, avatar y género favorito; la clave es única por cuenta y el borrado elimina datos asociados.</td>
+</tr>
+<tr>
+<td>RF-05</td>
+<td>Consulta de planes</td>
+<td>Visitante y cliente ven Regular y Premium con precios y beneficios; el visitante no contrata sin sesión.</td>
+</tr>
+<tr>
+<td>RF-06</td>
+<td>Contratación Premium</td>
+<td>El cliente paga con tarjeta válida (Luhn, CVV, vencimiento) y se registra una sola membresía vigente; los errores se rechazan.</td>
+</tr>
+<tr>
+<td>RF-07</td>
+<td>Catálogo con filtro</td>
+<td>El cliente ve los 35 títulos activos agrupados por género y el filtro devuelve los títulos correspondientes.</td>
+</tr>
+<tr>
+<td>RF-08</td>
+<td>Reproducción y avance</td>
+<td>El reproductor guarda minuto y duración, retoma el avance y lo reporta por perfil.</td>
+</tr>
+<tr>
+<td>RF-09</td>
+<td>Favoritos y “Ver más tarde”</td>
+<td>El cliente agrega y quita títulos de sus listas por perfil; la fila se actualiza sin recargar.</td>
+</tr>
+<tr>
+<td>RF-10</td>
+<td>Reportes</td>
+<td>El cliente consulta avance (porcentaje, terminadas, promedio) y cuenta (membresía, perfiles e historial).</td>
+</tr>
+<tr>
+<td>RF-11</td>
+<td>Administración del catálogo</td>
+<td>El administrador crea, edita, desactiva y reactiva títulos; la baja lógica conserva el historial.</td>
+</tr>
+<tr>
+<td>RF-12</td>
+<td>API JSON</td>
+<td>Listar, consultar, crear, actualizar y desactivar; filtros, paginación, validación, 404, 401/403, CSRF y ETag; una pantalla la consume.</td>
+</tr>
+<tr>
+<td>RF-13</td>
+<td>Control de acceso por rol</td>
+<td>Visitante, cliente y administrador acceden solo a sus funciones; la autorización se verifica en el servidor.</td>
+</tr>
+</tbody>
+</table>
+<h2>3.2 Casos de uso</h2>
+<table>
+<thead>
+<tr>
+<th>CU</th>
+<th>Nombre</th>
+<th>Actor(es)</th>
+<th>RF</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CU-01</td>
+<td>Registro de cuenta</td>
+<td>Visitante</td>
+<td>RF-01</td>
+</tr>
+<tr>
+<td>CU-02</td>
+<td>Inicio y cierre de sesión</td>
+<td>Visitante, Cliente, Administrador</td>
+<td>RF-02</td>
+</tr>
+<tr>
+<td>CU-03</td>
+<td>Actualización de datos de la cuenta</td>
+<td>Cliente, Administrador</td>
+<td>RF-03</td>
+</tr>
+<tr>
+<td>CU-04</td>
+<td>Gestión de perfiles de streaming</td>
+<td>Cliente</td>
+<td>RF-04</td>
+</tr>
+<tr>
+<td>CU-05</td>
+<td>Consulta de planes</td>
+<td>Visitante, Cliente</td>
+<td>RF-05</td>
+</tr>
+<tr>
+<td>CU-06</td>
+<td>Contratación Premium y pago</td>
+<td>Cliente, Pasarela</td>
+<td>RF-06</td>
+</tr>
+<tr>
+<td>CU-07</td>
+<td>Exploración del catálogo</td>
+<td>Cliente</td>
+<td>RF-07</td>
+</tr>
+<tr>
+<td>CU-08</td>
+<td>Reproducción y avance</td>
+<td>Cliente</td>
+<td>RF-08</td>
+</tr>
+<tr>
+<td>CU-09</td>
+<td>Gestión de favoritos</td>
+<td>Cliente</td>
+<td>RF-09</td>
+</tr>
+<tr>
+<td>CU-10</td>
+<td>Gestión de “Ver más tarde”</td>
+<td>Cliente</td>
+<td>RF-09</td>
+</tr>
+<tr>
+<td>CU-11</td>
+<td>Reporte de avance</td>
+<td>Cliente</td>
+<td>RF-10</td>
+</tr>
+<tr>
+<td>CU-12</td>
+<td>Reporte de cuenta</td>
+<td>Cliente</td>
+<td>RF-10</td>
+</tr>
+<tr>
+<td>CU-13</td>
+<td>Administración del catálogo</td>
+<td>Administrador</td>
+<td>RF-11</td>
+</tr>
+<tr>
+<td>CU-14</td>
+<td>Consumo de la API JSON</td>
+<td>Administrador, Visitante, Cliente</td>
+<td>RF-12</td>
+</tr>
+<tr>
+<td>CU-15</td>
+<td>Control de acceso por rol</td>
+<td>Visitante, Cliente, Administrador</td>
+<td>RF-13</td>
+</tr>
+<tr>
+<td>CU-16</td>
+<td>Consulta de información pública</td>
+<td>Visitante</td>
+<td>RF-05, RF-07</td>
+</tr>
+</tbody>
+</table>
+<p>La descripción completa de cada caso, con flujo básico y alternos, está en <code>CU_Y_ACTORES.md</code>. La matriz de actores y la relación con los RF están en ese mismo documento y en <code>docs/trazabilidad.md</code>.</p>
+<h2>3.3 Escenario principal: de visitante a cliente</h2>
+<ol>
+<li>El visitante abre la portada, consulta los planes y el equipo.</li>
+<li>Se registra en <code>registro.php</code> con nombre, correo único y contraseña.</li>
+<li>Inicia sesión; como no tiene membresía, el sistema lo lleva a <code>membresia.php</code>.</li>
+<li>Elige Regular (gratis) y el sistema lo lleva a <code>usuarios.php</code>.</li>
+<li>Crea un perfil con avatar, nombre y género favorito.</li>
+<li>Entra al catálogo, filtra por género y abre un título.</li>
+<li>El reproductor guarda el avance cada 10 segundos y al salir.</li>
+<li>Consulta “Mi avance” (porcentaje y terminadas) y “Mi cuenta” (membresía y perfiles).</li>
+<li>Actualiza su nombre o contraseña en <code>perfil.php</code>.</li>
+<li>Cierra sesión; la sesión se destruye y vuelve al login.</li>
+</ol>
+<p><strong>Resultado:</strong> el cliente completó el proceso de principio a fin y sus datos quedaron persistidos en MariaDB, asociados a su cuenta y a su perfil.</p>
+<h2>3.4 Escenario administrativo</h2>
+<ol>
+<li>El administrador inicia sesión con <code>admin@test.com</code>.</li>
+<li>El sistema lo redirige al panel <code>admin_peliculas.php</code> porque <code>rol = 'administrador'</code> y <code>verificado = 1</code>.</li>
+<li>El panel lista los títulos mediante <code>GET /api/v1/peliculas</code>.</li>
+<li>Crea un título; la API responde 201 con <code>Location</code> y <code>ETag</code>.</li>
+<li>Edita el título con <code>PUT</code> e <code>If-Match</code>; si la versión cambió, recibe 412 y recarga.</li>
+<li>Desactiva el título con <code>DELETE</code> (204, baja lógica); el catálogo deja de mostrarlo, pero el historial se conserva.</li>
+<li>Lo reactiva con <code>PUT</code> y <code>estado=activo</code>.</li>
+</ol>
+<h2>3.5 Escenarios de error</h2>
+<table>
+<thead>
+<tr>
+<th>Escenario</th>
+<th>Respuesta esperada</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Registro con correo existente</td>
+<td>Mensaje “El correo ya está registrado.”; no se inserta</td>
+</tr>
+<tr>
+<td>Login con contraseña incorrecta</td>
+<td>Mensaje genérico; no se revela si el correo existe</td>
+</tr>
+<tr>
+<td>Acceso a página privada sin sesión</td>
+<td>Redirección a <code>login.php</code></td>
+</tr>
+<tr>
+<td>Cliente abre el panel administrativo</td>
+<td>403 “Acceso restringido.”</td>
+</tr>
+<tr>
+<td>Tarjeta que no pasa Luhn o vencida</td>
+<td>Mensaje específico; no se registra la membresía</td>
+</tr>
+<tr>
+<td>Correo duplicado al actualizar la cuenta</td>
+<td>Mensaje; no se actualiza</td>
+</tr>
+<tr>
+<td>API sin sesión en operación restringida</td>
+<td>401 <code>UNAUTHENTICATED</code></td>
+</tr>
+<tr>
+<td>API sin CSRF o sin rol</td>
+<td>403 <code>FORBIDDEN</code></td>
+</tr>
+<tr>
+<td>Recurso inexistente</td>
+<td>404 <code>MOVIE_NOT_FOUND</code> o <code>ROUTE_NOT_FOUND</code></td>
+</tr>
+<tr>
+<td>Método no permitido</td>
+<td>405 con cabecera <code>Allow</code></td>
+</tr>
+<tr>
+<td><code>PUT</code> con versión obsoleta</td>
+<td>412 <code>STALE_VERSION</code></td>
+</tr>
+<tr>
+<td>Datos inválidos en la API</td>
+<td>422 con <code>details</code> por campo</td>
+</tr>
+</tbody>
+</table>
+<h2>3.6 Decisión de alcance sobre perfiles</h2>
+<p>El equipo acordó <strong>no editar perfiles de streaming existentes</strong>: se crean y se eliminan. La actualización de datos personales de la cuenta sí se implementó (RF-03), porque la guía la exige de forma explícita. Esta decisión se refleja en los casos de uso y en las limitaciones del informe.</p>
+<h1>4. Modelos UWE</h1>
+<p>UWE (UML-based Web Engineering) organiza el desarrollo web en modelos complementarios: requisitos, contenido, navegación y presentación. Los cuatro modelos se generaron con PlantUML a partir de la versión final del código; las fuentes <code>.puml</code> y las imágenes están en <code>docs/uwe/</code>.</p>
+<h2>4.1 Modelo de requisitos</h2>
+<p><img class="tall" src="../uwe/01-requisitos.png" alt="Modelo de requisitos UWE"></p>
+<p class="caption">Figura 4.1. Actores, casos de uso y relaciones de inclusión. La versión ampliada está en <code>docs/uwe/01-requisitos.png</code>.</p>
+
+<p>El modelo muestra los cuatro actores (Visitante, Cliente, Administrador y Pasarela simulada), los 16 casos de uso y las relaciones <code>include</code> entre sesión, API, catálogo y acceso. Las notas resumen los casos de cada actor y aclaran que la API requiere administrador, CSRF y ETag.</p>
+<h2>4.2 Modelo de contenido</h2>
+<p><img class="wide" src="../uwe/02-contenido.png" alt="Modelo de contenido UWE"></p>
+<p class="caption">Figura 4.2. Clases del dominio, atributos, claves y relaciones con multiplicidades.</p>
+
+<p>Las siete clases corresponden a las siete tablas de <code>database_mariadb.sql</code>. <code>Cliente</code> se relaciona con <code>Perfil</code> y <code>Membresia</code>; <code>Perfil</code> con <code>Favorito</code>, <code>Progreso</code> y <code>VerDespues</code>; y <code>Contenido</code> con esas tres tablas. Las claves foráneas del modelo coinciden con las ocho restricciones InnoDB del script. La nota de <code>Contenido</code> recuerda que la baja es lógica y conserva el historial.</p>
+<h2>4.3 Modelo de navegación</h2>
+<p><img class="wide" src="../uwe/03-navegacion.png" alt="Modelo de navegación UWE"></p>
+<p class="caption">Figura 4.3. Nodos de navegación, enlaces y mecanismos de acceso por rol.</p>
+
+<p>El modelo separa los nodos públicos, los del cliente, la suscripción y la administración. Cada nodo tiene su archivo <code>.php</code> o la ruta <code>/api/v1/peliculas</code>; los enlaces indican el mecanismo de acceso (menú, clic en título, redirección, <code>fetch</code>). Las notas aclaran que el catálogo y el reproductor usan DAOs, mientras que el panel administrativo consume la API.</p>
+<h2>4.4 Modelo de presentación</h2>
+<p><img class="wide" src="../uwe/04-presentacion-parte1.png" alt="Modelo de presentación UWE, parte 1"></p>
+<p class="caption">Figura 4.4a. Pantallas públicas: portada, registro y login.</p>
+
+<p><img class="wide" src="../uwe/04-presentacion-parte2.png" alt="Modelo de presentación UWE, parte 2"></p>
+<p class="caption">Figura 4.4b. Suscripción, administración y perfiles.</p>
+
+<p><img class="wide" src="../uwe/04-presentacion-parte3.png" alt="Modelo de presentación UWE, parte 3"></p>
+<p class="caption">Figura 4.4c. Catálogo, reproductor, reportes y datos de cuenta.</p>
+
+<p>Cada clase <code>&lt;&lt;presentationClass&gt;&gt;</code> representa una pantalla y enumera sus elementos: menús, formularios, campos, botones, enlaces, listas, tablas, imágenes, video, filtros y barras de avance. Las relaciones muestran la navegación entre pantallas y el consumo de la API desde el panel administrativo.</p>
+<h2>4.5 Coherencia de los modelos</h2>
+<ul>
+<li><strong>Requisitos ↔ casos de uso:</strong> los 16 CU cubren los 13 RF y los tres roles.</li>
+<li><strong>Contenido ↔ base de datos:</strong> las siete clases y las ocho relaciones coinciden con el script InnoDB.</li>
+<li><strong>Navegación ↔ rutas:</strong> no hay nodos sin archivo o endpoint; no hay enlaces vacíos.</li>
+<li><strong>Presentación ↔ pantallas reales:</strong> cada clase del modelo tiene su captura en <code>docs/diseno/prototipos/</code>.</li>
+<li><strong>Trazabilidad:</strong> la tabla de la sección 8 conecta cada RF con su CU, ruta, componente y prueba.</li>
+</ul>
+<h1>5. Diseño de contenido, mapa del sitio y prototipos</h1>
+<h2>5.1 Mapa del sitio</h2>
+<p><img class="wide" src="../diseno/01-mapa-del-sitio.png" alt="Mapa del sitio"></p>
+<p class="caption">Figura 5.1. Mapa del sitio: público, cliente, administrador y servicios de API.</p>
+
+<p>El mapa agrupa las rutas por rol. Las páginas públicas no requieren sesión; las del cliente pasan por el login y la selección de perfil; el administrador entra al panel; la API se separa en lectura pública y escritura administrativa.</p>
+<h2>5.2 Recorridos por rol</h2>
+<h3>Visitante</h3>
+<table>
+<thead>
+<tr>
+<th>Paso</th>
+<th>Pantalla</th>
+<th>Acción</th>
+<th>Salida</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>/</code></td>
+<td>Ver propuesta, video y noticias</td>
+<td>Botones de registro y login</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>membresia.php</code></td>
+<td>Comparar planes</td>
+<td>Aviso de inicio de sesión para contratar</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>contactanos.php</code></td>
+<td>Ver el equipo</td>
+<td>Enlaces de acceso</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>registro.php</code></td>
+<td>Crear cuenta</td>
+<td><code>login.php?registrado=1</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>login.php</code></td>
+<td>Iniciar sesión</td>
+<td>Membresía, perfiles o panel</td>
+</tr>
+</tbody>
+</table>
+<h3>Cliente</h3>
+<table>
+<thead>
+<tr>
+<th>Paso</th>
+<th>Pantalla</th>
+<th>Acción</th>
+<th>Salida</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>login.php</code></td>
+<td>Autenticarse</td>
+<td>Membresía o perfiles</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>membresia.php</code> / <code>pago.php</code></td>
+<td>Elegir plan y pagar</td>
+<td>Membresía registrada</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>usuarios.php</code></td>
+<td>Crear o elegir perfil</td>
+<td>Catálogo del perfil</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>repertorio.php</code></td>
+<td>Filtrar y abrir título</td>
+<td>Reproductor</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>reproductor.php</code></td>
+<td>Reproducir y salir</td>
+<td>Avance guardado</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>favoritos.php</code></td>
+<td>Gestionar favoritos</td>
+<td>Lista actualizada</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>reporte_avance.php</code> / <code>reporte_cuenta.php</code></td>
+<td>Consultar reportes</td>
+<td>Estadísticas y cuenta</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>perfil.php</code></td>
+<td>Actualizar datos</td>
+<td>Datos guardados</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Cualquier pantalla</td>
+<td>Cerrar sesión</td>
+<td>Login</td>
+</tr>
+</tbody>
+</table>
+<h3>Administrador</h3>
+<table>
+<thead>
+<tr>
+<th>Paso</th>
+<th>Pantalla</th>
+<th>Acción</th>
+<th>Salida</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>login.php</code></td>
+<td>Autenticarse</td>
+<td><code>admin_peliculas.php</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Panel</td>
+<td>Buscar y listar</td>
+<td>Lista paginada</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Panel</td>
+<td>Crear</td>
+<td>201 + Location + ETag</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Panel</td>
+<td>Editar con If-Match</td>
+<td>200</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Panel</td>
+<td>Desactivar</td>
+<td>204 (baja lógica)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Panel</td>
+<td>Reactivar</td>
+<td>200</td>
+</tr>
+</tbody>
+</table>
+<p>Los recorridos completos, con caminos de error, están en <code>docs/diseno/recorridos.md</code>.</p>
+<h2>5.3 Prototipos de las pantallas principales</h2>
+<p>Las siguientes capturas son reales, tomadas de la aplicación con la semilla de demostración. La galería completa, con 16 pantallas y sus elementos de interacción, está en <code>docs/diseno/prototipos.md</code>.</p>
+<p><img class="wide" src="../diseno/prototipos/00-portada-escritorio.png" alt="Portada"></p>
+<p class="caption">Figura 5.2. Portada pública con propuesta, registro, login, video y noticias.</p>
+
+<p><img class="wide" src="../diseno/prototipos/01-login.png" alt="Login"></p>
+<p class="caption">Figura 5.3. Inicio de sesión; el formulario redirige según el rol y la membresía.</p>
+
+<p><img class="wide" src="../diseno/prototipos/03-planes.png" alt="Planes"></p>
+<p class="caption">Figura 5.4. Planes Regular y Premium; el visitante puede consultarlos sin cuenta.</p>
+
+<p><img class="wide" src="../diseno/prototipos/05-catalogo.png" alt="Catálogo"></p>
+<p class="caption">Figura 5.5. Catálogo con hero, “Continuar viendo”, filtros y tarjetas con favorito y “Ver más tarde”.</p>
+
+<p><img class="wide" src="../diseno/prototipos/06-reproductor.png" alt="Reproductor"></p>
+<p class="caption">Figura 5.6. Reproductor HTML5 con título, género y regreso al catálogo.</p>
+
+<p><img class="wide" src="../diseno/prototipos/09-cuenta.png" alt="Cuenta"></p>
+<p class="caption">Figura 5.7. Reporte de cuenta con membresía, perfiles e historial; enlace a “Mis datos”.</p>
+
+<p><img class="wide" src="../diseno/prototipos/10-perfil.png" alt="Mis datos"></p>
+<p class="caption">Figura 5.8. Actualización de nombre, correo y contraseña con validación de la contraseña actual.</p>
+
+<p><img class="wide" src="../diseno/prototipos/11-admin.png" alt="Panel administrativo"></p>
+<p class="caption">Figura 5.9. Panel administrativo que consume la API: búsqueda, listado, edición y baja lógica.</p>
+
+<p><img class="narrow" src="../diseno/prototipos/12-menu-movil.png" alt="Menú móvil"></p>
+<p class="caption">Figura 5.10. Menú móvil desplegable; la barra horizontal se reemplaza por un botón hamburguesa por debajo de 768 px.</p>
+
+<h2>5.4 Contenido y adaptabilidad</h2>
+<ul>
+<li><strong>Datos suficientes:</strong> 35 títulos, 4 perfiles, 9 favoritos, 18 registros de avance, 4 membresías y 2 pendientes en la semilla.</li>
+<li><strong>Sin pantallas vacías:</strong> las listas vacías tienen mensajes y un enlace de regreso; la portada tiene noticias y video; el catálogo tiene filas por género.</li>
+<li><strong>Sin enlaces sin destino:</strong> se eliminaron los <code>href="#"</code> de la portada; todas las rutas existen.</li>
+<li><strong>Móvil:</strong> el menú se convierte en hamburguesa; las tablas del reporte se desplazan dentro de su tarjeta; la portada no se recorta y no hay desborde horizontal a 375×812.</li>
+<li><strong>Escritorio:</strong> barra horizontal, hero, carruseles y formularios centrados a 1280×800.</li>
+</ul>
+<h1>6. Arquitectura de la aplicación y diseño de la base de datos</h1>
+<h2>6.1 Arquitectura</h2>
+<p><img class="wide" src="../arquitectura/01-arquitectura.png" alt="Arquitectura"></p>
+<p class="caption">Figura 6.1. Capas de presentación, lógica y acceso a datos, API JSON y MariaDB.</p>
+
+<p>La aplicación separa:</p>
+<ul>
+<li><strong>Presentación:</strong> páginas <code>.php</code> que renderizan HTML y el panel administrativo que consume JSON.</li>
+<li><strong>Configuración y sesión:</strong> <code>config/bootstrap.php</code> inicia la sesión, carga helpers y centraliza <code>requerirLogin()</code> y <code>cuentaActual()</code>.</li>
+<li><strong>Lógica y acceso a datos:</strong> DAOs en <code>modelo/</code> (<code>ContenidoDAO</code>, <code>FavoritoDAO</code>, <code>ProgresoDAO</code>, <code>MembresiaDAO</code>, <code>ReporteDAO</code>, <code>VerDespuesDAO</code>) y utilidades (<code>PasswordUtil</code>, <code>TarjetaUtil</code>).</li>
+<li><strong>API:</strong> <code>api/index.php</code> resuelve ruta y método, valida permisos, usa <code>api/validacion.php</code> y ejecuta SQL preparado; el panel <code>admin_peliculas.php</code> la consume con <code>fetch</code>.</li>
+<li><strong>Persistencia:</strong> PDO con consultas preparadas y <code>ATTR_EMULATE_PREPARES = false</code>; MariaDB con tablas InnoDB y claves foráneas.</li>
+<li><strong>Despliegue:</strong> XAMPP (Apache + MySQL/MariaDB) o Docker (<code>php:8.2-apache</code> + <code>mariadb:10.11</code>).</li>
+</ul>
+<h2>6.2 Estructura del código</h2>
+<table>
+<thead>
+<tr>
+<th>Ruta</th>
+<th>Responsabilidad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>config/bootstrap.php</code></td>
+<td>Sesión, helpers, guardias de autenticación</td>
+</tr>
+<tr>
+<td><code>modelo/ConexionDB.php</code></td>
+<td>Conexión PDO configurable por variables de entorno</td>
+</tr>
+<tr>
+<td><code>modelo/*DAO.php</code></td>
+<td>Consultas y operaciones por entidad</td>
+</tr>
+<tr>
+<td><code>api/index.php</code></td>
+<td>Controlador JSON de películas</td>
+</tr>
+<tr>
+<td><code>api/validacion.php</code></td>
+<td>Validación de filtros y cuerpos</td>
+</tr>
+<tr>
+<td><code>api/admin.js</code></td>
+<td>Cliente <code>fetch</code> del panel administrativo</td>
+</tr>
+<tr>
+<td><code>*.php</code></td>
+<td>Páginas de presentación</td>
+</tr>
+<tr>
+<td><code>database_mariadb.sql</code></td>
+<td>Esquema InnoDB + datos demo</td>
+</tr>
+<tr>
+<td><code>database/migrations/0.1.sql</code></td>
+<td>Migración para bases anteriores</td>
+</tr>
+<tr>
+<td><code>database/zz-app-privileges.sql</code></td>
+<td>Permisos mínimos de la cuenta de la aplicación</td>
+</tr>
+<tr>
+<td><code>cypress/e2e/</code></td>
+<td>Pruebas E2E y de API</td>
+</tr>
+<tr>
+<td><code>docs/</code></td>
+<td>UWE, diseño, pruebas, API e informe</td>
+</tr>
+</tbody>
+</table>
+<h2>6.3 Diseño de la base de datos</h2>
+<p>El modelo completo de clases y relaciones está en la figura 4.2. El script <code>database_mariadb.sql</code> crea la base <code>cinemax_plus</code> con siete tablas InnoDB y ocho claves foráneas.</p>
+<table>
+<thead>
+<tr>
+<th>Tabla</th>
+<th>Filas demo</th>
+<th>Clave primaria</th>
+<th>Claves foráneas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cliente</code></td>
+<td>4</td>
+<td><code>id</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>contenido</code></td>
+<td>35</td>
+<td><code>id_contenido</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>usuarios</code></td>
+<td>4</td>
+<td><code>perfil_key</code></td>
+<td><code>cliente_id</code> → <code>cliente.id</code></td>
+</tr>
+<tr>
+<td><code>membresias</code></td>
+<td>4</td>
+<td><code>id</code></td>
+<td><code>cliente_id</code> → <code>cliente.id</code></td>
+</tr>
+<tr>
+<td><code>favs</code></td>
+<td>9</td>
+<td><code>id_fav</code></td>
+<td><code>usuario</code> → <code>usuarios.perfil_key</code>; <code>id_contenido</code> → <code>contenido.id_contenido</code></td>
+</tr>
+<tr>
+<td><code>progreso</code></td>
+<td>18</td>
+<td><code>id_progreso</code></td>
+<td><code>usuario</code> → <code>usuarios.perfil_key</code>; <code>id_contenido</code> → <code>contenido.id_contenido</code></td>
+</tr>
+<tr>
+<td><code>ver_despues</code></td>
+<td>2</td>
+<td><code>id_ver_despues</code></td>
+<td><code>usuario</code> → <code>usuarios.perfil_key</code>; <code>id_contenido</code> → <code>contenido.id_contenido</code></td>
+</tr>
+</tbody>
+</table>
+<p>Decisiones de diseño:</p>
+<ul>
+<li><strong>InnoDB y claves foráneas:</strong> integridad referencial y borrado en cascada de favoritos, avance y pendientes al eliminar un perfil.</li>
+<li><strong>Baja lógica de contenido:</strong> <code>estado</code> (<code>activo</code>/<code>inactivo</code>) y <code>version</code> para ETag; conserva el historial.</li>
+<li><strong>Perfil de streaming separado de la cuenta:</strong> <code>usuarios.perfil_key</code> es la clave del perfil; <code>cliente</code> guarda las credenciales y el rol.</li>
+<li><strong>Una membresía premium vigente:</strong> la inserción condicional evita duplicados y conserva el historial de membresías.</li>
+<li><strong>Datos demo:</strong> 35 títulos con año, duración, imagen y video; perfiles, favoritos, avance y membresías coherentes.</li>
+</ul>
+<h2>6.4 Seguridad</h2>
+<ul>
+<li>Consultas preparadas con PDO en toda la aplicación y en la API.</li>
+<li>Contraseñas con SHA-256 + salt; las cuentas legacy en texto plano se re-hashean en el primer login; el script CLI de administradores usa <code>password_hash</code> (bcrypt).</li>
+<li>Autorización en el servidor: <code>requerirLogin()</code>, validación de que el perfil pertenece al cliente, rol <code>administrador</code> consultado en la base de datos y <code>.htaccess</code> que bloquea archivos sensibles.</li>
+<li>API con CSRF (<code>X-CSRF-Token</code> + <code>X-Requested-With</code>), <code>ETag</code>/<code>If-Match</code> y sin exponer contraseñas ni <code>video_url</code> a visitantes.</li>
+<li>Sesión con <code>HttpOnly</code>, <code>SameSite=Lax</code> y regeneración de ID al iniciar sesión.</li>
+<li>El archivo <code>.env</code> no se versiona; <code>.env.example</code> documenta las variables.</li>
+</ul>
+<h2>6.5 Despliegue y verificación</h2>
+<table>
+<thead>
+<tr>
+<th>Entorno</th>
+<th>Verificación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>XAMPP</td>
+<td>Copia limpia en <code>htdocs/PF_INGWEB_CINEMAX_API</code>; 29 archivos PHP con sintaxis correcta; landing 200; login cliente y admin 302; API 200; <code>.sql</code> y <code>docs</code> 403</td>
+</tr>
+<tr>
+<td>Docker</td>
+<td><code>docker compose up -d --build</code>; <code>db-check</code> → <code>API schema: OK</code>; landing 200; API 200; panel admin 200; 4 clientes, 35 títulos y 4 perfiles</td>
+</tr>
+</tbody>
+</table>
+<p>El README documenta ambos caminos y las cuentas demo. El script de base elimina y recrea <code>cinemax_plus</code>; debe usarse en una instalación limpia.</p>
+<h1>7. Documentación de la API</h1>
+<p>La documentación completa, con ejemplos de solicitud/respuesta y errores, está en <code>docs/api.md</code>. El contrato está en <code>docs/openapi.yaml</code>; las peticiones reproducibles en <code>docs/api.http</code> y en la colección Postman.</p>
+<h2>7.1 Base y formato</h2>
+<ul>
+<li><strong>XAMPP:</strong> <code>http://localhost/PF_INGWEB_CINEMAX_API/api/v1</code></li>
+<li><strong>Docker:</strong> <code>http://127.0.0.1:8080/api/v1</code></li>
+<li>Formato JSON UTF-8; éxito <code>{"success": true, "data": ...}</code>; error <code>{"success": false, "error": {"code", "message", "details"}}</code>.</li>
+</ul>
+<h2>7.2 Autenticación y permisos</h2>
+<table>
+<thead>
+<tr>
+<th>Operación</th>
+<th>Sesión</th>
+<th>Rol</th>
+<th>CSRF</th>
+<th>ETag</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET colección activa</td>
+<td>No</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>GET colección inactiva/todos</td>
+<td>Sí</td>
+<td>Administrador</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>GET detalle activo</td>
+<td>No</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>GET detalle inactivo o con video/version</td>
+<td>Sí</td>
+<td>Administrador</td>
+<td>—</td>
+<td>Se devuelve</td>
+</tr>
+<tr>
+<td>POST</td>
+<td>Sí</td>
+<td>Administrador</td>
+<td>Sí</td>
+<td>—</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td>Sí</td>
+<td>Administrador</td>
+<td>Sí</td>
+<td><code>If-Match</code></td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td>Sí</td>
+<td>Administrador</td>
+<td>Sí</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>El token CSRF se obtiene de la sesión y se publica en <code>admin_peliculas.php</code> como <code>&lt;meta name="csrf-token"&gt;</code>. Las escrituras exigen <code>X-Requested-With: XMLHttpRequest</code> y <code>X-CSRF-Token</code>.</p>
+<h2>7.3 Endpoints</h2>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Ruta</th>
+<th>Propósito</th>
+<th>Éxito</th>
+<th>Errores principales</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/peliculas</code></td>
+<td>Listar con filtros y paginación</td>
+<td>200</td>
+<td>401, 403, 422</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/peliculas/{id}</code></td>
+<td>Consultar un título</td>
+<td>200</td>
+<td>400, 404</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/peliculas</code></td>
+<td>Crear</td>
+<td>201 + Location + ETag</td>
+<td>400, 401, 403, 422</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/peliculas/{id}</code></td>
+<td>Reemplazar</td>
+<td>200 + ETag</td>
+<td>400, 401, 403, 404, 412, 422</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/peliculas/{id}</code></td>
+<td>Desactivar</td>
+<td>204</td>
+<td>400, 401, 403, 404</td>
+</tr>
+<tr>
+<td>—</td>
+<td>Ruta desconocida</td>
+<td>—</td>
+<td>—</td>
+<td>404 <code>ROUTE_NOT_FOUND</code></td>
+</tr>
+<tr>
+<td>—</td>
+<td>Método no permitido</td>
+<td>—</td>
+<td>—</td>
+<td>405 + <code>Allow</code></td>
+</tr>
+<tr>
+<td>—</td>
+<td>Error no controlado</td>
+<td>—</td>
+<td>—</td>
+<td>500 <code>INTERNAL_ERROR</code></td>
+</tr>
+</tbody>
+</table>
+<h2>7.4 Ejemplo de solicitud y respuesta</h2>
+<p><strong>Crear un título</strong></p>
+<pre><code class="language-http">POST /api/v1/peliculas
+Content-Type: application/json
+X-Requested-With: XMLHttpRequest
+X-CSRF-Token: &lt;token&gt;
+
+{
+  &quot;titulo&quot;: &quot;Documentacion API&quot;,
+  &quot;genero&quot;: &quot;Drama&quot;,
+  &quot;anio&quot;: 2024,
+  &quot;duracion&quot;: 100,
+  &quot;imagen_url&quot;: &quot;https://example.com/doc.jpg&quot;,
+  &quot;video_url&quot;: null,
+  &quot;estado&quot;: &quot;activo&quot;
+}
+</code></pre>
+<p><strong>Respuesta 201</strong></p>
+<pre><code class="language-json">{
+  &quot;success&quot;: true,
+  &quot;data&quot;: {
+    &quot;id&quot;: 61,
+    &quot;titulo&quot;: &quot;Documentacion API&quot;,
+    &quot;genero&quot;: &quot;Drama&quot;,
+    &quot;anio&quot;: 2024,
+    &quot;duracion&quot;: 100,
+    &quot;imagen_url&quot;: &quot;https://example.com/doc.jpg&quot;,
+    &quot;video_url&quot;: null,
+    &quot;estado&quot;: &quot;activo&quot;,
+    &quot;version&quot;: 1
+  }
+}
+</code></pre>
+<p>Cabeceras: <code>Location: /PF_INGWEB_CINEMAX_API/api/v1/peliculas/61</code>, <code>ETag: "1"</code>.</p>
+<h2>7.5 Ejemplos de error</h2>
+<pre><code class="language-json">{&quot;success&quot;:false,&quot;error&quot;:{&quot;code&quot;:&quot;UNAUTHENTICATED&quot;,&quot;message&quot;:&quot;Inicie sesión.&quot;}}
+</code></pre>
+<pre><code class="language-json">{&quot;success&quot;:false,&quot;error&quot;:{&quot;code&quot;:&quot;FORBIDDEN&quot;,&quot;message&quot;:&quot;Verificación de solicitud fallida.&quot;}}
+</code></pre>
+<pre><code class="language-json">{&quot;success&quot;:false,&quot;error&quot;:{&quot;code&quot;:&quot;MOVIE_NOT_FOUND&quot;,&quot;message&quot;:&quot;Título inexistente.&quot;}}
+</code></pre>
+<pre><code class="language-json">{&quot;success&quot;:false,&quot;error&quot;:{&quot;code&quot;:&quot;VALIDATION_ERROR&quot;,&quot;message&quot;:&quot;Datos inválidos.&quot;,&quot;details&quot;:{&quot;limite&quot;:&quot;Filtro inválido.&quot;}}}
+</code></pre>
+<pre><code class="language-json">{&quot;success&quot;:false,&quot;error&quot;:{&quot;code&quot;:&quot;STALE_VERSION&quot;,&quot;message&quot;:&quot;Recargue el título antes de editar.&quot;}}
+</code></pre>
+<h2>7.6 Consumo desde la aplicación</h2>
+<p><code>admin_peliculas.php</code> carga <code>api/admin.js</code>, que usa <code>fetch</code> para listar, crear, editar y desactivar. Envía la cookie de sesión, <code>X-Requested-With</code>, <code>X-CSRF-Token</code> y, en <code>PUT</code>, <code>If-Match</code>. Esto demuestra el requisito de que al menos una pantalla consuma la API propia.</p>
+<h1>8. Tabla de trazabilidad</h1>
+<table>
+<thead>
+<tr>
+<th>RF</th>
+<th>Caso(s) de uso</th>
+<th>Pantalla / ruta</th>
+<th>Componente</th>
+<th>Prueba(s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RF-01</td>
+<td>CU-01, CU-16</td>
+<td><code>registro.php</code>, <code>login.php</code></td>
+<td><code>registro.php</code>, <code>PasswordUtil</code>, tabla <code>cliente</code></td>
+<td>CP-01, CP-03, CP-04, CP-05, CP-06</td>
+</tr>
+<tr>
+<td>RF-02</td>
+<td>CU-02</td>
+<td><code>login.php</code>, <code>logout.php</code></td>
+<td><code>bootstrap.php</code>, <code>login.php</code>, <code>logout.php</code></td>
+<td>CP-01, CP-12</td>
+</tr>
+<tr>
+<td>RF-03</td>
+<td>CU-03</td>
+<td><code>perfil.php</code></td>
+<td><code>perfil.php</code>, <code>PasswordUtil</code>, tabla <code>cliente</code></td>
+<td>CP-10, CP-26</td>
+</tr>
+<tr>
+<td>RF-04</td>
+<td>CU-04</td>
+<td><code>usuarios.php</code></td>
+<td><code>usuarios.php</code>, tabla <code>usuarios</code>, cascada</td>
+<td>CP-01, CP-09</td>
+</tr>
+<tr>
+<td>RF-05</td>
+<td>CU-05, CU-16</td>
+<td><code>membresia.php</code></td>
+<td><code>MembresiaDAO</code>, <code>membresia.php</code></td>
+<td>CP-01, CP-29</td>
+</tr>
+<tr>
+<td>RF-06</td>
+<td>CU-06</td>
+<td><code>membresia.php</code>, <code>pago.php</code></td>
+<td><code>MembresiaDAO</code>, <code>TarjetaUtil</code>, <code>pago.php</code></td>
+<td>CP-01, CP-07, CP-08</td>
+</tr>
+<tr>
+<td>RF-07</td>
+<td>CU-07, CU-16</td>
+<td><code>repertorio.php</code></td>
+<td><code>ContenidoDAO</code>, <code>repertorio.php</code>, CSS</td>
+<td>CP-01, CP-21, CP-22, CP-24, CP-29</td>
+</tr>
+<tr>
+<td>RF-08</td>
+<td>CU-08</td>
+<td><code>reproductor.php</code></td>
+<td><code>ProgresoDAO</code>, <code>ContenidoDAO</code>, <code>reproductor.php</code></td>
+<td>CP-01</td>
+</tr>
+<tr>
+<td>RF-09</td>
+<td>CU-09, CU-10</td>
+<td><code>repertorio.php</code>, <code>favoritos.php</code></td>
+<td><code>FavoritoDAO</code>, <code>VerDespuesDAO</code>, AJAX</td>
+<td>CP-27, CP-28</td>
+</tr>
+<tr>
+<td>RF-10</td>
+<td>CU-11, CU-12</td>
+<td><code>reporte_avance.php</code>, <code>reporte_cuenta.php</code></td>
+<td><code>ReporteDAO</code>, <code>ProgresoDAO</code></td>
+<td>CP-01, CP-25, CP-26</td>
+</tr>
+<tr>
+<td>RF-11</td>
+<td>CU-13</td>
+<td><code>admin_peliculas.php</code></td>
+<td><code>api/index.php</code>, <code>api/admin.js</code>, <code>ContenidoDAO</code></td>
+<td>CP-02, CP-20</td>
+</tr>
+<tr>
+<td>RF-12</td>
+<td>CU-14</td>
+<td><code>/api/v1/peliculas</code></td>
+<td><code>api/index.php</code>, <code>api/validacion.php</code>, <code>ConexionDB</code></td>
+<td>CP-11, CP-14, CP-17, CP-18, CP-19, CP-20</td>
+</tr>
+<tr>
+<td>RF-13</td>
+<td>CU-15</td>
+<td>Guards, panel y API</td>
+<td><code>bootstrap.php</code>, <code>.htaccess</code>, <code>api/index.php</code></td>
+<td>CP-12, CP-13, CP-14, CP-15, CP-16</td>
+</tr>
+</tbody>
+</table>
+<p>La tabla completa, con la relación RF → CU y los casos de uso por actor, está en <code>docs/trazabilidad.md</code>. Las pruebas CP están detalladas en <code>docs/pruebas/casos-de-prueba.md</code>.</p>
+<h1>9. Pruebas y resultados</h1>
+<h2>9.1 Estrategia y entorno</h2>
+<p>Se combinaron pruebas HTTP con <code>curl</code>, recorridos manuales en navegador y 29 pruebas automatizadas con Cypress. Las pruebas de Cypress cubren el flujo principal, el CRUD administrativo, las validaciones, los permisos, la API y la navegación en escritorio y móvil. Se ejecutaron con <strong>Chrome 158</strong> (el navegador Electron incluido en Cypress agotaba el tiempo de captura) sobre XAMPP con PHP 8.2.12 y MariaDB 10.4.32.</p>
+<table>
+<thead>
+<tr>
+<th>Dato</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pruebas</td>
+<td>29</td>
+</tr>
+<tr>
+<td>Aprobadas</td>
+<td>29</td>
+</tr>
+<tr>
+<td>Fallidas</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Duración</td>
+<td>00:46</td>
+</tr>
+<tr>
+<td>Capturas</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Evidencias JSON</td>
+<td><code>api-listado.json</code>, <code>api-crud.json</code></td>
+</tr>
+<tr>
+<td>Log</td>
+<td><code>docs/pruebas/ejecucion-cypress.txt</code></td>
+</tr>
+</tbody>
+</table>
+<h2>9.2 Cobertura de los tipos exigidos</h2>
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Casos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Proceso principal completo</td>
+<td>CP-01</td>
+</tr>
+<tr>
+<td>Operaciones sobre la entidad principal</td>
+<td>CP-02, CP-17 a CP-20</td>
+</tr>
+<tr>
+<td>Datos inválidos y campos obligatorios</td>
+<td>CP-03 a CP-11</td>
+</tr>
+<tr>
+<td>Acceso sin permisos</td>
+<td>CP-12 a CP-16</td>
+</tr>
+<tr>
+<td>Respuestas correctas y errores de la API</td>
+<td>CP-11, CP-14, CP-17 a CP-20</td>
+</tr>
+<tr>
+<td>Navegación y visualización en móvil y computadora</td>
+<td>CP-21 a CP-25</td>
+</tr>
+<tr>
+<td>Actualización de datos de la cuenta</td>
+<td>CP-26</td>
+</tr>
+<tr>
+<td>Listas del usuario</td>
+<td>CP-27, CP-28</td>
+</tr>
+<tr>
+<td>Información pública</td>
+<td>CP-29</td>
+</tr>
+</tbody>
+</table>
+<h2>9.3 Casos y resultados</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Caso</th>
+<th>Resultado</th>
+<th>Evidencia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CP-01</td>
+<td>Registro, membresía, perfil, catálogo, reproducción y reporte</td>
+<td>✅</td>
+<td>Captura 01-flujo y log</td>
+</tr>
+<tr>
+<td>CP-02</td>
+<td>Crear, editar, desactivar y reactivar desde el panel</td>
+<td>✅</td>
+<td>Captura 02-admin</td>
+</tr>
+<tr>
+<td>CP-03</td>
+<td>Registro con datos inválidos</td>
+<td>✅</td>
+<td>Log</td>
+</tr>
+<tr>
+<td>CP-04</td>
+<td>Correo ya registrado</td>
+<td>✅</td>
+<td>Log</td>
+</tr>
+<tr>
+<td>CP-05</td>
+<td>Contraseñas que no coinciden</td>
+<td>✅</td>
+<td>Log</td>
+</tr>
+<tr>
+<td>CP-06</td>
+<td>Campos obligatorios del registro</td>
+<td>✅</td>
+<td>Captura 03-registro</td>
+</tr>
+<tr>
+<td>CP-07</td>
+<td>Tarjeta que no pasa Luhn</td>
+<td>✅</td>
+<td>Captura 03-pago</td>
+</tr>
+<tr>
+<td>CP-08</td>
+<td>Tarjeta vencida</td>
+<td>✅</td>
+<td>Log</td>
+</tr>
+<tr>
+<td>CP-09</td>
+<td>Perfil vacío o mayor a 50 caracteres</td>
+<td>✅</td>
+<td>Log</td>
+</tr>
+<tr>
+<td>CP-10</td>
+<td>Correo duplicado al actualizar la cuenta</td>
+<td>✅</td>
+<td>Log</td>
+</tr>
+<tr>
+<td>CP-11</td>
+<td>API 422 con datos inválidos</td>
+<td>✅</td>
+<td>Log</td>
+</tr>
+<tr>
+<td>CP-12</td>
+<td>Rutas privadas sin sesión</td>
+<td>✅</td>
+<td>Log</td>
+</tr>
+<tr>
+<td>CP-13</td>
+<td>Cliente en el panel administrativo</td>
+<td>✅</td>
+<td>Log</td>
+</tr>
+<tr>
+<td>CP-14</td>
+<td>API sin sesión y sin CSRF</td>
+<td>✅</td>
+<td>Log</td>
+</tr>
+<tr>
+<td>CP-15</td>
+<td>Bloqueo visual del panel</td>
+<td>✅</td>
+<td>Captura 04-acceso</td>
+</tr>
+<tr>
+<td>CP-16</td>
+<td>Archivos <code>.sql</code>, migración, OpenAPI y checker</td>
+<td>✅</td>
+<td>Log</td>
+</tr>
+<tr>
+<td>CP-17</td>
+<td>Listado público sin datos sensibles</td>
+<td>✅</td>
+<td>JSON <code>api-listado</code></td>
+</tr>
+<tr>
+<td>CP-18</td>
+<td>Detalle y filtros</td>
+<td>✅</td>
+<td>Log</td>
+</tr>
+<tr>
+<td>CP-19</td>
+<td>Errores públicos 404, 422, 405 y 401</td>
+<td>✅</td>
+<td>Log</td>
+</tr>
+<tr>
+<td>CP-20</td>
+<td>Ciclo administrativo con ETag y baja lógica</td>
+<td>✅</td>
+<td>JSON <code>api-crud</code></td>
+</tr>
+<tr>
+<td>CP-21</td>
+<td>Portada en escritorio</td>
+<td>✅</td>
+<td>Captura 06-portada</td>
+</tr>
+<tr>
+<td>CP-22</td>
+<td>Portada en móvil sin desbordes</td>
+<td>✅</td>
+<td>Captura 06-portada-móvil</td>
+</tr>
+<tr>
+<td>CP-23</td>
+<td>Menú móvil y navegación a favoritos</td>
+<td>✅</td>
+<td>Captura 06-menu</td>
+</tr>
+<tr>
+<td>CP-24</td>
+<td>Navegación horizontal en escritorio</td>
+<td>✅</td>
+<td>Captura 06-catálogo</td>
+</tr>
+<tr>
+<td>CP-25</td>
+<td>Reporte de cuenta en móvil</td>
+<td>✅</td>
+<td>Captura 06-cuenta</td>
+</tr>
+<tr>
+<td>CP-26</td>
+<td>Actualización de nombre, correo y contraseña</td>
+<td>✅</td>
+<td>Captura 07-perfil</td>
+</tr>
+<tr>
+<td>CP-27</td>
+<td>Agregar y quitar favorito</td>
+<td>✅</td>
+<td>Captura 08-favorito</td>
+</tr>
+<tr>
+<td>CP-28</td>
+<td>Agregar y quitar “Ver más tarde”</td>
+<td>✅</td>
+<td>Captura 08-ver-más-tarde</td>
+</tr>
+<tr>
+<td>CP-29</td>
+<td>Planes y equipo sin sesión</td>
+<td>✅</td>
+<td>Captura 09-planes</td>
+</tr>
+</tbody>
+</table>
+<h2>9.4 Evidencias visuales</h2>
+<p><img class="wide" src="../pruebas/capturas/01-flujo-principal.cy.js/01-flujo-principal-reporte.png" alt="Flujo principal"></p>
+<p class="caption">Figura 9.1. Reporte de cuenta al final del flujo principal (CP-01).</p>
+
+<p><img class="wide" src="../pruebas/capturas/02-admin-crud.cy.js/02-admin-catalogo.png" alt="Panel admin"></p>
+<p class="caption">Figura 9.2. Panel administrativo durante el CRUD de prueba (CP-02).</p>
+
+<p><img class="wide" src="../pruebas/capturas/03-validaciones.cy.js/03-pago-tarjeta-invalida.png" alt="Pago inválido"></p>
+<p class="caption">Figura 9.3. Rechazo de una tarjeta que no pasa Luhn (CP-07).</p>
+
+<p><img class="narrow" src="../pruebas/capturas/06-movil-escritorio.cy.js/06-menu-movil.png" alt="Menú móvil"></p>
+<p class="caption">Figura 9.4. Menú móvil abierto durante la prueba de navegación (CP-23).</p>
+
+<p><img class="wide" src="../pruebas/capturas/07-perfil.cy.js/07-perfil-actualizado.png" alt="Perfil actualizado"></p>
+<p class="caption">Figura 9.5. Reporte de cuenta con el nombre actualizado (CP-26).</p>
+
+<p><img class="wide" src="../pruebas/capturas/04-permisos.cy.js/04-acceso-denegado.png" alt="Acceso denegado"></p>
+<p class="caption">Figura 9.6. Bloqueo del panel administrativo para un cliente (CP-15).</p>
+
+<h2>9.5 Correcciones derivadas de las pruebas</h2>
+<p>Las pruebas detectaron y se corrigieron antes de la entrega:</p>
+<ol>
+<li><strong>Membresías duplicadas:</strong> el pago insertaba una fila nueva en cada envío. Se cambió a una inserción condicional y se valida la membresía premium vigente.</li>
+<li><strong>Portada móvil recortada:</strong> <code>height: 100vh</code> y <code>overflow: hidden</code> ocultaban el logo y los botones. Se cambió a <code>min-height</code> con desplazamiento y el footer dejó de ser absoluto.</li>
+<li><strong>Menú móvil desbordado:</strong> la barra horizontal no cabía en 390 px. Se agregó un menú hamburguesa accesible.</li>
+<li><strong>Reporte de cuenta con desborde:</strong> las tablas superaban el ancho móvil. Se añadió desplazamiento interno y <code>box-sizing</code> al navbar.</li>
+<li><strong>Enlaces vacíos:</strong> los “Leer más” con <code>href="#"</code> se eliminaron.</li>
+<li><strong>Semilla sin cuentas:</strong> la rama <code>api</code> había eliminado los clientes de la semilla. Se reconstruyó con cuentas demo, perfiles, favoritos, avance y membresías.</li>
+<li><strong>Capturas de Cypress:</strong> Electron agotaba el tiempo de captura; se ejecutó con Chrome y se mantuvieron las capturas reales.</li>
+</ol>
+<h2>9.6 Limitaciones de las pruebas</h2>
+<ul>
+<li>No se probaron tabletas ni navegadores distintos de Chrome 158.</li>
+<li>La base de pruebas se reinstala con la semilla; las pruebas crean datos temporales que no forman parte de la entrega.</li>
+<li>Los videos son URLs externas: la reproducción real depende de Internet y de la disponibilidad de esos servicios.</li>
+<li>La prueba de pago usa tarjetas de prueba; no hay pasarela real.</li>
+<li>El navegador Electron de Cypress no se usa por el timeout de capturas; el README recomienda Chrome o Edge.</li>
+</ul>
+<h1>10. Limitaciones, conclusiones y referencias</h1>
+<h2>10.1 Limitaciones</h2>
+<ol>
+<li><strong>Pago simulado:</strong> no se conecta con una pasarela real ni cobra dinero; solo valida Luhn, CVV y vencimiento.</li>
+<li><strong>Sin correo:</strong> no hay verificación de correo ni recuperación de contraseña.</li>
+<li><strong>Perfiles de streaming:</strong> se crean y eliminan; no se edita un perfil existente (decisión de alcance).</li>
+<li><strong>Administrador:</strong> gestiona el catálogo; no administra cuentas ni membresías.</li>
+<li><strong>Cobertura visual:</strong> 1280×800 y 375×812; no se cubrieron tabletas ni otros navegadores.</li>
+<li><strong>Datos de prueba:</strong> la semilla se reinstala para dejar la demo limpia; las pruebas generan datos temporales.</li>
+<li><strong>Video:</strong> URLs externas de demostración; dependen de terceros.</li>
+<li><strong>CORS y tokens:</strong> la API está pensada para el mismo origen; no hay rate limiting ni tokens de API.</li>
+</ol>
+<h2>10.2 Conclusiones</h2>
+<ul>
+<li>La aplicación permite completar el proceso principal de principio a fin: registro, membresía, perfil, catálogo, reproducción, avance y reportes.</li>
+<li>Los roles se verifican en el servidor; ocultar un menú no es la única barrera. El cliente recibe 403 en el panel y la API responde 401/403 según corresponda.</li>
+<li>La base de datos evolucionó a InnoDB con ocho claves foráneas, lo que hace explícita la integridad entre cuentas, perfiles, contenido, membresías y listas.</li>
+<li>La API propia cubre el CRUD del catálogo con validación, códigos coherentes, CSRF y ETag, y es consumida por una pantalla real.</li>
+<li>Los modelos UWE y la trazabilidad permiten explicar la relación entre requisitos, pantallas, componentes y pruebas.</li>
+<li>Las 29 pruebas automatizadas y las verificaciones XAMPP/Docker dan evidencia reproducible de la versión final.</li>
+</ul>
+<h2>10.3 Referencias</h2>
+<ul>
+<li>Koch, N. <em>UML-Based Web Engineering (UWE)</em>. Material de modelado web.</li>
+<li>PHP Group. <em>PHP Manual: PDO, Sessions, Password Hashing</em>. https://www.php.net/manual/</li>
+<li>MariaDB Foundation. <em>MariaDB Documentation: InnoDB, Foreign Keys</em>. https://mariadb.com/kb/</li>
+<li>Cypress. <em>Cypress Documentation: cy.request, cy.session, screenshots</em>. https://docs.cypress.io/</li>
+<li>PlantUML. <em>PlantUML Language Reference</em>. https://plantuml.com/</li>
+<li>OWASP. <em>Cross-Site Request Forgery Prevention Cheat Sheet</em>. https://cheatsheetseries.owasp.org/</li>
+<li>MDN Web Docs. <em>HTML video, Fetch API, CSS Grid y Flexbox</em>. https://developer.mozilla.org/</li>
+<li>Documentación del proyecto: <code>README.md</code>, <code>docs/api.md</code>, <code>docs/trazabilidad.md</code>, <code>CU_Y_ACTORES.md</code>.</li>
+</ul>
+<h2>10.4 Datos pendientes de completar</h2>
+<ul>
+<li>Nombres y cédulas de los integrantes.</li>
+<li>Número de grupo.</li>
+<li>Fecha de entrega.</li>
+<li>Confirmar si el equipo del repositorio (Juan Pitti, Virgilio Peff, Diego Pérez, Eric Solis y Jonathan Quintero) es el mismo que presenta el proyecto; el repositorio los lista en <code>contactanos.php</code>.</li>
+</ul>
+<div class="pagebreak"></div>
+
+<h1>Anexo A. Cuentas de demostración e instalación</h1>
+<table>
+<thead>
+<tr>
+<th>Rol</th>
+<th>Correo</th>
+<th>Contraseña</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Visitante</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Cliente</td>
+<td><code>carlos@gmail.com</code></td>
+<td><code>123456</code></td>
+</tr>
+<tr>
+<td>Administrador</td>
+<td><code>admin@test.com</code></td>
+<td><code>123456</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>XAMPP:</strong> copiar a <code>C:\xampp\htdocs\PF_INGWEB_CINEMAX_API</code>, iniciar Apache y MySQL, importar <code>database_mariadb.sql</code> y abrir <code>http://localhost/PF_INGWEB_CINEMAX_API/</code>.</p>
+<p><strong>Docker:</strong> <code>cp .env.example .env</code>, editar las claves, <code>docker compose up -d --build</code>, abrir <code>http://127.0.0.1:8080/</code>.</p>
+<p><strong>Pruebas:</strong> <code>npm install</code> y <code>CYPRESS_BASE_URL=http://localhost/PF_INGWEB_CINEMAX_API npx cypress run --browser chrome</code>.</p>
+<h1>Anexo B. Estructura y evidencias</h1>
+<ul>
+<li>Código y base: raíz del repositorio, <code>database_mariadb.sql</code>, <code>database/</code>.</li>
+<li>Documentación: <code>README.md</code>, <code>CU_Y_ACTORES.md</code>, <code>docs/</code>.</li>
+<li>UWE: <code>docs/uwe/</code> (4 <code>.puml</code> + 4 PNG).</li>
+<li>Diseño: <code>docs/diseno/</code> (mapa, recorridos y 16 prototipos).</li>
+<li>Pruebas: <code>docs/pruebas/</code> (casos, log, 15 capturas y 2 JSON).</li>
+<li>API: <code>docs/api.md</code>, <code>docs/openapi.yaml</code>, <code>docs/api.http</code>, Postman.</li>
+<li>Informe: <code>docs/informe/Informe_CinemaxPlus.pdf</code>.</li>
+<li>Sustentación: <code>docs/sustentacion/guion-15min.md</code>.</li>
+</ul>
+</body>
+</html>

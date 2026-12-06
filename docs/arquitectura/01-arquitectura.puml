@@ -1,0 +1,57 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam componentStyle rectangle
+skinparam component {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+  FontColor #1B5E20
+}
+skinparam database {
+  BackgroundColor #FFF8E1
+  BorderColor #8D6E63
+  FontColor #4E342E
+}
+skinparam arrow {
+  Color #1B5E20
+  FontColor #1B5E20
+}
+
+title CinemaxPlus — Arquitectura de la aplicación
+
+actor "Usuario" as Usuario
+component "Navegador\n(HTML, CSS, JS)" as Browser
+component "Apache 2.4 + PHP 8.2\nXAMPP o Docker" as Web
+component "Presentación\npáginas *.php" as View
+component "Configuración y sesión\nconfig/bootstrap.php" as Config
+component "Lógica y acceso a datos\nmodelo/*.php (DAO)" as Logic
+component "API JSON\napi/index.php + validación" as API
+component "PDO\nconsultas preparadas" as PDO
+database "MariaDB 10.4\ncinemax_plus" as DB
+
+Usuario --> Browser
+Browser --> Web : HTTP
+Web --> View
+Web --> API : /api/v1/peliculas
+View --> Config
+API --> Config
+View --> Logic
+Logic --> PDO : datos
+API --> PDO : JSON
+PDO --> DB
+Browser --> API : fetch desde el panel admin
+
+note right of Web
+  Despliegue:
+  - XAMPP: Apache + MySQL/MariaDB
+  - Docker: php:8.2-apache + mariadb:10.11
+end note
+
+note bottom of DB
+  7 tablas InnoDB
+  8 claves foráneas
+  datos de demostración incluidos
+end note
+
+@enduml
