@@ -1,0 +1,295 @@
+
+
+================================================================================
+
+  (Run Starting)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Cypress:        16.5.0                                                                         │
+  │ Browser:        Chrome 158 (headless)                                                          │
+  │ Node Version:   v24.19.0 (D:\node.exe)                                                         │
+  │ Specs:          7 found (01-flujo-principal.cy.js, 02-admin-crud.cy.js, 03-validaciones.cy.js, │
+  │                  04-permisos.cy.js, 05-api.cy.js, 06-movil-escritorio.cy.js, 07-perfil.cy.js)  │
+  │ Searched:       cypress/e2e/**/*.cy.js                                                         │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                                                    
+  Running:  01-flujo-principal.cy.js                                                        (1 of 7)
+
+
+  Flujo principal del cliente
+    √ registro, membresía, perfil, catálogo, reproducción y reporte (7810ms)
+
+
+  1 passing (8s)
+
+
+  (Results)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Tests:        1                                                                                │
+  │ Passing:      1                                                                                │
+  │ Failing:      0                                                                                │
+  │ Pending:      0                                                                                │
+  │ Skipped:      0                                                                                │
+  │ Screenshots:  1                                                                                │
+  │ Video:        false                                                                            │
+  │ Duration:     7 seconds                                                                        │
+  │ Spec Ran:     01-flujo-principal.cy.js                                                         │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+  (Screenshots)
+
+  -  C:\Users\maico\Documents\PF_INGWEB_CINEMAX_API\docs\pruebas\capturas\01-flujo-pr     (1260x960)
+     incipal.cy.js\01-flujo-principal-reporte.png                                                   
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                                                    
+  Running:  02-admin-crud.cy.js                                                             (2 of 7)
+
+
+  Administración del catálogo
+    √ crea, edita, desactiva y reactiva un título desde el panel (4589ms)
+
+
+  1 passing (5s)
+
+
+  (Results)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Tests:        1                                                                                │
+  │ Passing:      1                                                                                │
+  │ Failing:      0                                                                                │
+  │ Pending:      0                                                                                │
+  │ Skipped:      0                                                                                │
+  │ Screenshots:  1                                                                                │
+  │ Video:        false                                                                            │
+  │ Duration:     4 seconds                                                                        │
+  │ Spec Ran:     02-admin-crud.cy.js                                                              │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+  (Screenshots)
+
+  -  C:\Users\maico\Documents\PF_INGWEB_CINEMAX_API\docs\pruebas\capturas\02-admin-cr     (1260x741)
+     ud.cy.js\02-admin-catalogo.png                                                                 
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                                                    
+  Running:  03-validaciones.cy.js                                                           (3 of 7)
+
+
+  Validaciones y campos obligatorios
+    √ rechaza el registro con datos inválidos (33ms)
+    √ rechaza un correo ya registrado (21ms)
+    √ rechaza contraseñas que no coinciden (18ms)
+    √ muestra los mensajes del formulario de registro vacío (3224ms)
+    √ rechaza una tarjeta que no cumple Luhn (1658ms)
+    √ rechaza una tarjeta vencida (756ms)
+    √ rechaza un perfil vacío o demasiado largo (116ms)
+    √ rechaza un correo duplicado al actualizar la cuenta (532ms)
+    √ devuelve 422 de la API con datos inválidos (428ms)
+
+
+  9 passing (7s)
+
+
+  (Results)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Tests:        9                                                                                │
+  │ Passing:      9                                                                                │
+  │ Failing:      0                                                                                │
+  │ Pending:      0                                                                                │
+  │ Skipped:      0                                                                                │
+  │ Screenshots:  2                                                                                │
+  │ Video:        false                                                                            │
+  │ Duration:     6 seconds                                                                        │
+  │ Spec Ran:     03-validaciones.cy.js                                                            │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+  (Screenshots)
+
+  -  C:\Users\maico\Documents\PF_INGWEB_CINEMAX_API\docs\pruebas\capturas\03-validaci     (1260x948)
+     ones.cy.js\03-registro-campos-obligatorios.png                                                 
+  -  C:\Users\maico\Documents\PF_INGWEB_CINEMAX_API\docs\pruebas\capturas\03-validaci     (1260x987)
+     ones.cy.js\03-pago-tarjeta-invalida.png                                                        
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                                                    
+  Running:  04-permisos.cy.js                                                               (4 of 7)
+
+
+  Control de acceso y permisos
+    √ redirige al login cuando no hay sesión (288ms)
+    √ impide que un cliente abra el panel de administración (456ms)
+    √ protege la API sin sesión y sin CSRF (42ms)
+    √ muestra el bloqueo del panel para un cliente (1931ms)
+    √ bloquea archivos de configuración y documentación por HTTP (26ms)
+
+
+  5 passing (3s)
+
+
+  (Results)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Tests:        5                                                                                │
+  │ Passing:      5                                                                                │
+  │ Failing:      0                                                                                │
+  │ Pending:      0                                                                                │
+  │ Skipped:      0                                                                                │
+  │ Screenshots:  1                                                                                │
+  │ Video:        false                                                                            │
+  │ Duration:     2 seconds                                                                        │
+  │ Spec Ran:     04-permisos.cy.js                                                                │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+  (Screenshots)
+
+  -  C:\Users\maico\Documents\PF_INGWEB_CINEMAX_API\docs\pruebas\capturas\04-permisos     (1260x623)
+     .cy.js\04-acceso-denegado.png                                                                  
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                                                    
+  Running:  05-api.cy.js                                                                    (5 of 7)
+
+
+  API de películas: respuestas y errores
+    √ lista la colección pública sin datos sensibles (56ms)
+    √ consulta el detalle y aplica filtros (40ms)
+    √ devuelve los errores públicos esperados (78ms)
+    √ ejecuta el ciclo administrativo completo (836ms)
+
+
+  4 passing (1s)
+
+
+  (Results)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Tests:        4                                                                                │
+  │ Passing:      4                                                                                │
+  │ Failing:      0                                                                                │
+  │ Pending:      0                                                                                │
+  │ Skipped:      0                                                                                │
+  │ Screenshots:  0                                                                                │
+  │ Video:        false                                                                            │
+  │ Duration:     1 second                                                                         │
+  │ Spec Ran:     05-api.cy.js                                                                     │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                                                    
+  Running:  06-movil-escritorio.cy.js                                                       (6 of 7)
+
+
+  Navegación y visualización en escritorio y móvil
+    √ muestra la portada completa en escritorio (2883ms)
+    √ adapta la portada al móvil sin desbordes (682ms)
+    √ abre el menú móvil y navega al catálogo y a favoritos (3612ms)
+    √ mantiene la navegación horizontal en escritorio (1533ms)
+    √ muestra el reporte de cuenta en móvil (1324ms)
+
+
+  5 passing (10s)
+
+
+  (Results)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Tests:        5                                                                                │
+  │ Passing:      5                                                                                │
+  │ Failing:      0                                                                                │
+  │ Pending:      0                                                                                │
+  │ Skipped:      0                                                                                │
+  │ Screenshots:  6                                                                                │
+  │ Video:        false                                                                            │
+  │ Duration:     10 seconds                                                                       │
+  │ Spec Ran:     06-movil-escritorio.cy.js                                                        │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+  (Screenshots)
+
+  -  C:\Users\maico\Documents\PF_INGWEB_CINEMAX_API\docs\pruebas\capturas\06-movil-es     (1260x623)
+     critorio.cy.js\06-portada-escritorio.png                                                       
+  -  C:\Users\maico\Documents\PF_INGWEB_CINEMAX_API\docs\pruebas\capturas\06-movil-es      (375x623)
+     critorio.cy.js\06-portada-movil.png                                                            
+  -  C:\Users\maico\Documents\PF_INGWEB_CINEMAX_API\docs\pruebas\capturas\06-movil-es      (375x623)
+     critorio.cy.js\06-menu-movil.png                                                               
+  -  C:\Users\maico\Documents\PF_INGWEB_CINEMAX_API\docs\pruebas\capturas\06-movil-es      (375x623)
+     critorio.cy.js\06-favoritos-movil.png                                                          
+  -  C:\Users\maico\Documents\PF_INGWEB_CINEMAX_API\docs\pruebas\capturas\06-movil-es     (1260x623)
+     critorio.cy.js\06-catalogo-escritorio.png                                                      
+  -  C:\Users\maico\Documents\PF_INGWEB_CINEMAX_API\docs\pruebas\capturas\06-movil-es      (375x623)
+     critorio.cy.js\06-cuenta-movil.png                                                             
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                                                    
+  Running:  07-perfil.cy.js                                                                 (7 of 7)
+
+
+  Actualización de datos de la cuenta
+    √ cambia nombre, correo y contraseña y permite iniciar sesión con los nuevos datos (3546ms)
+
+
+  1 passing (4s)
+
+
+  (Results)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Tests:        1                                                                                │
+  │ Passing:      1                                                                                │
+  │ Failing:      0                                                                                │
+  │ Pending:      0                                                                                │
+  │ Skipped:      0                                                                                │
+  │ Screenshots:  1                                                                                │
+  │ Video:        false                                                                            │
+  │ Duration:     3 seconds                                                                        │
+  │ Spec Ran:     07-perfil.cy.js                                                                  │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+  (Screenshots)
+
+  -  C:\Users\maico\Documents\PF_INGWEB_CINEMAX_API\docs\pruebas\capturas\07-perfil.c     (1260x623)
+     y.js\07-perfil-actualizado.png                                                                 
+
+
+================================================================================
+
+  (Run Finished)
+
+
+       Spec                                              Tests  Passing  Failing  Pending  Skipped  
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ ✔  01-flujo-principal.cy.js                 00:07        1        1        -        -        - │
+  ├────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ ✔  02-admin-crud.cy.js                      00:04        1        1        -        -        - │
+  ├────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ ✔  03-validaciones.cy.js                    00:06        9        9        -        -        - │
+  ├────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ ✔  04-permisos.cy.js                        00:02        5        5        -        -        - │
+  ├────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ ✔  05-api.cy.js                             00:01        4        4        -        -        - │
+  ├────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ ✔  06-movil-escritorio.cy.js                00:10        5        5        -        -        - │
+  ├────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ ✔  07-perfil.cy.js                          00:03        1        1        -        -        - │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+    ✔  All specs passed!                        00:37       26       26        -        -        -  
+

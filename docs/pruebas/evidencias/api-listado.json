@@ -1,0 +1,191 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "titulo": "Mad Max: Fury Road",
+      "genero": "Acción",
+      "anio": 2015,
+      "duracion": 120,
+      "imagen_url": "https://img.youtube.com/vi/hEJnMQG9ev8/hqdefault.jpg",
+      "estado": "activo"
+    },
+    {
+      "id": 2,
+      "titulo": "John Wick 4",
+      "genero": "Acción",
+      "anio": 2023,
+      "duracion": 120,
+      "imagen_url": "https://img.youtube.com/vi/qEVUtrk8_B4/hqdefault.jpg",
+      "estado": "activo"
+    },
+    {
+      "id": 3,
+      "titulo": "The Dark Knight",
+      "genero": "Acción",
+      "anio": 2008,
+      "duracion": 120,
+      "imagen_url": "https://img.youtube.com/vi/EXeTwQWrcwY/hqdefault.jpg",
+      "estado": "activo"
+    },
+    {
+      "id": 4,
+      "titulo": "Top Gun: Maverick",
+      "genero": "Acción",
+      "anio": 2022,
+      "duracion": 120,
+      "imagen_url": "https://img.youtube.com/vi/qSqVVswa420/hqdefault.jpg",
+      "estado": "activo"
+    },
+    {
+      "id": 5,
+      "titulo": "Avengers: Endgame",
+      "genero": "Acción",
+      "anio": 2019,
+      "duracion": 120,
+      "imagen_url": "https://img.youtube.com/vi/TcMBFSGVi1c/hqdefault.jpg",
+      "estado": "activo"
+    },
+    {
+      "id": 7,
+      "titulo": "Barbie",
+      "genero": "Comedia",
+      "anio": 2023,
+      "duracion": 120,
+      "imagen_url": "https://img.youtube.com/vi/zh4KhVSMwtQ/hqdefault.jpg",
+      "estado": "activo"
+    },
+    {
+      "id": 8,
+      "titulo": "The Hangover",
+      "genero": "Comedia",
+      "anio": 2009,
+      "duracion": 120,
+      "imagen_url": "https://img.youtube.com/vi/tlize92ffnY/hqdefault.jpg",
+      "estado": "activo"
+    },
+    {
+      "id": 9,
+      "titulo": "Superbad",
+      "genero": "Comedia",
+      "anio": 2007,
+      "duracion": 120,
+      "imagen_url": "https://img.youtube.com/vi/4eaZ_48ZYog/hqdefault.jpg",
+      "estado": "activo"
+    },
+    {
+      "id": 10,
+      "titulo": "The Office",
+      "genero": "Comedia",
+      "anio": 2005,
+      "duracion": 120,
+      "imagen_url": "https://img.youtube.com/vi/-ZSV0jcYJw8/hqdefault.jpg",
+      "estado": "activo"
+    },
+    {
+      "id": 11,
+      "titulo": "Mean Girls",
+      "genero": "Comedia",
+      "anio": 2004,
+      "duracion": 120,
+      "imagen_url": "https://img.youtube.com/vi/oDU84nmSDZY/hqdefault.jpg",
+      "estado": "activo"
+    },
+    {
+      "id": 13,
+      "titulo": "It (Eso)",
+      "genero": "Terror",
+      "anio": 2017,
+      "duracion": 120,
+      "imagen_url": "https://img.youtube.com/vi/fP4BBZ76DGg/hqdefault.jpg",
+      "estado": "activo"
+    },
+    {
+      "id": 14,
+      "titulo": "The Exorcist",
+      "genero": "Terror",
+      "anio": 1973,
+      "duracion": 120,
+      "imagen_url": "https://img.youtube.com/vi/BU2eYAO31Cc/hqdefault.jpg",
+      "estado": "activo"
+    },
+    {
+      "id": 15,
+      "titulo": "Hereditary",
+      "genero": "Terror",
+      "anio": 2018,
+      "duracion": 120,
+      "imagen_url": "https://img.youtube.com/vi/V6wWKNij_1M/hqdefault.jpg",
+      "estado": "activo"
+    },
+    {
+      "id": 16,
+      "titulo": "A Quiet Place",
+      "genero": "Terror",
+      "anio": 2018,
+      "duracion": 120,
+      "imagen_url": "https://img.youtube.com/vi/WR7cc5t7tv8/hqdefault.jpg",
+      "estado": "activo"
+    },
+    {
+      "id": 17,
+      "titulo": "Halloween",
+      "genero": "Terror",
+      "anio": 2018,
+      "duracion": 120,
+      "imagen_url": "https://img.youtube.com/vi/ek1ePFp-nBI/hqdefault.jpg",
+      "estado": "activo"
+    },
+    {
+      "id": 19,
+      "titulo": "Oppenheimer",
+      "genero": "Drama",
+      "anio": 2023,
+      "duracion": 120,
+      "imagen_url": "https://img.youtube.com/vi/uYPbbksJxIg/hqdefault.jpg",
+      "estado": "activo"
+    },
+    {
+      "id": 20,
+      "titulo": "The Godfather",
+      "genero": "Drama",
+      "anio": 1972,
+      "duracion": 120,
+      "imagen_url": "https://img.youtube.com/vi/UaVTIH8mujA/hqdefault.jpg",
+      "estado": "activo"
+    },
+    {
+      "id": 21,
+      "titulo": "Breaking Bad",
+      "genero": "Drama",
+      "anio": 2008,
+      "duracion": 120,
+      "imagen_url": "https://img.youtube.com/vi/mXd1zTwcQ18/hqdefault.jpg",
+      "estado": "activo"
+    },
+    {
+      "id": 22,
+      "titulo": "Forrest Gump",
+      "genero": "Drama",
+      "anio": 1994,
+      "duracion": 120,
+      "imagen_url": "https://img.youtube.com/vi/bLvqoHBptjg/hqdefault.jpg",
+      "estado": "activo"
+    },
+    {
+      "id": 23,
+      "titulo": "Titanic",
+      "genero": "Drama",
+      "anio": 1997,
+      "duracion": 120,
+      "imagen_url": "https://img.youtube.com/vi/kVrqfYjkTdQ/hqdefault.jpg",
+      "estado": "activo"
+    }
+  ],
+  "meta": {
+    "pagina": 1,
+    "limite": 20,
+    "total": 36,
+    "total_paginas": 2
+  }
+}
