@@ -1,0 +1,104 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #2E7D32
+  ArrowColor #1B5E20
+  FontColor #1B5E20
+}
+
+title CinemaxPlus — Modelo de contenido (UWE)
+
+package "Dominio CinemaxPlus" {
+
+  class Cliente <<entity>> {
+    id : int <<PK>>
+    correo : varchar(100) <<unique>>
+    contrasena : varchar(255)
+    nombre : varchar(100)
+    fecha_registro : timestamp
+    verificado : tinyint(1)
+    rol : enum(cliente, administrador)
+  }
+
+  class Perfil <<entity>> {
+    perfil_key : varchar(150) <<PK>>
+    cliente_id : int <<FK>>
+    nombre : varchar(50)
+    cat_fav : varchar(50)
+    avatar : varchar(255)
+  }
+
+  class Contenido <<entity>> {
+    id_contenido : int <<PK>>
+    titulo : varchar(150)
+    genero : varchar(50)
+    anio : smallint
+    duracion_min : int
+    imagen_url : varchar(255)
+    video_url : varchar(255)
+    estado : enum(activo, inactivo)
+    version : int
+  }
+
+  class Membresia <<entity>> {
+    id : int <<PK>>
+    cliente_id : int <<FK>>
+    tipo : enum(regular, premium)
+    fecha_inicio : datetime
+    fecha_vencimiento : datetime
+  }
+
+  class Favorito <<entity>> {
+    id_fav : int <<PK>>
+    usuario : varchar(150) <<FK>>
+    id_contenido : int <<FK>>
+    fecha_agregado : timestamp
+  }
+
+  class Progreso <<entity>> {
+    id_progreso : int <<PK>>
+    usuario : varchar(150) <<FK>>
+    id_contenido : int <<FK>>
+    minuto_actual : int
+    duracion_total : int
+    fecha_visto : timestamp
+  }
+
+  class VerDespues <<entity>> {
+    id_ver_despues : int <<PK>>
+    usuario : varchar(150) <<FK>>
+    id_contenido : int <<FK>>
+    fecha_agregado : timestamp
+  }
+}
+
+Cliente "1" -- "0..*" Perfil : tiene
+Cliente "1" -- "0..*" Membresia : contrata
+Perfil "1" -- "0..*" Favorito : guarda
+Perfil "1" -- "0..*" Progreso : avanza
+Perfil "1" -- "0..*" VerDespues : marca
+Contenido "1" -- "0..*" Favorito : es favorito
+Contenido "1" -- "0..*" Progreso : registra
+Contenido "1" -- "0..*" VerDespues : es pendiente
+
+note right of Perfil
+  Tabla `usuarios`.
+  Representa el perfil de streaming,
+  no la cuenta de acceso.
+end note
+
+note bottom of Contenido
+  La baja es lógica: estado = 'inactivo'.
+  Conserva favoritos, avance e historial.
+end note
+
+note bottom of Membresia
+  Una sola membresía premium vigente
+  por cliente; el historial se conserva.
+end note
+
+@enduml

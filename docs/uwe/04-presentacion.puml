@@ -1,0 +1,193 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #2E7D32
+  ArrowColor #1B5E20
+  FontColor #1B5E20
+}
+
+title CinemaxPlus — Modelo de presentación (UWE)
+
+package "Público" {
+  class "LandingUI" <<presentationClass>> {
+    menuPublico
+    textoTitulo
+    buttonRegistro
+    buttonLogin
+    imageVideo
+    textNoticias
+    anchorEquipo
+  }
+
+  class "LoginUI" <<presentationClass>> {
+    formLogin
+    inputCorreo
+    inputContrasena
+    buttonIngresar
+    anchorRegistro
+  }
+
+  class "RegistroUI" <<presentationClass>> {
+    formRegistro
+    inputNombre
+    inputCorreo
+    inputContrasena
+    inputConfirmar
+    buttonCrear
+    anchorLogin
+  }
+}
+
+package "Suscripción" {
+  class "MembresiaUI" <<presentationClass>> {
+    cardsPlanes
+    buttonRegular
+    buttonPremium
+    anchorLogin
+  }
+
+  class "PagoUI" <<presentationClass>> {
+    formPago
+    inputTarjeta
+    inputTitular
+    inputExpiracion
+    inputCvv
+    buttonPagar
+    textEstado
+  }
+}
+
+package "Cliente" {
+  class "PerfilesUI" <<presentationClass>> {
+    listPerfiles
+    buttonAgregar
+    formPerfil
+    inputNombrePerfil
+    selectGenero
+    radioAvatar
+    buttonEliminar
+    anchorMisDatos
+  }
+
+  class "CatalogoUI" <<presentationClass>> {
+    menuCliente
+    imageHero
+    listCarruseles
+    queryGenero
+    buttonFavorito
+    buttonVerDespues
+    buttonReproducir
+    progressBar
+  }
+
+  class "FavoritosUI" <<presentationClass>> {
+    menuCliente
+    listFavoritos
+    buttonReproducir
+    buttonQuitar
+    textContador
+  }
+
+  class "ReproductorUI" <<presentationClass>> {
+    menuCliente
+    videoPlayer
+    textTitulo
+    textGenero
+    anchorVolver
+  }
+
+  class "ReporteAvanceUI" <<presentationClass>> {
+    menuCliente
+    cardsResumen
+    listAvance
+    progressBar
+    textPorcentaje
+  }
+
+  class "ReporteCuentaUI" <<presentationClass>> {
+    menuCliente
+    cardsResumen
+    tableMembresias
+    tablePerfiles
+    buttonEditarDatos
+  }
+
+  class "PerfilUI" <<presentationClass>> {
+    formCuenta
+    inputNombre
+    inputCorreo
+    inputActual
+    inputNueva
+    inputConfirmar
+    buttonGuardar
+    anchorVolver
+  }
+}
+
+package "Administración" {
+  class "AdminCatalogoUI" <<presentationClass>> {
+    formBusqueda
+    listTitulos
+    buttonEditar
+    buttonDesactivar
+    formEditor
+    inputTitulo
+    selectGenero
+    inputAnio
+    inputDuracion
+    inputImagen
+    inputVideo
+    selectEstado
+    buttonGuardar
+    buttonNuevo
+  }
+
+  class "API v1" <<processClass>> {
+    GET /peliculas
+    GET /peliculas/{id}
+    POST /peliculas
+    PUT /peliculas/{id}
+    DELETE /peliculas/{id}
+  }
+}
+
+LandingUI --> LoginUI : anchorLogin
+LandingUI --> RegistroUI : anchorRegistro
+RegistroUI --> LoginUI : buttonCrear
+LoginUI --> MembresiaUI : sin membresía
+LoginUI --> PerfilesUI : cliente
+LoginUI --> AdminCatalogoUI : administrador
+MembresiaUI --> PagoUI : buttonPremium
+PagoUI --> PerfilesUI : pago exitoso
+PerfilesUI --> CatalogoUI : listPerfiles
+CatalogoUI --> FavoritosUI : menuCliente
+CatalogoUI --> ReproductorUI : buttonReproducir
+CatalogoUI --> ReporteAvanceUI : menuCliente
+CatalogoUI --> ReporteCuentaUI : menuCliente
+ReporteCuentaUI --> PerfilUI : buttonEditarDatos
+PerfilUI --> ReporteCuentaUI : anchorVolver
+AdminCatalogoUI --> API : fetch JSON
+
+legend right
+  **Elementos de interacción**
+  menu* : menú de navegación
+  form* : formulario
+  input* : campo de entrada
+  select* : lista desplegable
+  radio* : opción
+  button* : botón
+  anchor* : enlace
+  list* : lista
+  table* : tabla
+  text* : texto
+  image* : imagen
+  video* : reproductor
+  query* : filtro
+  progress* : barra de avance
+endlegend
+
+@enduml

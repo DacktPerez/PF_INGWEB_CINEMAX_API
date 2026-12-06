@@ -1,0 +1,89 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam componentStyle rectangle
+skinparam component {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+  FontColor #1B5E20
+}
+skinparam package {
+  BorderColor #1B5E20
+  BackgroundColor #FAFFFA
+}
+skinparam arrow {
+  Color #1B5E20
+  FontColor #1B5E20
+}
+
+title CinemaxPlus — Modelo de navegación (UWE)
+
+package "Público" {
+  component "Landing\n(index.php)" as Landing <<navigationClass>>
+  component "Login\n(login.php)" as Login <<navigationClass>>
+  component "Registro\n(registro.php)" as Registro <<navigationClass>>
+  component "Planes\n(membresia.php)" as Planes <<navigationClass>>
+  component "Equipo\n(contactanos.php)" as Equipo <<navigationClass>>
+}
+
+package "Cliente" {
+  component "Selección de perfiles\n(usuarios.php)" as Perfiles <<navigationClass>>
+  component "Catálogo\n(repertorio.php)" as Catalogo <<navigationClass>>
+  component "Favoritos\n(favoritos.php)" as Favoritos <<navigationClass>>
+  component "Reproductor\n(reproductor.php)" as Reproductor <<navigationClass>>
+  component "Reporte de avance\n(reporte_avance.php)" as Avance <<navigationClass>>
+  component "Reporte de cuenta\n(reporte_cuenta.php)" as Cuenta <<navigationClass>>
+  component "Mis datos\n(perfil.php)" as MiPerfil <<navigationClass>>
+}
+
+package "Suscripción" {
+  component "Pago Premium\n(pago.php)" as Pago <<navigationClass>>
+}
+
+package "Administración" {
+  component "Panel de catálogo\n(admin_peliculas.php)" as AdminPanel <<navigationClass>>
+  component "API v1\n(/api/v1/peliculas)" as API <<processClass>>
+}
+
+Landing --> Login : "Iniciar sesión"
+Landing --> Registro : "Regístrate"
+Landing --> Planes : "Ver planes"
+Landing --> Equipo : "Nuestro equipo"
+Registro --> Login : "Cuenta creada"
+Login --> Planes : "Sin membresía"
+Login --> Perfiles : "Cliente con membresía"
+Login --> AdminPanel : "Rol administrador"
+Planes --> Pago : "Elegir Premium"
+Pago --> Perfiles : "Pago exitoso"
+Perfiles --> Catalogo : "Elegir perfil"
+Catalogo --> Favoritos : "Menú"
+Catalogo --> Reproductor : "Clic en título"
+Catalogo --> Avance : "Menú"
+Catalogo --> Cuenta : "Menú"
+Cuenta --> MiPerfil : "Editar mis datos"
+MiPerfil --> Cuenta : "Volver"
+AdminPanel --> API : "fetch JSON"
+Catalogo ..> API : "No consume; usa DAOs"
+
+note right of Landing
+  Visitante.
+  Información pública sin sesión.
+end note
+
+note right of Catalogo
+  Cliente.
+  <<index>> catálogo y <<query>> filtro por género.
+end note
+
+note right of AdminPanel
+  Administrador verificado.
+  CSRF en escrituras y ETag en PUT.
+end note
+
+note bottom of API
+  GET colección/detalle, POST, PUT y DELETE lógico.
+  La pantalla administrativa es la que consume la API.
+end note
+
+@enduml
