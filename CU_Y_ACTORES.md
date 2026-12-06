@@ -238,7 +238,7 @@ Componente externo simulado que recibe los datos de la tarjeta y confirma el pag
   1. Las páginas privadas llaman a `requerirLogin()`; sin sesión redirigen a `login.php`.
   2. Las páginas de perfil validan que `perfil_key` pertenezca al `clienteId`.
   3. El panel administrativo y las escrituras de la API consultan el rol y `verificado` en la base de datos.
-  4. `.htaccess` bloquea `.sql`, `.env`, `.yaml`, `docs/`, `database/`, `tests/`, `cypress/` y `.git`.
+  4. `.htaccess` bloquea `.sql`, `.env`, `.yaml`, `docs/`, `database/`, `tests/` y `.git`.
 - **Flujos alternos:**
   - A1: cliente en panel admin → 403 “Acceso restringido.”.
   - A2: sesión inexistente en API restringida → 401.

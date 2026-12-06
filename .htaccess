@@ -3,4 +3,4 @@ Options -Indexes
     Require all denied
 </FilesMatch>
 RewriteEngine On
-RewriteRule ^(?:local-work|database|tests|cypress|docs|\.git)(?:/|$) - [F]
+RewriteRule ^(?:local-work|database|tests|docs|\.git)(?:/|$) - [F]

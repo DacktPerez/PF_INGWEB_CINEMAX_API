@@ -3,7 +3,7 @@
     "success": true,
     "data": {
       "id": 62,
-      "titulo": "API Cypress 1796578563095",
+      "titulo": "Prueba API CRUD",
       "genero": "Drama",
       "anio": 2024,
       "duracion": 100,
@@ -17,7 +17,7 @@
     "success": true,
     "data": {
       "id": 62,
-      "titulo": "API Cypress 1796578563095",
+      "titulo": "Prueba API CRUD",
       "genero": "Drama",
       "anio": 2024,
       "duracion": 101,

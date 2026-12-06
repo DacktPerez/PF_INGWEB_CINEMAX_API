@@ -21,7 +21,6 @@ Proyecto semestral de **Ingeniería Web (UTP-FISC)**.
 - PHP 8.1 o superior con extensión `pdo_mysql` (XAMPP 8.2 es suficiente).
 - MySQL 8 o MariaDB 10.4+.
 - Docker Desktop + Docker Compose (opcional, para la ejecución containerizada).
-- Node.js 20+ (solo para las pruebas Cypress).
 
 ## Cuentas de demostración
 
@@ -89,7 +88,7 @@ modelo/              DAOs y utilidades (PDO, PasswordUtil, TarjetaUtil)
 css/                 Estilos globales
 img/                 Avatares y fotos del equipo
 docs/                OpenAPI, documentación de API, UWE, pruebas y diseño
-cypress/             Specs y fixtures de las pruebas E2E
+tests/               Script de verificación de endpoints (api-smoke.ps1)
 database/            Migración 0.1 y permisos de la cuenta de aplicación
 *.php                Páginas de la aplicación
 database_mariadb.sql Esquema + datos de demostración (InnoDB, claves foráneas)
@@ -106,35 +105,20 @@ database_mariadb.sql Esquema + datos de demostración (InnoDB, claves foráneas)
 
 ## Pruebas
 
-### Cypress (navegador y API)
+Los casos de prueba funcionales (flujo principal, CRUD, validaciones, permisos, API y navegación en escritorio/móvil), junto con sus resultados y capturas, están documentados en `docs/pruebas/casos-de-prueba.md` y `docs/pruebas/capturas/`.
 
-En **Windows (PowerShell)**:
+### Verificación de la API
 
-```powershell
-npm install
-$env:CYPRESS_BASE_URL="http://localhost/PF_INGWEB_CINEMAX_API"
-npx cypress run --browser chrome
-```
-
-En **Linux / macOS / Git Bash**:
-
-```bash
-npm install
-CYPRESS_BASE_URL=http://localhost/PF_INGWEB_CINEMAX_API npx cypress run --browser chrome
-```
-
-Los casos, resultados y capturas están en `docs/pruebas/`. También se puede abrir el runner con `npx cypress open`. Se recomienda Chrome o Edge: el navegador Electron que trae Cypress está deprecado y las capturas de pantalla pueden agotar el tiempo de espera.
-
-### Smoke de la API
-
-`tests/api-smoke.ps1` requiere PowerShell 7 (`pwsh`). También puedes usar `docs/api.http` desde VS Code (extensión REST Client) o los ejemplos `curl` de `docs/api.md`.
+- **Smoke test en PowerShell 7 (`pwsh`):** `tests/api-smoke.ps1 -BaseUrl http://localhost/PF_INGWEB_CINEMAX_API`.
+- **Postman:** importar `docs/cinemax-api-01.postman_collection.json`.
+- **REST Client / `curl`:** usar las peticiones reproducibles en `docs/api.http` o los ejemplos en `docs/api.md`.
 
 ## Seguridad
 
 - Consultas parametrizadas con PDO en toda la aplicación, organizadas mediante DAOs (`ClienteDAO`, `PerfilDAO`, `ContenidoDAO`, `MembresiaDAO`, `FavoritoDAO`, `VerDespuesDAO`, `ProgresoDAO`, `ReporteDAO`).
 - Contraseñas protegidas con `password_hash` (bcrypt) y verificación de sesión + propiedad de perfil en el servidor (`requerirLogin()`, `cuentaActual()`, `PerfilDAO::perteneceACliente()`).
 - Protección CSRF (`csrfField()` / `verificarCsrf()`) en formularios/AJAX autenticados y en escrituras de la API; la API valida autenticación (`401`) antes de CSRF (`403`), usa `ETag`/`If-Match` y omite `video_url` en respuestas públicas.
-- `.htaccess` bloquea `.sql`, `.env`, `.yaml`, `docs/`, `database/`, `tests/`, `cypress/` y `.git`.
+- `.htaccess` bloquea `.sql`, `.env`, `.yaml`, `docs/`, `database/`, `tests/` y `.git`.
 - El archivo `.env` no se versiona; usa `.env.example` como plantilla.
 
 ## Limitaciones conocidas

@@ -160,5 +160,5 @@ Todas las imágenes son **capturas reales** de la aplicación en XAMPP. No hay m
 
 - **Consistencia:** todas las pantallas de cliente comparten navbar, tipografía, botones y tarjetas; el panel administrativo usa una interfaz funcional separada.
 - **Adaptabilidad:** escritorio y móvil comparten las mismas rutas; el menú cambia a hamburguesa por debajo de 768 px y las tablas se desplazan en móvil.
-- **Datos:** los prototipos usan la semilla de demostración (35 títulos, perfiles, favoritos y avance), no datos de prueba de Cypress.
+- **Datos:** los prototipos usan la semilla de demostración (35 títulos, perfiles, favoritos y avance).
 - **Evidencia:** las capturas de las pruebas (con títulos temporales) están separadas en `docs/pruebas/capturas/`.
