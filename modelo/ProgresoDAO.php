@@ -25,19 +25,18 @@ class ProgresoDAO
         return null;
     }
 
-    public static function guardar(string $perfilKey, int $idContenido, int $minutoActual, int $duracionTotal): void
+    public static function guardar(string $perfilKey, int $clienteId, int $idContenido, float $fraccion): void
     {
-        try {
-            $con = ConexionDB::getConexion();
-            $ps  = $con->prepare(
-                'INSERT INTO progreso (usuario, id_contenido, minuto_actual, duracion_total)
-                 VALUES (?, ?, ?, ?)
-                 ON DUPLICATE KEY UPDATE minuto_actual = VALUES(minuto_actual),
-                 fecha_visto = CURRENT_TIMESTAMP'
-            );
-            $ps->execute([$perfilKey, $idContenido, $minutoActual, $duracionTotal]);
-        } catch (Throwable $e) {
-            error_log('ProgresoDAO::guardar() error: ' . $e->getMessage());
+        $db = ConexionDB::getConexion();
+        $st = $db->prepare("INSERT INTO progreso (usuario, id_contenido, minuto_actual, duracion_total)
+            SELECT u.perfil_key, c.id_contenido, ROUND(c.duracion_min * ?), c.duracion_min
+            FROM usuarios u JOIN contenido c ON c.id_contenido = ?
+            WHERE u.perfil_key = ? AND u.cliente_id = ? AND c.estado='activo' AND COALESCE(c.video_url,'') <> ''
+            ON DUPLICATE KEY UPDATE minuto_actual=VALUES(minuto_actual), duracion_total=VALUES(duracion_total),
+                                    fecha_visto=CURRENT_TIMESTAMP");
+        $st->execute([$fraccion, $idContenido, $perfilKey, $clienteId]);
+        if ($st->rowCount() === 0) {
+            throw new DomainException('Avance no disponible');
         }
     }
 
@@ -48,7 +47,7 @@ class ProgresoDAO
         try {
             $con = ConexionDB::getConexion();
             $ps  = $con->prepare(
-                'SELECT id_contenido, minuto_actual, duracion_total FROM progreso WHERE usuario = ?'
+                'SELECT id_contenido, minuto_actual, duracion_total FROM progreso JOIN contenido USING (id_contenido) WHERE estado = \'activo\' AND usuario = ?'
             );
             $ps->execute([$perfilKey]);
             while ($row = $ps->fetch()) {
@@ -77,7 +76,7 @@ class ProgresoDAO
                         p.minuto_actual, p.duracion_total
                  FROM progreso p
                  JOIN contenido c ON c.id_contenido = p.id_contenido
-                 WHERE p.usuario = ? AND p.minuto_actual < p.duracion_total
+                 WHERE c.estado = \'activo\' AND p.usuario = ? AND p.minuto_actual < p.duracion_total
                  ORDER BY p.fecha_visto DESC
                  LIMIT ?'
             );

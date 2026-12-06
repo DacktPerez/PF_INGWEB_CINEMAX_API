@@ -7,7 +7,7 @@ class FavoritoDAO
     public static function getIds(string $perfilKey): array
     {
         $con = ConexionDB::getConexion();
-        $ps  = $con->prepare('SELECT id_contenido FROM favs WHERE usuario = ?');
+        $ps  = $con->prepare('SELECT id_contenido FROM favs JOIN contenido USING (id_contenido) WHERE estado = \'activo\' AND usuario = ?');
         $ps->execute([$perfilKey]);
 
         $ids = [];
@@ -25,7 +25,7 @@ class FavoritoDAO
             'SELECT c.id_contenido, c.titulo, c.genero, c.imagen_url, f.fecha_agregado
              FROM favs f
              JOIN contenido c ON f.id_contenido = c.id_contenido
-             WHERE f.usuario = ?
+             WHERE c.estado = \'activo\' AND f.usuario = ?
              ORDER BY f.fecha_agregado DESC'
         );
         $ps->execute([$perfilKey]);
@@ -54,13 +54,16 @@ class FavoritoDAO
         $ps->execute([$perfilKey, $idContenido]);
         $existe = ((int) $ps->fetchColumn()) > 0;
 
-        $dml = $existe
-            ? 'DELETE FROM favs WHERE usuario = ? AND id_contenido = ?'
-            : 'INSERT INTO favs (usuario, id_contenido) VALUES (?, ?)';
-        $psDml = $con->prepare($dml);
-        $psDml->execute([$perfilKey, $idContenido]);
+        if ($existe) {
+            $psDml = $con->prepare('DELETE FROM favs WHERE usuario = ? AND id_contenido = ?');
+            $psDml->execute([$perfilKey, $idContenido]);
+            return false;
+        }
 
-        return !$existe;
+        $psDml = $con->prepare("INSERT IGNORE INTO favs (usuario, id_contenido)
+            SELECT ?, id_contenido FROM contenido WHERE id_contenido = ? AND estado = 'activo'");
+        $psDml->execute([$perfilKey, $idContenido]);
+        return $psDml->rowCount() > 0;
     }
 
     /** Elimina un favorito directamente (sin toggle). */

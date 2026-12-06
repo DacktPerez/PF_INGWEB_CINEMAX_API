@@ -1,0 +1,31 @@
+{
+  "creado": {
+    "success": true,
+    "data": {
+      "id": 62,
+      "titulo": "API Cypress 1796578563095",
+      "genero": "Drama",
+      "anio": 2024,
+      "duracion": 100,
+      "imagen_url": "https://example.com/api.jpg",
+      "video_url": null,
+      "estado": "activo",
+      "version": 1
+    }
+  },
+  "actualizado": {
+    "success": true,
+    "data": {
+      "id": 62,
+      "titulo": "API Cypress 1796578563095",
+      "genero": "Drama",
+      "anio": 2024,
+      "duracion": 101,
+      "imagen_url": "https://example.com/api.jpg",
+      "video_url": null,
+      "estado": "activo",
+      "version": 2
+    }
+  },
+  "baja": 204
+}

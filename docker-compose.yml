@@ -1,40 +1,44 @@
-version: '3.8'
-
 services:
-
   db:
     image: mariadb:10.11
-    container_name: cinemax_db
-    restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: ""
-      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
-      MYSQL_DATABASE: cinemax_plus
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Defina DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: cinemax_plus
+      MARIADB_USER: cinemax
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD}
     volumes:
-      - ./database_mariadb.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./database_mariadb.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./database/zz-app-privileges.sql:/docker-entrypoint-initdb.d/zz-app-privileges.sql:ro
       - db_data:/var/lib/mysql
-    ports:
-      - "3306:3306"
     healthcheck:
-      test: ["CMD", "mariadb", "-u", "root", "-e", "SELECT 1"]
-      interval: 10s
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
       timeout: 5s
-      retries: 5
-
-  web:
+      retries: 20
+  db-check:
     build: .
-    container_name: cinemax_web
-    restart: unless-stopped
-    ports:
-      - "8080:80"
     depends_on:
       db:
         condition: service_healthy
     environment:
       DB_HOST: db
-      DB_PORT: "3306"
-      DB_USER: root
-      DB_PASS: ""
-
+      DB_NAME: cinemax_plus
+      DB_USER: cinemax
+      DB_PASS: ${DB_PASSWORD:?Defina DB_PASSWORD}
+    command: ["php", "/var/www/html/config/check_api_schema.php"]
+    restart: "no"
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+    depends_on:
+      db:
+        condition: service_healthy
+      db-check:
+        condition: service_completed_successfully
+    environment:
+      DB_HOST: db
+      DB_USER: cinemax
+      DB_PASS: ${DB_PASSWORD:?Defina DB_PASSWORD}
 volumes:
   db_data:

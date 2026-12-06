@@ -3,46 +3,44 @@ declare(strict_types=1);
 require_once __DIR__ . '/config/bootstrap.php';
 
 $mensaje    = null;
+$email      = '';
 $registrado = ($_GET['registrado'] ?? '') === '1';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email    = trim((string) ($_POST['email'] ?? ''));
     $password = trim((string) ($_POST['password'] ?? ''));
 
-    if (str_contains($email, '@') && strlen($password) >= 6) {
+    if (filter_var($email, FILTER_VALIDATE_EMAIL)
+        && mb_strlen($email, 'UTF-8') <= 100
+        && mb_strlen($password, 'UTF-8') >= 6
+        && mb_strlen($password, 'UTF-8') <= 100) {
         try {
-            $con = ConexionDB::getConexion();
-            $ps  = $con->prepare(
-                'SELECT id, nombre, contrasena, password_salt FROM cliente WHERE correo = ?'
-            );
-            $ps->execute([$email]);
-            $row = $ps->fetch();
+            $row = ClienteDAO::buscarPorCorreo($email);
 
             if ($row) {
                 $storedPass = (string) $row['contrasena'];
                 $storedSalt = $row['password_salt'] !== null ? (string) $row['password_salt'] : null;
 
-                if (!PasswordUtil::verificar($password, $storedPass, $storedSalt)) {
+                if (!PasswordUtil::verificar($password, $storedPass, $storedSalt) || !(int)$row['verificado']) {
                     $mensaje = 'Correo o contraseña incorrectos.';
                 } else {
                     $cliId = (int) $row['id'];
 
-                    // Auto-migración: si la cuenta está en texto plano, la re-hasheamos
-                    if (PasswordUtil::esLegacy($storedSalt)) {
-                        $nuevoSalt = PasswordUtil::generarSalt();
-                        $nuevoHash = PasswordUtil::hash($password, $nuevoSalt);
-                        $upd = $con->prepare(
-                            'UPDATE cliente SET contrasena = ?, password_salt = ? WHERE id = ?'
-                        );
-                        $upd->execute([$nuevoHash, $nuevoSalt, $cliId]);
+                    // Auto-migración transparente a bcrypt
+                    if (PasswordUtil::necesitaRehash($storedPass)) {
+                        ClienteDAO::actualizarHash($cliId, PasswordUtil::hashSeguro($password), null);
                     }
 
+                    session_regenerate_id(true);
+                    $_SESSION = ['csrf' => bin2hex(random_bytes(32))];
                     $_SESSION['clienteId'] = $cliId;
                     $_SESSION['userEmail'] = $email;
                     $_SESSION['userName']  = (string) $row['nombre'];
 
                     // Primer login sin plan: elegir membresía antes de los perfiles
-                    if (MembresiaDAO::tieneMembresia($cliId)) {
+                    if ($row['rol'] === 'administrador') {
+                        header('Location: admin_peliculas.php');
+                    } elseif (MembresiaDAO::tieneMembresia($cliId)) {
                         header('Location: usuarios.php');
                     } else {
                         header('Location: membresia.php');
@@ -104,7 +102,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <div class="form-group">
         <label for="email">Correo electr&oacute;nico</label>
         <input type="email" id="email" name="email"
-               placeholder="correo@ejemplo.com" required>
+               placeholder="correo@ejemplo.com" value="<?= esc($email) ?>" required>
         <div class="error-message" id="email-error">Ingresa un correo v&aacute;lido</div>
       </div>
       <div class="form-group">

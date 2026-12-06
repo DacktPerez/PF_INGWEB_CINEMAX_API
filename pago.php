@@ -25,23 +25,29 @@ $mensaje     = null;
 $pagoExitoso = false;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $numeroTarjeta   = trim((string) ($_POST['numeroTarjeta'] ?? ''));
-    $nombreTitular   = trim((string) ($_POST['nombreTitular'] ?? ''));
-    $fechaExpiracion = trim((string) ($_POST['fechaExpiracion'] ?? ''));
-    $cvv             = trim((string) ($_POST['cvv'] ?? ''));
-
-    if ($numeroTarjeta === '' || $nombreTitular === '' || $fechaExpiracion === '' || $cvv === '') {
-        $mensaje = 'Completa todos los campos.';
-    } elseif (!preg_match('/^(0[1-9]|1[0-2])\/\d{2}$/', $fechaExpiracion)) {
-        $mensaje = 'Fecha de expiración inválida. Usa el formato MM/AA.';
-    } elseif (tarjetaVencida($fechaExpiracion)) {
-        $mensaje = 'La tarjeta está vencida.';
+    if (!verificarCsrf()) {
+        http_response_code(403);
+        $mensaje = 'Solicitud inválida. Recarga la página e inténtalo de nuevo.';
     } else {
-        $mensaje     = MembresiaDAO::procesarPagoPremium($clienteId, $numeroTarjeta, $cvv);
-        $pagoExitoso = str_contains(mb_strtolower($mensaje, 'UTF-8'), 'pago exitoso');
+        $numeroTarjeta   = trim((string) ($_POST['numeroTarjeta'] ?? ''));
+        $nombreTitular   = trim((string) ($_POST['nombreTitular'] ?? ''));
+        $fechaExpiracion = trim((string) ($_POST['fechaExpiracion'] ?? ''));
+        $cvv             = trim((string) ($_POST['cvv'] ?? ''));
 
-        if ($pagoExitoso) {
-            header('Refresh: 3; URL=usuarios.php');
+        if ($numeroTarjeta === '' || $nombreTitular === '' || $fechaExpiracion === '' || $cvv === '') {
+            $mensaje = 'Completa todos los campos.';
+        } elseif (!preg_match('/^(0[1-9]|1[0-2])\/\d{2}$/', $fechaExpiracion)) {
+            $mensaje = 'Fecha de expiración inválida. Usa el formato MM/AA.';
+        } elseif (tarjetaVencida($fechaExpiracion)) {
+            $mensaje = 'La tarjeta está vencida.';
+        } else {
+            $mensaje     = MembresiaDAO::procesarPagoPremium($clienteId, $numeroTarjeta, $cvv);
+            $pagoExitoso = str_contains(mb_strtolower($mensaje, 'UTF-8'), 'pago exitoso');
+
+            if ($pagoExitoso) {
+                unset($_SESSION['tipoMembresia']);
+                header('Refresh: 3; URL=usuarios.php');
+            }
         }
     }
 }
@@ -50,6 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Procesar Pago - CinemaxPlus</title>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="stylesheet" href="css/estilos_cinemax.css">
@@ -158,6 +165,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
 
             <form id="paymentForm" action="pago.php" method="post">
+                <?= csrfField() ?>
                 <div class="form-group">
                     <label for="numeroTarjeta">N&uacute;mero de tarjeta</label>
                     <input type="text" id="numeroTarjeta" name="numeroTarjeta"
@@ -279,6 +287,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <p style="color:#777; text-align:center; margin-top:18px; font-size:13px;">
                 Prueba v&aacute;lida (Luhn): <code>4111 1111 1111 1111</code> &middot; Inv&aacute;lida: <code>1234 5678 9012 3456</code>.
             </p>
+            <div style="margin-top:20px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                <a href="membresia.php" class="btn btn-outline">Volver a planes</a>
+                <a href="logout.php" class="btn btn-outline">Cerrar sesi&oacute;n</a>
+            </div>
         <?php endif; ?>
     </div>
 </body>

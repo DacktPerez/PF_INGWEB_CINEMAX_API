@@ -1,0 +1,90 @@
+@startuml
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam nodesep 18
+skinparam ranksep 55
+skinparam usecase {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+  FontColor #1B5E20
+}
+skinparam actor {
+  BackgroundColor #C8E6C9
+  BorderColor #1B5E20
+  FontColor #1B5E20
+}
+skinparam rectangle {
+  BorderColor #1B5E20
+  BackgroundColor #FAFFFA
+}
+
+title CinemaxPlus - Modelo de requisitos (UWE)
+
+actor "Visitante" as Visitante
+actor "Cliente\n(registrado)" as Cliente
+actor "Administrador" as Admin
+
+Visitante <|-- Cliente
+Visitante <|-- Admin
+
+rectangle "CinemaxPlus" {
+  usecase "CU-01\nRegistro de cuenta" as CU01
+  usecase "CU-02\nInicio y cierre\nde sesión" as CU02
+  usecase "CU-05\nConsultar planes\nde membresía" as CU05
+  usecase "CU-16\nConsultar información\npública" as CU16
+
+  usecase "CU-03\nActualizar datos\nde la cuenta" as CU03
+  usecase "CU-04\nGestionar perfiles\nde streaming" as CU04
+  usecase "CU-06\nContratar Premium\ny pagar" as CU06
+  usecase "CU-07\nExplorar catálogo\ny filtrar" as CU07
+  usecase "CU-08\nReproducir y\nguardar avance" as CU08
+  usecase "CU-09\nGestionar\nfavoritos" as CU09
+  usecase "CU-10\nGestionar\nVer más tarde" as CU10
+  usecase "CU-11\nConsultar reporte\nde avance" as CU11
+  usecase "CU-12\nConsultar reporte\nde cuenta" as CU12
+
+  usecase "CU-13\nAdministrar\nel catálogo" as CU13
+  usecase "CU-14\nConsumir API\nJSON v1" as CU14
+  usecase "CU-15\nValidar sesión\ny control de rol" as CU15
+}
+
+actor "Pasarela de pago\n(simulada)" as Pasarela
+
+Visitante -- CU01
+Visitante -- CU02
+Visitante -- CU05
+Visitante -- CU16
+Visitante -- CU14
+
+Cliente -- CU03
+Cliente -- CU04
+Cliente -- CU06
+Cliente -- CU07
+Cliente -- CU08
+Cliente -- CU09
+Cliente -- CU10
+Cliente -- CU11
+Cliente -- CU12
+
+Admin -- CU03
+Admin -- CU13
+Admin -- CU14
+
+CU06 -- Pasarela
+
+CU06 ..> CU15 : <<include>>
+CU07 ..> CU15 : <<include>>
+CU13 ..> CU14 : <<include>>
+CU13 ..> CU15 : <<include>>
+
+legend bottom
+  **Notas de alcance y seguridad:**
+  - CU-16: portada, planes y equipo sin sesión.
+  - CU-14 (API PHP/JSON): GET activos público; escrituras e inactivos requieren
+    administrador verificado, CSRF y ETag en PUT.
+  - CU-06: requiere sesión de cliente (CU-15) y valida tarjeta (Luhn) en pasarela simulada.
+endlegend
+
+@enduml

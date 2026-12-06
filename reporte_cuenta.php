@@ -2,13 +2,16 @@
 declare(strict_types=1);
 require_once __DIR__ . '/config/bootstrap.php';
 
-$clienteId = requerirLogin();
-$reporte   = ReporteDAO::cuenta($clienteId);
+$clienteId    = requerirLogin();
+$reporte      = ReporteDAO::cuenta($clienteId);
+$perfilNombre = trim((string) ($_SESSION['perfilNombre'] ?? ($reporte['nombre'] ?? 'P')));
+$inicialNav   = $perfilNombre === '' ? '?' : mb_strtoupper(mb_substr($perfilNombre, 0, 1, 'UTF-8'), 'UTF-8');
 ?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Reporte de Cuenta - CinemaxPlus</title>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="stylesheet" href="css/estilos_cinemax.css">
@@ -38,6 +41,11 @@ $reporte   = ReporteDAO::cuenta($clienteId);
             border-radius: 14px;
             padding: 22px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.28);
+            min-width: 0;
+        }
+        .summary-card p, .summary-value {
+            overflow-wrap: anywhere;
+            word-break: break-word;
         }
         .summary-label {
             color: #b3b3b3;
@@ -91,6 +99,8 @@ $reporte   = ReporteDAO::cuenta($clienteId);
         }
         @media (max-width: 700px) {
             table { font-size: 13px; }
+            .report-container { padding: 30px 14px 50px; }
+            .report-card { padding: 16px; overflow-x: auto; }
         }
     </style>
 </head>
@@ -103,13 +113,19 @@ $reporte   = ReporteDAO::cuenta($clienteId);
             <a href="reporte_avance.php">Mi Avance</a>
             <a href="reporte_cuenta.php" class="active">Mi Cuenta</a>
             <a href="membresia.php">Membres&iacute;a</a>
+            <a href="contactanos.php">Nuestro Equipo</a>
         </div>
-        <a href="logout.php" class="user-icon" title="Cerrar sesi&oacute;n">&#9099;</a>
+        <button class="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false">&#9776;</button>
+        <a href="usuarios.php" class="user-icon" title="Cambiar perfil"><?= esc($inicialNav) ?></a>
     </nav>
 
     <main class="report-container">
         <h1 class="report-title">Reporte de cuenta</h1>
         <p class="report-subtitle">Resumen del cliente, membres&iacute;a activa e informaci&oacute;n de perfiles.</p>
+        <div style="margin:-10px 0 24px; display:flex; gap:10px; flex-wrap:wrap;">
+            <a href="perfil.php" class="btn btn-outline">Editar mis datos</a>
+            <a href="logout.php" class="btn btn-outline">Cerrar sesi&oacute;n</a>
+        </div>
 
         <?php if ($reporte === null): ?>
             <div class="alert">No se encontr&oacute; informaci&oacute;n de tu cuenta. Intenta iniciar sesi&oacute;n de nuevo.</div>
@@ -220,5 +236,12 @@ $reporte   = ReporteDAO::cuenta($clienteId);
             </section>
         <?php endif; ?>
     </main>
+    <footer>
+        <p>&copy; 2026 CinemaxPlus &mdash; Todos los derechos reservados</p>
+        <p style="margin-top:8px;">
+            <a href="logout.php" style="color:var(--brand); text-decoration:none;">Cerrar sesi&oacute;n</a>
+        </p>
+    </footer>
+    <script src="js/nav.js"></script>
 </body>
 </html>

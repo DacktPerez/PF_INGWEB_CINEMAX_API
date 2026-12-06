@@ -7,16 +7,18 @@ $clienteId = requerirLogin();
 // ── AJAX: quitar favorito ────────────────────────────────────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'quitar') {
     header('Content-Type: application/json; charset=UTF-8');
+    if (!verificarCsrf()) {
+        http_response_code(403);
+        echo json_encode(['error' => 'Solicitud inválida']);
+        exit;
+    }
     $pAjax = (string) ($_POST['perfil'] ?? '');
     $idStr = (string) ($_POST['id'] ?? '');
     try {
         if ($pAjax === '' || !is_numeric($idStr)) {
             throw new InvalidArgumentException('params');
         }
-        $con = ConexionDB::getConexion();
-        $ps  = $con->prepare('SELECT 1 FROM usuarios WHERE perfil_key = ? AND cliente_id = ?');
-        $ps->execute([$pAjax, $clienteId]);
-        if (!$ps->fetch()) {
+        if (!PerfilDAO::perteneceACliente($pAjax, $clienteId)) {
             throw new RuntimeException('perfil no autorizado');
         }
         FavoritoDAO::remove($pAjax, (int) $idStr);
@@ -38,10 +40,7 @@ if ($perfil === '') {
 $perfilNombre = '';
 $avatarUrl    = '';
 try {
-    $con = ConexionDB::getConexion();
-    $ps  = $con->prepare('SELECT nombre, avatar FROM usuarios WHERE perfil_key = ? AND cliente_id = ?');
-    $ps->execute([$perfil, $clienteId]);
-    $row = $ps->fetch();
+    $row = PerfilDAO::obtenerPropio($perfil, $clienteId);
     if ($row) {
         $perfilNombre             = (string) $row['nombre'];
         $avatarUrl                = (string) ($row['avatar'] ?? '');
@@ -68,6 +67,7 @@ $perfilEnc = urlencode($perfil);
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="<?= esc(csrfToken()) ?>">
   <title>Mis Favoritos &ndash; CinemaxPlus</title>
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="stylesheet" href="css/estilos_cinemax.css">
@@ -81,7 +81,10 @@ $perfilEnc = urlencode($perfil);
       <a href="favoritos.php?perfil=<?= $perfilEnc ?>" class="active">Mis Favoritos</a>
       <a href="reporte_avance.php">Mi Avance</a>
       <a href="reporte_cuenta.php">Mi Cuenta</a>
+      <a href="membresia.php">Membres&iacute;a</a>
+      <a href="contactanos.php">Nuestro Equipo</a>
     </div>
+    <button class="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false">&#9776;</button>
     <a href="usuarios.php" class="user-icon" title="Cambiar perfil">
       <?= $perfilNombre === '' ? '?' : esc(mb_strtoupper(mb_substr($perfilNombre, 0, 1, 'UTF-8'), 'UTF-8')) ?>
     </a>
@@ -151,7 +154,7 @@ $perfilEnc = urlencode($perfil);
   <?php endif; ?>
 
   <footer>
-    <p>&copy; 2025 CinemaxPlus &mdash; Todos los derechos reservados</p>
+    <p>&copy; 2026 CinemaxPlus &mdash; Todos los derechos reservados</p>
     <p style="margin-top:8px;">
       <a href="logout.php" style="color:var(--brand); text-decoration:none;">Cerrar sesi&oacute;n</a>
     </p>
@@ -159,14 +162,15 @@ $perfilEnc = urlencode($perfil);
 
   <script>
     const PERFIL_KEY = '<?= escJs($perfil) ?>';
+    const CSRF_TOKEN = '<?= escJs(csrfToken()) ?>';
 
     async function quitarFav(btn, id) {
         btn.disabled = true;
         try {
             const res  = await fetch('favoritos.php', {
                 method : 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body   : 'action=quitar&perfil=' + encodeURIComponent(PERFIL_KEY) + '&id=' + id
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': CSRF_TOKEN },
+                body   : 'action=quitar&perfil=' + encodeURIComponent(PERFIL_KEY) + '&id=' + id + '&csrf_token=' + encodeURIComponent(CSRF_TOKEN)
             });
             const data = await res.json();
             if (data.error) { console.error(data.error); btn.disabled = false; return; }
@@ -198,5 +202,6 @@ $perfilEnc = urlencode($perfil);
     }
   </script>
 
+  <script src="js/nav.js"></script>
 </body>
 </html>

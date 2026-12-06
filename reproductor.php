@@ -2,10 +2,11 @@
 declare(strict_types=1);
 require_once __DIR__ . '/config/bootstrap.php';
 
-requerirLogin();
+$clienteId = requerirLogin();
 
 $perfil = (string) ($_SESSION['perfilKey'] ?? '');
-if ($perfil === '') {
+if ($perfil === '' || !PerfilDAO::perteneceACliente($perfil, $clienteId)) {
+    unset($_SESSION['perfilKey'], $_SESSION['perfilNombre']);
     header('Location: usuarios.php');
     exit;
 }
@@ -13,24 +14,30 @@ if ($perfil === '') {
 // ── AJAX: guardar avance ─────────────────────────────────────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'guardar') {
     header('Content-Type: application/json; charset=UTF-8');
+    if (!verificarCsrf()) {
+        http_response_code(403);
+        echo json_encode(['ok' => false, 'error' => 'Solicitud inválida']);
+        exit;
+    }
     try {
         $idAjax        = (int) ($_POST['id'] ?? 0);
         $segundosVideo = (float) ($_POST['segundosVideo'] ?? 0);
         $duracionVideo = (float) ($_POST['duracionVideo'] ?? 0);
-        $duracionTotal = (int) ($_POST['duracionTotal'] ?? 0);
 
-        if ($idAjax <= 0) {
+
+        if ($idAjax <= 0 || $duracionVideo <= 0 || !is_finite($segundosVideo) || !is_finite($duracionVideo)) {
             throw new InvalidArgumentException('id inválido');
         }
 
         $pct = ($duracionVideo > 0) ? ($segundosVideo / $duracionVideo) : 0.0;
         $pct = max(0.0, min(1.0, $pct));
-        $minutoActual = (int) round($pct * $duracionTotal);
 
-        ProgresoDAO::guardar($perfil, $idAjax, $minutoActual, $duracionTotal);
+
+        ProgresoDAO::guardar($perfil, $clienteId, $idAjax, $pct);
         echo json_encode(['ok' => true]);
     } catch (Throwable $e) {
         error_log('reproductor.php guardar: ' . $e->getMessage());
+        http_response_code($e instanceof DomainException ? 404 : ($e instanceof InvalidArgumentException ? 400 : 500));
         echo json_encode(['ok' => false]);
     }
     exit;
@@ -56,7 +63,9 @@ if ($contenido === null) {
 }
 
 // Al entrar a reproducir, sale de "Ver más tarde" si estaba ahí
-VerDespuesDAO::quitar($perfil, $id);
+if ($contenido['video_url'] !== '') {
+    VerDespuesDAO::quitar($perfil, $id);
+}
 
 $duracionTotal      = (int) $contenido['duracion_min'];
 $minutoActualPrevio = 0;
@@ -75,6 +84,7 @@ $perfilNombre = (string) ($_SESSION['perfilNombre'] ?? '');
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="<?= esc(csrfToken()) ?>">
   <title>CinemaxPlus &ndash; <?= esc($contenido['titulo']) ?></title>
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="stylesheet" href="css/estilos_cinemax.css">
@@ -91,29 +101,35 @@ $perfilNombre = (string) ($_SESSION['perfilNombre'] ?? '');
   <nav class="navbar">
     <a href="repertorio.php" class="cinemax-logo" aria-label="CinemaxPlus"></a>
     <div class="nav-links">
-      <a href="repertorio.php">Inicio</a>
-      <a href="favoritos.php">Mis Favoritos</a>
+      <a href="repertorio.php?perfil=<?= $perfilEnc ?>">Inicio</a>
+      <a href="favoritos.php?perfil=<?= $perfilEnc ?>">Mis Favoritos</a>
       <a href="reporte_avance.php">Mi Avance</a>
       <a href="reporte_cuenta.php">Mi Cuenta</a>
+      <a href="membresia.php">Membres&iacute;a</a>
+      <a href="contactanos.php">Nuestro Equipo</a>
     </div>
+    <button class="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false">&#9776;</button>
     <a href="usuarios.php" class="user-icon" title="Cambiar perfil">
       <?= $perfilNombre === '' ? '?' : esc(mb_strtoupper(mb_substr($perfilNombre, 0, 1, 'UTF-8'), 'UTF-8')) ?>
     </a>
   </nav>
 
   <div class="player-wrap">
+    <?php if ($videoUrl === ''): ?><p>Video no disponible.</p><?php else: ?>
     <video id="player" class="player-video" controls autoplay src="<?= esc($videoUrl) ?>"></video>
+    <?php endif; ?>
     <h1 class="player-title"><?= esc($contenido['titulo']) ?></h1>
     <span class="player-genre"><?= esc($contenido['genero']) ?></span>
     <br>
     <a class="btn btn-outline player-back" href="repertorio.php?perfil=<?= $perfilEnc ?>">&larr; Volver al cat&aacute;logo</a>
   </div>
 
-  <script>
+  <?php if ($videoUrl !== ''): ?><script>
     const video = document.getElementById('player');
     const ID = <?= $id ?>;
     const DURACION_TOTAL = <?= $duracionTotal ?>;
     const MINUTO_PREVIO = <?= $minutoActualPrevio ?>;
+    const CSRF_TOKEN = '<?= escJs(csrfToken()) ?>';
 
     video.addEventListener('loadedmetadata', () => {
         if (MINUTO_PREVIO > 0 && DURACION_TOTAL > 0 && video.duration) {
@@ -126,6 +142,7 @@ $perfilNombre = (string) ($_SESSION['perfilNombre'] ?? '');
         if (!video.duration) return;
         const body = new URLSearchParams({
             action: 'guardar',
+            csrf_token: CSRF_TOKEN,
             id: ID,
             segundosVideo: video.currentTime,
             duracionVideo: video.duration,
@@ -144,7 +161,8 @@ $perfilNombre = (string) ($_SESSION['perfilNombre'] ?? '');
     video.addEventListener('pause', guardarAvance);
     video.addEventListener('ended', guardarAvance);
     window.addEventListener('beforeunload', guardarAvance);
-  </script>
+  </script><?php endif; ?>
 
+  <script src="js/nav.js"></script>
 </body>
 </html>

@@ -51,6 +51,27 @@ class MembresiaDAO
         }
     }
 
+    /** true si el cliente tiene una membresía premium vigente. */
+    public static function premiumActiva(int $clienteId): bool
+    {
+        if ($clienteId <= 0) {
+            return false;
+        }
+        try {
+            $con = ConexionDB::getConexion();
+            $ps  = $con->prepare(
+                "SELECT COUNT(*) FROM membresias
+                 WHERE cliente_id = ? AND tipo = 'premium'
+                   AND (fecha_vencimiento IS NULL OR fecha_vencimiento > NOW())"
+            );
+            $ps->execute([$clienteId]);
+            return ((int) $ps->fetchColumn()) > 0;
+        } catch (Throwable $e) {
+            error_log('MembresiaDAO::premiumActiva() error: ' . $e->getMessage());
+            return false;
+        }
+    }
+
     /**
      * Procesa el pago premium de manera simulada validando la tarjeta con Luhn.
      */
@@ -75,18 +96,30 @@ class MembresiaDAO
             return "CVV inválido. El CVV debe tener {$esperado} dígitos.";
         }
 
+        if (self::premiumActiva($clienteId)) {
+            return 'Ya tienes una membresía Premium activa.';
+        }
+
         try {
             $con = ConexionDB::getConexion();
-            $ps  = $con->prepare(
+            // Inserción condicional: evita duplicar una membresía premium vigente
+            // incluso si llegan dos solicitudes seguidas.
+            $ps = $con->prepare(
                 "INSERT INTO membresias (cliente_id, tipo, fecha_inicio, fecha_vencimiento)
-                 VALUES (?, 'premium', NOW(), DATE_ADD(NOW(), INTERVAL 1 MONTH))"
+                 SELECT ?, 'premium', NOW(), DATE_ADD(NOW(), INTERVAL 1 MONTH)
+                 FROM DUAL
+                 WHERE NOT EXISTS (
+                     SELECT 1 FROM membresias
+                     WHERE cliente_id = ? AND tipo = 'premium'
+                       AND (fecha_vencimiento IS NULL OR fecha_vencimiento > NOW())
+                 )"
             );
-            $ps->execute([$clienteId]);
+            $ps->execute([$clienteId, $clienteId]);
 
             if ($ps->rowCount() > 0) {
                 return '¡Pago exitoso! Bienvenido a CinemaxPlus Premium.';
             }
-            return 'No se pudo registrar la membresía.';
+            return 'Ya tienes una membresía Premium activa.';
         } catch (Throwable $e) {
             error_log('MembresiaDAO::procesarPagoPremium() error: ' . $e->getMessage());
             return 'Error al registrar el pago en la base de datos.';

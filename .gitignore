@@ -8,6 +8,14 @@ WebContent/WEB-INF/classes/modelo/
 
 # Backups locales de la BD
 backup/
+/local-work/
+.env
+node_modules/
+cypress/videos/
+cypress/downloads/
+
+# Informe generado para impresión (imágenes en base64; se regenera con build_informe.py)
+docs/informe/informe-print.html
 
 # Archivos de sistema
 Thumbs.db

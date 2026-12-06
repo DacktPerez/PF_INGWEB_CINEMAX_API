@@ -1,0 +1,97 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam nodesep 60
+skinparam ranksep 55
+hide empty methods
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #2E7D32
+  ArrowColor #1B5E20
+  FontColor #1B5E20
+}
+skinparam package {
+  BorderColor #1B5E20
+  BackgroundColor #FAFFFA
+}
+
+title CinemaxPlus - Modelo de contenido (UWE)
+
+package "Dominio CinemaxPlus" {
+
+  class Cliente <<entity>> {
+    {field} id : Integer
+    {field} correo : String
+    {field} contrasena : String
+    {field} nombre : String
+    {field} fechaRegistro : DateTime
+    {field} verificado : Boolean
+    {field} rol : RolCuenta
+  }
+
+  class Perfil <<entity>> {
+    {field} perfilKey : String
+    {field} nombre : String
+    {field} categoriaFavorita : String
+    {field} avatar : String
+  }
+
+  class Membresia <<entity>> {
+    {field} id : Integer
+    {field} tipo : TipoPlan
+    {field} fechaInicio : DateTime
+    {field} fechaVencimiento : DateTime
+  }
+
+  class Contenido <<entity>> {
+    {field} idContenido : Integer
+    {field} titulo : String
+    {field} genero : String
+    {field} anio : Integer
+    {field} duracionMin : Integer
+    {field} imagenUrl : String
+    {field} videoUrl : String
+    {field} estado : EstadoContenido
+    {field} version : Integer
+  }
+
+  class VerDespues <<entity>> {
+    {field} idVerDespues : Integer
+    {field} fechaAgregado : DateTime
+  }
+
+  class Progreso <<entity>> {
+    {field} idProgreso : Integer
+    {field} minutoActual : Integer
+    {field} duracionTotal : Integer
+    {field} fechaVisto : DateTime
+  }
+
+  class Favorito <<entity>> {
+    {field} idFav : Integer
+    {field} fechaAgregado : DateTime
+  }
+}
+
+Cliente "1" -- "0..*" Perfil : tiene
+Cliente "1" -- "0..*" Membresia : contrata
+
+Perfil "1" -- "0..*" VerDespues : marca
+Perfil "1" -- "0..*" Progreso : registra avance
+Perfil "1" -- "0..*" Favorito : guarda
+
+Contenido "1" -- "0..*" VerDespues : pendiente en
+Contenido "1" -- "0..*" Progreso : visto en
+Contenido "1" -- "0..*" Favorito : favorito en
+
+legend bottom
+  **Reglas del dominio y correspondencia física (MariaDB):**
+  - Perfil corresponde a la tabla usuarios (perfiles de streaming de una cuenta Cliente; borrado en cascada).
+  - Contenido aplica baja lógica (estado = inactivo) y versión entera para concurrencia optimista (ETag / If-Match).
+  - Membresia conserva historial; solo se permite una suscripción Premium vigente por Cliente.
+  - Enumeraciones: RolCuenta {cliente, administrador}, TipoPlan {regular, premium}, EstadoContenido {activo, inactivo}.
+endlegend
+
+@enduml

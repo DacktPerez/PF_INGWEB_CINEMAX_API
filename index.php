@@ -2,10 +2,13 @@
 declare(strict_types=1);
 require_once __DIR__ . '/config/bootstrap.php';
 
-// Landing pública. Si ya hay sesión iniciada, vamos directo a los perfiles.
+// Landing pública. Si ya hay sesión iniciada, redirige según el rol.
 if (isset($_SESSION['clienteId'])) {
-    header('Location: usuarios.php');
-    exit;
+    $cuenta = cuentaActual(ConexionDB::getConexion());
+    if ($cuenta && (int)$cuenta['verificado'] === 1) {
+        header('Location: ' . ($cuenta['rol'] === 'administrador' ? 'admin_peliculas.php' : 'usuarios.php'));
+        exit;
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -34,6 +37,10 @@ if (isset($_SESSION['clienteId'])) {
             <a href="login.php" class="btn btn-outline btn-large">Iniciar sesi&oacute;n</a>
         </div>
 
+        <p style="margin: 14px 0 0; font-size: 0.95rem;">
+            <a href="membresia.php" style="color:var(--brand); text-decoration:underline;">Ver planes de membres&iacute;a</a>
+        </p>
+
         <section class="news-section">
             <h2>Noticias e Informaci&oacute;n</h2>
 
@@ -59,7 +66,6 @@ if (isset($_SESSION['clienteId'])) {
                             revelando escenarios nunca antes vistos y nuevos
                             personajes que llegar&aacute;n a la gran pantalla.
                         </p>
-                        <a href="#">Leer m&aacute;s</a>
                     </div>
 
                     <div class="news-card">
@@ -69,7 +75,6 @@ if (isset($_SESSION['clienteId'])) {
                             pel&iacute;culas que llegar&aacute;n pr&oacute;ximamente a los cines y
                             plataformas de streaming.
                         </p>
-                        <a href="#">Leer m&aacute;s</a>
                     </div>
                 </div>
             </div>
@@ -77,8 +82,9 @@ if (isset($_SESSION['clienteId'])) {
 
     </div>
 
-    <footer style="position: absolute; bottom: 0; width: 100%; background: transparent; border: none;">
-        <p style="color: var(--cinemax-gray-medium);">&copy; 2025 CinemaxPlus Inc. &mdash;
+    <footer class="landing-footer">
+        <p>&copy; 2026 CinemaxPlus Inc. &mdash;
+          <a href="membresia.php" style="color:var(--brand); text-decoration:none;">Ver planes</a> &middot;
           <a href="contactanos.php" style="color:var(--brand); text-decoration:none;">Nuestro Equipo</a>
         </p>
     </footer>

@@ -4,3 +4,11 @@ build/
 *.md
 progreso.sql
 src/mail.properties
+local-work/
+*.sql
+database/
+.env
+.env.*
+cypress/
+tests/
+docs/

@@ -15,16 +15,18 @@ $ICON_RELOJ_LLENO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="curre
 // ── AJAX: toggle favorito ────────────────────────────────────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'toggle') {
     header('Content-Type: application/json; charset=UTF-8');
+    if (!verificarCsrf()) {
+        http_response_code(403);
+        echo json_encode(['error' => 'Solicitud inválida']);
+        exit;
+    }
     $pAjax = (string) ($_POST['perfil'] ?? '');
     $idStr = (string) ($_POST['id'] ?? '');
     try {
         if ($pAjax === '' || !is_numeric($idStr)) {
             throw new InvalidArgumentException('params');
         }
-        $con = ConexionDB::getConexion();
-        $ps  = $con->prepare('SELECT 1 FROM usuarios WHERE perfil_key = ? AND cliente_id = ?');
-        $ps->execute([$pAjax, $clienteId]);
-        if (!$ps->fetch()) {
+        if (!PerfilDAO::perteneceACliente($pAjax, $clienteId) || !ContenidoDAO::getById((int)$idStr)) {
             throw new RuntimeException('perfil no autorizado');
         }
         $esFav = FavoritoDAO::toggle($pAjax, (int) $idStr);
@@ -39,16 +41,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'toggl
 // ── AJAX: toggle "Ver más tarde" ─────────────────────────────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'verdespues') {
     header('Content-Type: application/json; charset=UTF-8');
+    if (!verificarCsrf()) {
+        http_response_code(403);
+        echo json_encode(['error' => 'Solicitud inválida']);
+        exit;
+    }
     $pAjax = (string) ($_POST['perfil'] ?? '');
     $idStr = (string) ($_POST['id'] ?? '');
     try {
         if ($pAjax === '' || !is_numeric($idStr)) {
             throw new InvalidArgumentException('params');
         }
-        $con = ConexionDB::getConexion();
-        $ps  = $con->prepare('SELECT 1 FROM usuarios WHERE perfil_key = ? AND cliente_id = ?');
-        $ps->execute([$pAjax, $clienteId]);
-        if (!$ps->fetch()) {
+        if (!PerfilDAO::perteneceACliente($pAjax, $clienteId) || !ContenidoDAO::getById((int)$idStr)) {
             throw new RuntimeException('perfil no autorizado');
         }
         $enLista = VerDespuesDAO::toggle($pAjax, (int) $idStr);
@@ -70,10 +74,7 @@ if ($perfil === '') {
 $perfilNombre = '';
 $catFav       = 'Acción';
 try {
-    $con = ConexionDB::getConexion();
-    $ps  = $con->prepare('SELECT nombre, cat_fav FROM usuarios WHERE perfil_key = ? AND cliente_id = ?');
-    $ps->execute([$perfil, $clienteId]);
-    $row = $ps->fetch();
+    $row = PerfilDAO::obtenerPropio($perfil, $clienteId);
     if ($row) {
         $perfilNombre             = (string) $row['nombre'];
         $catFav                   = !empty($row['cat_fav']) ? (string) $row['cat_fav'] : 'Acción';
@@ -142,6 +143,7 @@ $perfilEnc = urlencode($perfil);
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="<?= esc(csrfToken()) ?>">
   <title>CinemaxPlus &ndash; Repertorio</title>
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="stylesheet" href="css/estilos_cinemax.css">
@@ -156,8 +158,10 @@ $perfilEnc = urlencode($perfil);
       <a href="favoritos.php?perfil=<?= $perfilEnc ?>">Mis Favoritos</a>
       <a href="reporte_avance.php">Mi Avance</a>
       <a href="reporte_cuenta.php">Mi Cuenta</a>
+      <a href="membresia.php">Membres&iacute;a</a>
       <a href="contactanos.php">Nuestro Equipo</a>
     </div>
+    <button class="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false">&#9776;</button>
     <a href="usuarios.php" class="user-icon" title="Cambiar perfil">
       <?= $perfilNombre === '' ? '?' : esc(mb_strtoupper(mb_substr($perfilNombre, 0, 1, 'UTF-8'), 'UTF-8')) ?>
     </a>
@@ -302,7 +306,7 @@ $perfilEnc = urlencode($perfil);
 
   <!-- ══ Footer ══════════════════════════════════════════════════════ -->
   <footer>
-    <p>&copy; 2025 CinemaxPlus &mdash; Todos los derechos reservados</p>
+    <p>&copy; 2026 CinemaxPlus &mdash; Todos los derechos reservados</p>
     <p style="margin-top:8px;">
       <a href="logout.php" style="color:var(--brand); text-decoration:none;">Cerrar sesi&oacute;n</a>
     </p>
@@ -310,15 +314,16 @@ $perfilEnc = urlencode($perfil);
 
   <script>
     const PERFIL_KEY = '<?= escJs($perfil) ?>';
+    const CSRF_TOKEN = '<?= escJs(csrfToken()) ?>';
     const ICON_RELOJ_JS = '<?= escJs($ICON_RELOJ) ?>';
     const ICON_RELOJ_LLENO_JS = '<?= escJs($ICON_RELOJ_LLENO) ?>';
 
     async function toggleFav(btn, id) {
-        const body = 'action=toggle&perfil=' + encodeURIComponent(PERFIL_KEY) + '&id=' + id;
+        const body = 'action=toggle&perfil=' + encodeURIComponent(PERFIL_KEY) + '&id=' + id + '&csrf_token=' + encodeURIComponent(CSRF_TOKEN);
         try {
             const res  = await fetch('repertorio.php', {
                 method : 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': CSRF_TOKEN },
                 body
             });
             const data = await res.json();
@@ -337,11 +342,11 @@ $perfilEnc = urlencode($perfil);
     }
 
     async function toggleVerDespues(btn, id) {
-        const body = 'action=verdespues&perfil=' + encodeURIComponent(PERFIL_KEY) + '&id=' + id;
+        const body = 'action=verdespues&perfil=' + encodeURIComponent(PERFIL_KEY) + '&id=' + id + '&csrf_token=' + encodeURIComponent(CSRF_TOKEN);
         try {
             const res  = await fetch('repertorio.php', {
                 method : 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': CSRF_TOKEN },
                 body
             });
             const data = await res.json();
@@ -386,5 +391,6 @@ $perfilEnc = urlencode($perfil);
     }
   </script>
 
+  <script src="js/nav.js"></script>
 </body>
 </html>
