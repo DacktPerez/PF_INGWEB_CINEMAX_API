@@ -25,7 +25,7 @@
 ## Flujo de trabajo para el siguiente agente
 
 1. Registrar rama, SHA y estado con `git status --short --branch --untracked-files=all`. Revisar archivos nuevos además del diff. Contrastar implementación con el [contrato](docs/openapi.yaml) y el [plan](docs/superpowers/plans/2026-12-05-api-peliculas.md).
-2. Usar Xunlie antes de editar código o documentación mantenida. Delimitar archivos y criterios comprobables. Si se delega, entregar solo la tarea acotada y revisar el diff y sus pruebas al recibirla.
+2. Delimitar archivos y criterios comprobables. Si se delega, entregar solo la tarea acotada y revisar el diff y sus pruebas al recibirla.
 3. Ejecutar las pruebas en un proyecto Compose y volumen de QA propios. Mantener el mismo nombre de proyecto y archivo de entorno en todos los comandos de esa ejecución. Usar cuentas sintéticas y variables locales. Excluir de Git contraseñas, cookies, tokens y `local-work/`.
 4. Para cada cambio en rutas, campos, permisos o códigos HTTP, revisar en conjunto el controlador, OpenAPI, la colección de Postman y la pantalla consumidora. Para cambios en datos, comprobar por separado instalación nueva y migración. El [README principal](README.md) contiene los comandos.
 5. En la entrega registrar SHA exacto, entorno, rol, pasos, esperado y obtenido; adjuntar evidencia sin secretos. Identificar qué se comprobó por HTTP, en navegador y con cada herramienta oficial. Repetir las pruebas afectadas después del último cambio y señalar lo que quede pendiente.
