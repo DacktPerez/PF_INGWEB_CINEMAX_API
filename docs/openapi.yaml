@@ -41,6 +41,8 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ApiError' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '500': { $ref: '#/components/responses/InternalError' }
     post:
       operationId: crearPelicula
       summary: Crear título (administrador)
@@ -79,6 +81,8 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ApiError' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '500': { $ref: '#/components/responses/InternalError' }
   /peliculas/{id}:
     parameters:
       - { in: path, name: id, required: true, schema: { type: integer, minimum: 1 } }
@@ -106,6 +110,8 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ApiError' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '500': { $ref: '#/components/responses/InternalError' }
     put:
       operationId: reemplazarPelicula
       summary: Reemplazar título completo (administrador)
@@ -123,6 +129,10 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/RespuestaPelicula' }
+          headers:
+            ETag:
+              description: Nueva versión del título
+              schema: { type: string, pattern: '^"[0-9]+"$' }
         '401':
           description: Sesion sin una identidad activa
           content:
@@ -153,6 +163,8 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ApiError' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '500': { $ref: '#/components/responses/InternalError' }
     delete:
       operationId: desactivarPelicula
       summary: Desactivar título (administrador, idempotente)
@@ -179,11 +191,28 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ApiError' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '500': { $ref: '#/components/responses/InternalError' }
 components:
   securitySchemes:
     cookieSession: { type: apiKey, in: cookie, name: PHPSESSID }
     csrf: { type: apiKey, in: header, name: X-CSRF-Token }
     requestedWith: { type: apiKey, in: header, name: X-Requested-With, description: Debe valer XMLHttpRequest }
+  responses:
+    MethodNotAllowed:
+      description: Método no permitido
+      headers:
+        Allow:
+          description: Métodos permitidos para la ruta
+          schema: { type: string, example: 'GET, POST' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    InternalError:
+      description: Error interno no controlado
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
   schemas:
     ListadoPeliculas:
       type: object

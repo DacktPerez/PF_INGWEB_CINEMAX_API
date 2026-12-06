@@ -20,7 +20,7 @@ Proyecto semestral de **Ingeniería Web (UTP-FISC)**.
 - PHP 8.1 o superior con extensión `pdo_mysql` (XAMPP 8.2 es suficiente).
 - MySQL 8 o MariaDB 10.4+.
 - Docker Desktop + Docker Compose (opcional, para la ejecución containerizada).
-- Node.js 18+ (solo para las pruebas Cypress).
+- Node.js 20+ (solo para las pruebas Cypress).
 
 ## Cuentas de demostración
 
@@ -93,6 +93,15 @@ database/            Migración 0.1 y permisos de la cuenta de aplicación
 *.php                Páginas de la aplicación
 database_mariadb.sql Esquema + datos de demostración (InnoDB, claves foráneas)
 ```
+
+## Documentación del proyecto
+
+- **Actores y casos de uso:** `CU_Y_ACTORES.md`.
+- **Requisitos y trazabilidad:** `docs/trazabilidad.md`.
+- **Modelos UWE:** `docs/uwe/` (fuente `.puml` y PNG).
+- **Mapa del sitio, recorridos y prototipos:** `docs/diseno/`.
+- **Casos de prueba y evidencias:** `docs/pruebas/`.
+- **API:** `docs/api.md`, `docs/openapi.yaml`, `docs/api.http` y la colección Postman.
 
 ## Pruebas
 

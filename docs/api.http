@@ -1,0 +1,95 @@
+@baseUrl = http://localhost/PF_INGWEB_CINEMAX_API
+@email = admin@test.com
+@password = 123456
+@csrf = PEGAR_AQUI_EL_TOKEN_CSRF
+@id = 61
+
+### 1. Iniciar sesión administrador (guarda la cookie de sesión)
+POST {{baseUrl}}/login.php
+Content-Type: application/x-www-form-urlencoded
+
+email={{email}}&password={{password}}
+
+### 2. Abrir el panel y copiar el token de <meta name="csrf-token">
+# Reemplaza @csrf con el valor que aparece en content="..."
+GET {{baseUrl}}/admin_peliculas.php
+
+### 3. Listar títulos (público)
+GET {{baseUrl}}/api/v1/peliculas?limite=2
+
+### 4. Listar animación (público)
+GET {{baseUrl}}/api/v1/peliculas?genero=Animaci%C3%B3n&limite=2
+
+### 5. Consultar un título (público)
+GET {{baseUrl}}/api/v1/peliculas/1
+
+### 6. Consultar como administrador (incluye video_url y ETag)
+GET {{baseUrl}}/api/v1/peliculas/1
+
+### 7. Crear un título (administrador)
+POST {{baseUrl}}/api/v1/peliculas
+Content-Type: application/json
+X-Requested-With: XMLHttpRequest
+X-CSRF-Token: {{csrf}}
+
+{
+  "titulo": "Documentacion HTTP",
+  "genero": "Drama",
+  "anio": 2024,
+  "duracion": 100,
+  "imagen_url": "https://example.com/http.jpg",
+  "video_url": null,
+  "estado": "activo"
+}
+
+### 8. Editar con la versión vigente (usa el ETag del paso 7)
+PUT {{baseUrl}}/api/v1/peliculas/{{id}}
+Content-Type: application/json
+X-Requested-With: XMLHttpRequest
+X-CSRF-Token: {{csrf}}
+If-Match: "1"
+
+{
+  "titulo": "Documentacion HTTP editada",
+  "genero": "Drama",
+  "anio": 2024,
+  "duracion": 101,
+  "imagen_url": "https://example.com/http.jpg",
+  "video_url": null,
+  "estado": "activo"
+}
+
+### 9. Forzar versión obsoleta (debe responder 412)
+PUT {{baseUrl}}/api/v1/peliculas/{{id}}
+Content-Type: application/json
+X-Requested-With: XMLHttpRequest
+X-CSRF-Token: {{csrf}}
+If-Match: "1"
+
+{
+  "titulo": "Documentacion HTTP editada",
+  "genero": "Drama",
+  "anio": 2024,
+  "duracion": 102,
+  "imagen_url": "https://example.com/http.jpg",
+  "video_url": null,
+  "estado": "activo"
+}
+
+### 10. Desactivar (204, baja lógica)
+DELETE {{baseUrl}}/api/v1/peliculas/{{id}}
+X-Requested-With: XMLHttpRequest
+X-CSRF-Token: {{csrf}}
+
+### 11. Errores esperados
+# 404: título inexistente
+GET {{baseUrl}}/api/v1/peliculas/999999
+
+### 422: límite fuera de rango
+GET {{baseUrl}}/api/v1/peliculas?limite=101
+
+### 401: estado inactivo sin sesión (ejecutar sin cookie)
+GET {{baseUrl}}/api/v1/peliculas?estado=inactivo
+
+### 405: método no permitido
+PATCH {{baseUrl}}/api/v1/peliculas

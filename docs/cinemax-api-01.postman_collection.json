@@ -7,15 +7,15 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://127.0.0.1:18951"
+      "value": "http://localhost/PF_INGWEB_CINEMAX_API"
     },
     {
       "key": "email",
-      "value": ""
+      "value": "admin@test.com"
     },
     {
       "key": "password",
-      "value": ""
+      "value": "123456"
     },
     {
       "key": "csrfToken",
@@ -291,7 +291,7 @@
       ]
     },
     {
-      "name": "6. Bajar título (repetir para comprobar idempotencia)",
+      "name": "8. Bajar título (idempotente)",
       "request": {
         "method": "DELETE",
         "header": [
