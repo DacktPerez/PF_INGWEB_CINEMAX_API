@@ -100,10 +100,10 @@ database_mariadb.sql Esquema + datos de demostración (InnoDB, claves foráneas)
 
 ```bash
 npm install
-CYPRESS_BASE_URL=http://localhost/PF_INGWEB_CINEMAX_API npx cypress run
+CYPRESS_BASE_URL=http://localhost/PF_INGWEB_CINEMAX_API npx cypress run --browser chrome
 ```
 
-Los casos, resultados y capturas están en `docs/pruebas/`. También se puede abrir el runner con `npx cypress open`.
+Los casos, resultados y capturas están en `docs/pruebas/`. También se puede abrir el runner con `npx cypress open`. Se recomienda Chrome o Edge: el navegador Electron que trae Cypress está deprecado y las capturas de pantalla pueden agotar el tiempo de espera.
 
 ### Smoke de la API
 

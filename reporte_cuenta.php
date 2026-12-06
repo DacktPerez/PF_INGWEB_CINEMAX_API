@@ -92,6 +92,8 @@ $reporte   = ReporteDAO::cuenta($clienteId);
         }
         @media (max-width: 700px) {
             table { font-size: 13px; }
+            .report-container { padding: 30px 14px 50px; }
+            .report-card { padding: 16px; overflow-x: auto; }
         }
     </style>
 </head>
