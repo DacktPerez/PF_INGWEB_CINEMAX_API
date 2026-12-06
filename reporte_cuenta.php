@@ -9,6 +9,7 @@ $reporte   = ReporteDAO::cuenta($clienteId);
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Reporte de Cuenta - CinemaxPlus</title>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="stylesheet" href="css/estilos_cinemax.css">
@@ -104,12 +105,16 @@ $reporte   = ReporteDAO::cuenta($clienteId);
             <a href="reporte_cuenta.php" class="active">Mi Cuenta</a>
             <a href="membresia.php">Membres&iacute;a</a>
         </div>
+        <button class="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false">&#9776;</button>
         <a href="logout.php" class="user-icon" title="Cerrar sesi&oacute;n">&#9099;</a>
     </nav>
 
     <main class="report-container">
         <h1 class="report-title">Reporte de cuenta</h1>
         <p class="report-subtitle">Resumen del cliente, membres&iacute;a activa e informaci&oacute;n de perfiles.</p>
+        <div style="margin:-10px 0 24px;">
+            <a href="perfil.php" class="btn btn-outline">Editar mis datos</a>
+        </div>
 
         <?php if ($reporte === null): ?>
             <div class="alert">No se encontr&oacute; informaci&oacute;n de tu cuenta. Intenta iniciar sesi&oacute;n de nuevo.</div>
@@ -220,5 +225,6 @@ $reporte   = ReporteDAO::cuenta($clienteId);
             </section>
         <?php endif; ?>
     </main>
+    <script src="js/nav.js"></script>
 </body>
 </html>

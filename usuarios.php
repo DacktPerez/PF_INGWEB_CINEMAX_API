@@ -13,6 +13,8 @@ $avatares = [
     'img/avatars/spongebob.png',
 ];
 
+$generosPermitidos = ['Acción', 'Drama', 'Comedia', 'Terror', 'Ciencia Ficción', 'Animación', 'Aventura'];
+
 function avatarDe(?string $avatar, string $perfilKey, array $avatares): string
 {
     if ($avatar !== null && $avatar !== '') {
@@ -67,11 +69,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $genero = (string) ($_POST['generoFavorito'] ?? 'Acción');
     $avatar = (string) ($_POST['avatar'] ?? '');
 
+    if (!in_array($genero, $generosPermitidos, true)) {
+        $genero = 'Acción';
+    }
+
     if (!in_array($avatar, $avatares, true)) {
         $avatar = $avatares[0];
     }
 
-    if ($nombre !== '') {
+    if ($nombre !== '' && mb_strlen($nombre, 'UTF-8') <= 50) {
         $nombreNorm = preg_replace('/\s+/', '', mb_strtolower($nombre, 'UTF-8'));
         $perfilKey  = $clienteId . '_' . $nombreNorm;
 
@@ -95,7 +101,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $mensaje = 'No se pudo crear el perfil. Intenta de nuevo.';
         }
     } else {
-        $mensaje = 'El nombre no puede estar vacío.';
+        $mensaje = 'El nombre debe tener entre 1 y 50 caracteres.';
     }
 }
 
@@ -173,7 +179,8 @@ try {
       </div>
     <?php endif; ?>
 
-    <div style="text-align:center; margin-top:40px;">
+    <div style="text-align:center; margin-top:40px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <a href="perfil.php" class="btn btn-outline">Datos de mi cuenta</a>
       <a href="logout.php" class="btn btn-outline">Cerrar sesi&oacute;n</a>
     </div>
   </div>
