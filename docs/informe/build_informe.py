@@ -220,6 +220,29 @@ img.narrow { max-width: 9cm; }
   margin: 0 0 8mm;
 }
 .toc ol { font-size: 11pt; line-height: 2.0; margin-left: 8mm; }
+.toc-list { list-style: none; margin: 0; padding: 0; font-size: 10.8pt; }
+.toc-list li { margin: 0; padding: 5px 0; }
+.toc-list a {
+  display: flex;
+  align-items: baseline;
+  color: #1f2a24;
+  text-decoration: none;
+  gap: 6px;
+}
+.toc-list .toc-label { flex: 0 1 auto; }
+.toc-list .toc-dots {
+  flex: 1 1 auto;
+  border-bottom: 1px dotted #9ab5a5;
+  min-width: 16px;
+  transform: translateY(-3px);
+}
+.toc-list .toc-page {
+  flex: 0 0 auto;
+  font-weight: 600;
+  color: #146c43;
+  min-width: 22px;
+  text-align: right;
+}
 .toc-note { font-size: 9pt; color: #6b7a72; margin-top: 12mm; }
 .pagebreak { page-break-after: always; }
 blockquote {

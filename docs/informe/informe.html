@@ -191,6 +191,29 @@ img.narrow { max-width: 9cm; }
   margin: 0 0 8mm;
 }
 .toc ol { font-size: 11pt; line-height: 2.0; margin-left: 8mm; }
+.toc-list { list-style: none; margin: 0; padding: 0; font-size: 10.8pt; }
+.toc-list li { margin: 0; padding: 5px 0; }
+.toc-list a {
+  display: flex;
+  align-items: baseline;
+  color: #1f2a24;
+  text-decoration: none;
+  gap: 6px;
+}
+.toc-list .toc-label { flex: 0 1 auto; }
+.toc-list .toc-dots {
+  flex: 1 1 auto;
+  border-bottom: 1px dotted #9ab5a5;
+  min-width: 16px;
+  transform: translateY(-3px);
+}
+.toc-list .toc-page {
+  flex: 0 0 auto;
+  font-weight: 600;
+  color: #146c43;
+  min-width: 22px;
+  text-align: right;
+}
 .toc-note { font-size: 9pt; color: #6b7a72; margin-top: 12mm; }
 .pagebreak { page-break-after: always; }
 blockquote {
@@ -203,7 +226,7 @@ blockquote {
 </style>
 </head>
 <body>
-<div class="cover">
+<div class="cover" id="sec-1">
 <p class="uni">UNIVERSIDAD TECNOLÓGICA DE PANAMÁ</p>
 <p class="fac">Facultad de Ingeniería de Sistemas Computacionales<br>Departamento de Programación de Computadoras</p>
 <p class="course">INGENIERÍA WEB</p>
@@ -221,22 +244,22 @@ blockquote {
 
 <div class="toc">
 <h2 class="toc-title">Contenido</h2>
-<ol>
-<li>Portada e integrantes</li>
-<li>Problema, objetivos y alcance</li>
-<li>Requisitos y casos de uso</li>
-<li>Modelos UWE</li>
-<li>Diseño de contenido, mapa del sitio y prototipos</li>
-<li>Arquitectura de la aplicación y diseño de la base de datos</li>
-<li>Documentación de la API</li>
-<li>Tabla de trazabilidad</li>
-<li>Pruebas y resultados</li>
-<li>Limitaciones, conclusiones y referencias</li>
-</ol>
-<p class="toc-note">Anexos: cuentas de demostración, instalación, estructura del repositorio y evidencias.</p>
+<ul class="toc-list">
+<li><a href="#sec-1"><span class="toc-label">1. Portada e integrantes</span><span class="toc-dots"></span><span class="toc-page">1</span></a></li>
+<li><a href="#sec-2"><span class="toc-label">2. Problema, objetivos y alcance</span><span class="toc-dots"></span><span class="toc-page">3</span></a></li>
+<li><a href="#sec-3"><span class="toc-label">3. Requisitos y casos de uso</span><span class="toc-dots"></span><span class="toc-page">5</span></a></li>
+<li><a href="#sec-4"><span class="toc-label">4. Modelos UWE</span><span class="toc-dots"></span><span class="toc-page">7</span></a></li>
+<li><a href="#sec-5"><span class="toc-label">5. Diseño de contenido, mapa del sitio y prototipos</span><span class="toc-dots"></span><span class="toc-page">15</span></a></li>
+<li><a href="#sec-6"><span class="toc-label">6. Arquitectura de la aplicación y diseño de la base de datos</span><span class="toc-dots"></span><span class="toc-page">22</span></a></li>
+<li><a href="#sec-7"><span class="toc-label">7. Documentación de la API</span><span class="toc-dots"></span><span class="toc-page">25</span></a></li>
+<li><a href="#sec-8"><span class="toc-label">8. Tabla de trazabilidad</span><span class="toc-dots"></span><span class="toc-page">28</span></a></li>
+<li><a href="#sec-9"><span class="toc-label">9. Pruebas y resultados</span><span class="toc-dots"></span><span class="toc-page">29</span></a></li>
+<li><a href="#sec-10"><span class="toc-label">10. Limitaciones, conclusiones y referencias</span><span class="toc-dots"></span><span class="toc-page">35</span></a></li>
+<li><a href="#sec-anexos"><span class="toc-label">Anexos: cuentas de demostración, instalación y evidencias</span><span class="toc-dots"></span><span class="toc-page">36</span></a></li>
+</ul>
 </div>
 
-<h1>2. Problema, objetivos y alcance</h1>
+<h1 id="sec-2">2. Problema, objetivos y alcance</h1>
 <h2>2.1 Contexto y problema</h2>
 <p>El consumo de cine y series suele repartirse entre distintas plataformas, con catálogos, perfiles y listas independientes. Para el usuario final resulta incómodo recordar qué título estaba viendo, en qué perfil y en qué minuto lo dejó; del lado administrativo, mantener un catálogo actualizado sin una herramienta dedicada facilita inconsistencias en los datos. En el marco de la asignatura, el proyecto busca integrar en una sola solución el análisis de requisitos, el modelado UWE, el diseño de interfaces, la persistencia relacional y una API propia.</p>
 <p><strong>CinemaxPlus</strong> aborda esta necesidad mediante una aplicación web que centraliza un catálogo de 35 títulos, perfiles independientes por cuenta, favoritos, lista "Ver más tarde", control de avance de reproducción, membresías y reportes. El administrador gestiona el catálogo desde un panel web conectado a la API JSON del proyecto. Para el plan Premium se implementó un flujo de pago simulado con validación de tarjeta mediante el algoritmo de Luhn.</p>
@@ -344,7 +367,7 @@ blockquote {
 </tr>
 </tbody>
 </table>
-<h1>3. Requisitos y casos de uso</h1>
+<h1 id="sec-3">3. Requisitos y casos de uso</h1>
 <h2>3.1 Requisitos funcionales</h2>
 <table>
 <thead>
@@ -617,7 +640,7 @@ blockquote {
 </table>
 <h2>3.6 Decisión de alcance sobre perfiles</h2>
 <p>En esta versión se decidió <strong>no incluir la edición de perfiles de streaming existentes</strong>: los perfiles se crean y se eliminan según necesidad. Por el contrario, sí se implementó la actualización de los datos personales y credenciales de la cuenta principal (RF-03) en <code>perfil.php</code>. Esta decisión se refleja tanto en los casos de uso como en la sección de limitaciones.</p>
-<h1>4. Modelos UWE</h1>
+<h1 id="sec-4">4. Modelos UWE</h1>
 <p>La metodología UWE (UML-based Web Engineering) organiza el diseño de una aplicación web en cuatro modelos complementarios: requisitos, contenido, navegación y presentación. Los diagramas se elaboraron con PlantUML y se revisaron al cierre del desarrollo para asegurar correspondencia con la implementación final; los archivos fuente <code>.puml</code> y sus imágenes se encuentran en <code>docs/uwe/</code>.</p>
 <h2>4.1 Modelo de requisitos</h2>
 <p><img class="tall" src="../uwe/01-requisitos.png" alt="Modelo de requisitos UWE"></p>
@@ -653,7 +676,7 @@ blockquote {
 <li><strong>Presentación y pantallas reales:</strong> las vistas modeladas coinciden con las capturas documentadas en <code>docs/diseno/prototipos/</code>.</li>
 <li><strong>Trazabilidad:</strong> la tabla de la sección 8 enlaza cada requisito con sus casos de uso, rutas, componentes y pruebas.</li>
 </ul>
-<h1>5. Diseño de contenido, mapa del sitio y prototipos</h1>
+<h1 id="sec-5">5. Diseño de contenido, mapa del sitio y prototipos</h1>
 <h2>5.1 Mapa del sitio</h2>
 <p><img class="wide" src="../diseno/01-mapa-del-sitio.png" alt="Mapa del sitio"></p>
 <p class="caption">Figura 5.1. Mapa del sitio: público, cliente, administrador y servicios de API.</p>
@@ -857,7 +880,7 @@ blockquote {
 <li><strong>Móvil:</strong> el menú se convierte en hamburguesa; las tablas del reporte se desplazan dentro de su tarjeta; la portada no se recorta y no hay desborde horizontal a 375×812.</li>
 <li><strong>Escritorio:</strong> barra horizontal, hero, carruseles y formularios centrados a 1280×800.</li>
 </ul>
-<h1>6. Arquitectura de la aplicación y diseño de la base de datos</h1>
+<h1 id="sec-6">6. Arquitectura de la aplicación y diseño de la base de datos</h1>
 <h2>6.1 Arquitectura</h2>
 <p><img class="wide" src="../arquitectura/01-arquitectura.png" alt="Arquitectura"></p>
 <p class="caption">Figura 6.1. Capas de presentación, lógica y acceso a datos, API JSON y MariaDB.</p>
@@ -1023,7 +1046,7 @@ blockquote {
 </tbody>
 </table>
 <p>El README documenta ambos caminos y las cuentas demo. El script de base elimina y recrea <code>cinemax_plus</code>; debe usarse en una instalación limpia.</p>
-<h1>7. Documentación de la API</h1>
+<h1 id="sec-7">7. Documentación de la API</h1>
 <p>La documentación completa, con ejemplos de solicitud/respuesta y errores, está en <code>docs/api.md</code>. El contrato está en <code>docs/openapi.yaml</code>; las peticiones reproducibles en <code>docs/api.http</code> y en la colección Postman.</p>
 <h2>7.1 Base y formato</h2>
 <ul>
@@ -1327,7 +1350,7 @@ blockquote {
 </code></pre>
 <h2>7.7 Consumo desde la aplicación</h2>
 <p>La vista <code>admin_peliculas.php</code> carga el cliente <code>api/admin.js</code>, el cual consume la API mediante <code>fetch</code> para listar, filtrar, crear, editar y desactivar títulos del catálogo. En cada operación envía la cookie de sesión y, para las escrituras, adjunta <code>X-Requested-With</code>, <code>X-CSRF-Token</code> y <code>If-Match</code> en el caso de <code>PUT</code>. De esta manera, el módulo administrativo opera directamente sobre la API propia del sistema.</p>
-<h1>8. Tabla de trazabilidad</h1>
+<h1 id="sec-8">8. Tabla de trazabilidad</h1>
 <table>
 <thead>
 <tr>
@@ -1433,7 +1456,7 @@ blockquote {
 </tbody>
 </table>
 <p>La tabla completa, junto con la relación detallada entre requisitos, casos de uso y actores, se encuentra en <code>docs/trazabilidad.md</code>, y el detalle de cada caso de prueba en <code>docs/pruebas/casos-de-prueba.md</code>.</p>
-<h1>9. Pruebas y resultados</h1>
+<h1 id="sec-9">9. Pruebas y resultados</h1>
 <h2>9.1 Estrategia y entorno</h2>
 <p>Para validar la aplicación se combinaron pruebas de endpoints con <code>curl</code>, recorridos manuales en navegador y una suite de 29 pruebas automatizadas con Cypress. Estas cubren el flujo principal, el CRUD administrativo, las validaciones de formularios y API, el control de acceso y la navegación en escritorio y móvil. La ejecución se realizó con <strong>Google Chrome</strong> (se evitó el navegador Electron integrado en Cypress por tiempos de espera al generar capturas) sobre XAMPP con PHP 8.2.12 y MariaDB 10.4.32.</p>
 <table>
@@ -1804,7 +1827,7 @@ blockquote {
 <li>Los escenarios automatizados crean cuentas, perfiles y títulos temporales durante su corrida, por lo que se recomienda reimportar <code>database_mariadb.sql</code> antes de realizar una demostración limpia.</li>
 <li>La validación del flujo de pago emplea números de tarjeta de prueba (Luhn) y el reproductor utiliza enlaces externos de video para demostración.</li>
 </ul>
-<h1>10. Limitaciones, conclusiones y referencias</h1>
+<h1 id="sec-10">10. Limitaciones, conclusiones y referencias</h1>
 <h2>10.1 Limitaciones del sistema</h2>
 <ol>
 <li><strong>Pago simulado:</strong> el módulo Premium valida número de tarjeta (Luhn), CVV y vencimiento, pero no se conecta con una pasarela bancaria real ni procesa cobros.</li>
@@ -1832,7 +1855,7 @@ blockquote {
 <li>Cypress.io. <em>Cypress Documentation</em>. https://docs.cypress.io/</li>
 <li>PlantUML. <em>PlantUML Language Reference Guide</em>. https://plantuml.com/</li>
 </ul>
-<h1>Anexos</h1>
+<h1 id="sec-anexos">Anexos</h1>
 <h2>Anexo A. Cuentas de demostración e instalación</h2>
 <table>
 <thead>
@@ -1871,7 +1894,7 @@ blockquote {
 <li>Diseño e interfaces: <code>docs/diseno/</code> (mapa del sitio, recorridos por rol y 16 capturas de pantallas).</li>
 <li>Pruebas y evidencias: <code>docs/pruebas/</code> (casos detallados, log de ejecución, 15 capturas y 2 respuestas JSON).</li>
 <li>Documentación y colecciones de la API: <code>docs/api.md</code>, <code>docs/openapi.yaml</code>, <code>docs/api.http</code> y colección Postman.</li>
-<li>Informe final y guía de presentación: <code>docs/informe/Informe_CinemaxPlus.pdf</code> y <code>docs/sustentacion/guion-15min.md</code>.</li>
+<li>Informe final: <code>docs/informe/Informe_CinemaxPlus.pdf</code>.</li>
 </ul>
 </body>
 </html>

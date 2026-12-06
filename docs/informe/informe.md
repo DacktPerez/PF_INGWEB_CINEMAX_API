@@ -1,4 +1,4 @@
-<div class="cover">
+<div class="cover" id="sec-1">
 <p class="uni">UNIVERSIDAD TECNOLÓGICA DE PANAMÁ</p>
 <p class="fac">Facultad de Ingeniería de Sistemas Computacionales<br>Departamento de Programación de Computadoras</p>
 <p class="course">INGENIERÍA WEB</p>
@@ -16,22 +16,22 @@
 
 <div class="toc">
 <h2 class="toc-title">Contenido</h2>
-<ol>
-<li>Portada e integrantes</li>
-<li>Problema, objetivos y alcance</li>
-<li>Requisitos y casos de uso</li>
-<li>Modelos UWE</li>
-<li>Diseño de contenido, mapa del sitio y prototipos</li>
-<li>Arquitectura de la aplicación y diseño de la base de datos</li>
-<li>Documentación de la API</li>
-<li>Tabla de trazabilidad</li>
-<li>Pruebas y resultados</li>
-<li>Limitaciones, conclusiones y referencias</li>
-</ol>
-<p class="toc-note">Anexos: cuentas de demostración, instalación, estructura del repositorio y evidencias.</p>
+<ul class="toc-list">
+<li><a href="#sec-1"><span class="toc-label">1. Portada e integrantes</span><span class="toc-dots"></span><span class="toc-page">1</span></a></li>
+<li><a href="#sec-2"><span class="toc-label">2. Problema, objetivos y alcance</span><span class="toc-dots"></span><span class="toc-page">3</span></a></li>
+<li><a href="#sec-3"><span class="toc-label">3. Requisitos y casos de uso</span><span class="toc-dots"></span><span class="toc-page">5</span></a></li>
+<li><a href="#sec-4"><span class="toc-label">4. Modelos UWE</span><span class="toc-dots"></span><span class="toc-page">7</span></a></li>
+<li><a href="#sec-5"><span class="toc-label">5. Diseño de contenido, mapa del sitio y prototipos</span><span class="toc-dots"></span><span class="toc-page">15</span></a></li>
+<li><a href="#sec-6"><span class="toc-label">6. Arquitectura de la aplicación y diseño de la base de datos</span><span class="toc-dots"></span><span class="toc-page">22</span></a></li>
+<li><a href="#sec-7"><span class="toc-label">7. Documentación de la API</span><span class="toc-dots"></span><span class="toc-page">25</span></a></li>
+<li><a href="#sec-8"><span class="toc-label">8. Tabla de trazabilidad</span><span class="toc-dots"></span><span class="toc-page">28</span></a></li>
+<li><a href="#sec-9"><span class="toc-label">9. Pruebas y resultados</span><span class="toc-dots"></span><span class="toc-page">29</span></a></li>
+<li><a href="#sec-10"><span class="toc-label">10. Limitaciones, conclusiones y referencias</span><span class="toc-dots"></span><span class="toc-page">35</span></a></li>
+<li><a href="#sec-anexos"><span class="toc-label">Anexos: cuentas de demostración, instalación y evidencias</span><span class="toc-dots"></span><span class="toc-page">36</span></a></li>
+</ul>
 </div>
 
-# 2. Problema, objetivos y alcance
+# 2. Problema, objetivos y alcance {#sec-2}
 
 ## 2.1 Contexto y problema
 
@@ -97,7 +97,7 @@ Se aplicó un desarrollo incremental con modelado UWE antes de la implementació
 | Modelos | PlantUML 1.2025.10 (UWE) |
 | Despliegue | XAMPP y Docker Compose |
 
-# 3. Requisitos y casos de uso
+# 3. Requisitos y casos de uso {#sec-3}
 
 ## 3.1 Requisitos funcionales
 
@@ -186,7 +186,7 @@ La descripción completa de cada caso, con flujo básico y alternos, está en `C
 
 En esta versión se decidió **no incluir la edición de perfiles de streaming existentes**: los perfiles se crean y se eliminan según necesidad. Por el contrario, sí se implementó la actualización de los datos personales y credenciales de la cuenta principal (RF-03) en `perfil.php`. Esta decisión se refleja tanto en los casos de uso como en la sección de limitaciones.
 
-# 4. Modelos UWE
+# 4. Modelos UWE {#sec-4}
 
 La metodología UWE (UML-based Web Engineering) organiza el diseño de una aplicación web en cuatro modelos complementarios: requisitos, contenido, navegación y presentación. Los diagramas se elaboraron con PlantUML y se revisaron al cierre del desarrollo para asegurar correspondencia con la implementación final; los archivos fuente `.puml` y sus imágenes se encuentran en `docs/uwe/`.
 
@@ -238,7 +238,7 @@ Cada clase `<<presentationClass>>` representa una pantalla y enumera sus element
 - **Presentación y pantallas reales:** las vistas modeladas coinciden con las capturas documentadas en `docs/diseno/prototipos/`.
 - **Trazabilidad:** la tabla de la sección 8 enlaza cada requisito con sus casos de uso, rutas, componentes y pruebas.
 
-# 5. Diseño de contenido, mapa del sitio y prototipos
+# 5. Diseño de contenido, mapa del sitio y prototipos {#sec-5}
 
 ## 5.1 Mapa del sitio
 
@@ -326,7 +326,7 @@ Las siguientes capturas son reales, tomadas de la aplicación con la semilla de 
 - **Móvil:** el menú se convierte en hamburguesa; las tablas del reporte se desplazan dentro de su tarjeta; la portada no se recorta y no hay desborde horizontal a 375×812.
 - **Escritorio:** barra horizontal, hero, carruseles y formularios centrados a 1280×800.
 
-# 6. Arquitectura de la aplicación y diseño de la base de datos
+# 6. Arquitectura de la aplicación y diseño de la base de datos {#sec-6}
 
 ## 6.1 Arquitectura
 
@@ -400,7 +400,7 @@ Decisiones de diseño:
 
 El README documenta ambos caminos y las cuentas demo. El script de base elimina y recrea `cinemax_plus`; debe usarse en una instalación limpia.
 
-# 7. Documentación de la API
+# 7. Documentación de la API {#sec-7}
 
 La documentación completa, con ejemplos de solicitud/respuesta y errores, está en `docs/api.md`. El contrato está en `docs/openapi.yaml`; las peticiones reproducibles en `docs/api.http` y en la colección Postman.
 
@@ -544,7 +544,7 @@ Ejecuta una baja lógica cambiando `estado` a `inactivo` para conservar favorito
 
 La vista `admin_peliculas.php` carga el cliente `api/admin.js`, el cual consume la API mediante `fetch` para listar, filtrar, crear, editar y desactivar títulos del catálogo. En cada operación envía la cookie de sesión y, para las escrituras, adjunta `X-Requested-With`, `X-CSRF-Token` y `If-Match` en el caso de `PUT`. De esta manera, el módulo administrativo opera directamente sobre la API propia del sistema.
 
-# 8. Tabla de trazabilidad
+# 8. Tabla de trazabilidad {#sec-8}
 
 | RF | Caso(s) de uso | Pantalla / ruta | Componente | Prueba(s) |
 |---|---|---|---|---|
@@ -564,7 +564,7 @@ La vista `admin_peliculas.php` carga el cliente `api/admin.js`, el cual consume 
 
 La tabla completa, junto con la relación detallada entre requisitos, casos de uso y actores, se encuentra en `docs/trazabilidad.md`, y el detalle de cada caso de prueba en `docs/pruebas/casos-de-prueba.md`.
 
-# 9. Pruebas y resultados
+# 9. Pruebas y resultados {#sec-9}
 
 ## 9.1 Estrategia y entorno
 
@@ -666,7 +666,7 @@ Durante la ejecución de las pruebas se detectaron y corrigieron los siguientes 
 - Los escenarios automatizados crean cuentas, perfiles y títulos temporales durante su corrida, por lo que se recomienda reimportar `database_mariadb.sql` antes de realizar una demostración limpia.
 - La validación del flujo de pago emplea números de tarjeta de prueba (Luhn) y el reproductor utiliza enlaces externos de video para demostración.
 
-# 10. Limitaciones, conclusiones y referencias
+# 10. Limitaciones, conclusiones y referencias {#sec-10}
 
 ## 10.1 Limitaciones del sistema
 
@@ -695,7 +695,7 @@ Durante la ejecución de las pruebas se detectaron y corrigieron los siguientes 
 - Cypress.io. *Cypress Documentation*. https://docs.cypress.io/
 - PlantUML. *PlantUML Language Reference Guide*. https://plantuml.com/
 
-# Anexos
+# Anexos {#sec-anexos}
 
 ## Anexo A. Cuentas de demostración e instalación
 
@@ -719,4 +719,4 @@ Durante la ejecución de las pruebas se detectaron y corrigieron los siguientes 
 - Diseño e interfaces: `docs/diseno/` (mapa del sitio, recorridos por rol y 16 capturas de pantallas).
 - Pruebas y evidencias: `docs/pruebas/` (casos detallados, log de ejecución, 15 capturas y 2 respuestas JSON).
 - Documentación y colecciones de la API: `docs/api.md`, `docs/openapi.yaml`, `docs/api.http` y colección Postman.
-- Informe final y guía de presentación: `docs/informe/Informe_CinemaxPlus.pdf` y `docs/sustentacion/guion-15min.md`.
+- Informe final: `docs/informe/Informe_CinemaxPlus.pdf`.
