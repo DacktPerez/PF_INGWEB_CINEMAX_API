@@ -52,7 +52,7 @@ describe('Validaciones y campos obligatorios', () => {
         cy.contains('Por favor ingresa tu nombre').should('be.visible');
         cy.contains('Ingresa un correo válido').should('be.visible');
         cy.contains('Mínimo 6 caracteres').should('be.visible');
-        cy.screenshot('03-registro-campos-obligatorios', { capture: 'fullPage' });
+        cy.screenshot('03-registro-campos-obligatorios', { capture: 'viewport', disableTimersAndAnimations: true });
     });
 
     it('rechaza una tarjeta que no cumple Luhn', () => {
@@ -69,7 +69,8 @@ describe('Validaciones y campos obligatorios', () => {
         cy.get('#paymentForm').then(($form) => $form[0].submit());
 
         cy.contains('Número de tarjeta inválido').should('be.visible');
-        cy.screenshot('03-pago-tarjeta-invalida', { capture: 'fullPage' });
+        cy.wait(700);
+        cy.screenshot('03-pago-tarjeta-invalida', { capture: 'viewport' });
     });
 
     it('rechaza una tarjeta vencida', () => {

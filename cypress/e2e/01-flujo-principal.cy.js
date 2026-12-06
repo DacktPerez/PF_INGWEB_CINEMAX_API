@@ -57,6 +57,6 @@ describe('Flujo principal del cliente', () => {
 
         cy.visit('/reporte_cuenta.php');
         cy.contains(nombre).should('be.visible');
-        cy.screenshot('01-flujo-principal-reporte', { capture: 'fullPage', disableTimersAndAnimations: true });
+        cy.screenshot('01-flujo-principal-reporte', { capture: 'viewport', disableTimersAndAnimations: true });
     });
 });
