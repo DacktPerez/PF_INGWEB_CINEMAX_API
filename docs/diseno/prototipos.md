@@ -3,7 +3,7 @@
 **Proyecto:** CinemaxPlus — Guía de Actividad N.º 12
 **Fecha de captura:** 6 de diciembre de 2026
 **Datos:** semilla `database_mariadb.sql` (cuentas y títulos de demostración)
-**Tamaños:** escritorio 1280×800; móvil 390×844 (iPhone X)
+**Tamaños:** escritorio 1280×800; móvil 375×812 (iPhone X)
 
 Todas las imágenes son **capturas reales** de la aplicación en XAMPP. No hay maquetas ni pantallas inventadas. Las capturas de evidencia de las pruebas están en `docs/pruebas/capturas/`; estas son las de la versión de demostración.
 
@@ -158,7 +158,7 @@ Todas las imágenes son **capturas reales** de la aplicación en XAMPP. No hay m
 
 ## Notas de diseño
 
-- **Consistencia:** todas las pantallas de cliente comparten navbar, tipografía, botones y tarjetas; el panel administrativo usa una interfaz funcional separada.
+- **Consistencia:** todas las pantallas de cliente y la versión final del panel administrativo (`admin_peliculas.php`) comparten navbar, tipografía, botones y tarjetas (`css/estilos_cinemax.css`); la captura `11-admin.png` corresponde al prototipo funcional capturado antes del ajuste visual de la barra administrativa.
 - **Adaptabilidad:** escritorio y móvil comparten las mismas rutas; el menú cambia a hamburguesa por debajo de 768 px y las tablas se desplazan en móvil.
 - **Datos:** los prototipos usan la semilla de demostración (35 títulos, perfiles, favoritos y avance).
 - **Evidencia:** las capturas de las pruebas (con títulos temporales) están separadas en `docs/pruebas/capturas/`.

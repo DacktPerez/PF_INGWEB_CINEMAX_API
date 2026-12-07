@@ -19,13 +19,18 @@ title CinemaxPlus - Mapa del sitio
 *** Mi avance (reporte_avance.php)
 *** Mi cuenta (reporte_cuenta.php)
 *** Mis datos (perfil.php)
+*** Vistas compartidas (membresia.php, contactanos.php)
 *** Cerrar sesión (logout.php)
 ** Administrador
 *** Panel de catálogo (admin_peliculas.php)
 *** Mis datos (perfil.php)
+*** Vistas compartidas (membresia.php, contactanos.php)
 *** Cerrar sesión (logout.php)
 ** Servicios (API JSON)
-*** API v1 (/api/v1/peliculas)
-**** Público: GET colección y GET detalle
-**** Administrador: POST, PUT (ETag) y DELETE lógico
+*** Colección (/api/v1/peliculas)
+**** Público: GET activos con filtros y paginación
+**** Administrador: GET todos/inactivos y POST crear (201)
+*** Recurso detalle (/api/v1/peliculas/{id})
+**** Público: GET detalle activo
+**** Administrador: GET con video/ETag, PUT (If-Match) y DELETE lógico (204)
 @endmindmap

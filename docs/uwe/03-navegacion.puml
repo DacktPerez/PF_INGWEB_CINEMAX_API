@@ -1,99 +1,119 @@
 @startuml
+top to bottom direction
 skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Arial
-skinparam componentStyle rectangle
-skinparam nodesep 35
-skinparam ranksep 45
-skinparam component {
+skinparam linetype polyline
+skinparam nodesep 28
+skinparam ranksep 40
+hide empty members
+skinparam class {
   BackgroundColor #E8F5E9
   BorderColor #2E7D32
+  ArrowColor #1B5E20
   FontColor #1B5E20
 }
 skinparam package {
   BorderColor #1B5E20
   BackgroundColor #FAFFFA
 }
-skinparam arrow {
-  Color #1B5E20
-  FontColor #1B5E20
-}
 
 title CinemaxPlus - Modelo de navegación (UWE)
 
 package "Público" {
-  component "Landing\n(index.php)" as Landing <<navigationClass>>
-  component "Menú público" as MenuPub <<menu>>
-  component "Login\n(login.php)" as Login <<navigationClass>>
-  component "Registro\n(registro.php)" as Registro <<navigationClass>>
-  component "Planes\n(membresia.php)" as Planes <<navigationClass>>
-  component "Equipo\n(contactanos.php)" as Equipo <<navigationClass>>
+  class "Landing\n(index.php)" as Landing <<navigationClass>>
+  class "Equipo\n(contactanos.php)" as Equipo <<navigationClass>>
+  class "Registro\n(registro.php)" as Registro <<navigationClass>>
+  class "Login\n(login.php)" as Login <<navigationClass>>
+  class "Cerrar sesión\n(logout.php)" as Logout <<processClass>>
 }
 
 package "Suscripción" {
-  component "Pago Premium\n(pago.php)" as Pago <<navigationClass>>
-}
-
-package "Cliente" {
-  component "Selección de perfiles\n(usuarios.php)" as Perfiles <<navigationClass>>
-  component "Menú cliente" as MenuCli <<menu>>
-  component "Catálogo\n(repertorio.php)" as Catalogo <<navigationClass>>
-  component "Índice por género" as IndiceCat <<index>>
-  component "Filtro de género" as QueryGen <<query>>
-  component "Reproductor\n(reproductor.php)" as Reproductor <<navigationClass>>
-  component "Favoritos\n(favoritos.php)" as Favoritos <<navigationClass>>
-  component "Reporte de avance\n(reporte_avance.php)" as Avance <<navigationClass>>
-  component "Reporte de cuenta\n(reporte_cuenta.php)" as Cuenta <<navigationClass>>
-  component "Mis datos\n(perfil.php)" as MiPerfil <<navigationClass>>
+  class "Planes\n(membresia.php)" as Planes <<navigationClass>>
+  class "Pago Premium\n(pago.php)" as Pago <<navigationClass>>
 }
 
 package "Administración" {
-  component "Panel de catálogo\n(admin_peliculas.php)" as AdminPanel <<navigationClass>>
-  component "API v1\n(/api/v1/peliculas)" as API <<processClass>>
+  class "Panel de catálogo\n(admin_peliculas.php)" as AdminPanel <<navigationClass>>
+  class "Menú admin" as MenuAdm <<menu>>
+  class "API v1\n(/api/v1/peliculas)" as API <<processClass>>
 }
 
-Landing --> MenuPub
-MenuPub --> Login : "Iniciar sesión"
-MenuPub --> Registro : "Regístrate"
-MenuPub --> Planes : "Ver planes"
-MenuPub --> Equipo : "Nuestro equipo"
+package "Cliente" {
+  class "Selección de perfiles\n(usuarios.php)" as Perfiles <<navigationClass>>
+  class "Mis datos\n(perfil.php)" as MiPerfil <<navigationClass>>
+  class "Menú cliente\n(navbar común)" as MenuCli <<menu>>
+  class "Catálogo\n(repertorio.php)" as Catalogo <<navigationClass>>
+  class "Filtro de género" as QueryGen <<query>>
+  class "Índice por género" as IndiceCat <<index>>
+  class "Reproductor\n(reproductor.php)" as Reproductor <<navigationClass>>
+  class "Favoritos\n(favoritos.php)" as Favoritos <<navigationClass>>
+  class "Reporte de avance\n(reporte_avance.php)" as Avance <<navigationClass>>
+  class "Reporte de cuenta\n(reporte_cuenta.php)" as Cuenta <<navigationClass>>
+}
 
-Registro --> Login : "Cuenta creada"
-Login --> Planes : "Sin membresía"
-Login --> Perfiles : "Cliente con plan"
-Login --> AdminPanel : "Administrador"
+' --- Público ---
+Landing --> Registro
+Landing --> Login
+Landing --> Planes
+Landing <--> Equipo
+Registro <--> Login : "Cuenta creada / Registro"
+Equipo --> Planes
+Equipo --> Login
+Logout --> Login : "Sesión cerrada"
 
-Planes --> Pago : "Elegir Premium"
-Planes --> Perfiles : "Elegir Regular"
+' --- Autenticación por rol ---
+Login --> Planes : "Sin plan"
+Login --> Perfiles : "Cliente"
+Login --> AdminPanel : "Admin"
+
+' --- Suscripción ---
+Planes <--> Pago : "Premium / Volver"
+Planes --> Perfiles : "Regular"
+Planes --> Logout
 Pago --> Perfiles : "Pago exitoso"
+Pago --> Cuenta : "Mi cuenta"
 
-Perfiles --> Catalogo : "Elegir perfil"
-Perfiles --> MiPerfil : "Datos de mi cuenta"
-
-Catalogo --> IndiceCat
-Catalogo --> QueryGen
-IndiceCat --> Reproductor : "Seleccionar título"
-Catalogo --> MenuCli
-
-MenuCli --> Favoritos : "Mis favoritos"
-MenuCli --> Avance : "Mi avance"
-MenuCli --> Cuenta : "Mi cuenta"
-MenuCli --> Planes : "Membresía"
-MenuCli --> Equipo : "Nuestro equipo"
-MenuCli --> Perfiles : "Cambiar perfil"
-MenuCli --> Login : "Cerrar sesión (logout.php)"
-
-Cuenta --> MiPerfil : "Editar mis datos"
-MiPerfil --> Cuenta : "Volver (cliente)"
-MiPerfil --> AdminPanel : "Volver (admin)"
-
-AdminPanel --> MiPerfil : "Mis datos"
+' --- Administración ---
+AdminPanel --> MenuAdm
+MenuAdm --> MiPerfil
+MenuAdm --> Planes
+MenuAdm --> Equipo
+MenuAdm --> Logout
 AdminPanel --> API : "fetch JSON (CRUD)"
+
+' --- Cliente y navbar compartida ---
+Perfiles --> Catalogo : "Elegir perfil"
+Perfiles --> MiPerfil
+Perfiles --> Logout
+
+Catalogo <--> MenuCli
+Favoritos <--> MenuCli
+Reproductor --> MenuCli
+Avance <--> MenuCli
+Cuenta <--> MenuCli
+
+MenuCli --> Perfiles : "Cambiar perfil"
+MenuCli --> Planes
+MenuCli --> Equipo
+MenuCli --> Logout
+
+Catalogo --> QueryGen : "Filtrar"
+QueryGen --> IndiceCat : "Resultados"
+IndiceCat --> Reproductor : "Abrir título"
+Catalogo --> Reproductor : "Hero / Continuar / Pendientes"
+Reproductor --> Catalogo : "Volver"
+Favoritos --> Reproductor : "Reproducir"
+
+Cuenta <--> MiPerfil : "Editar / Volver"
+MiPerfil --> AdminPanel : "Volver (admin)"
+MiPerfil --> Logout
 
 legend bottom
   **Convenciones UWE:**
-  - <<navigationClass>>: vista navegable; <<menu>>: barra de navegación; <<index>>: listado de elementos; <<query>>: filtrado por parámetro; <<processClass>>: servicio API.
-  - El catálogo del cliente consulta el servidor mediante DAOs; el panel administrativo consume la API JSON (/api/v1/peliculas) con CSRF y ETag.
+  - <<navigationClass>>: vista navegable; <<menu>>: barra compartida; <<index>>: listado de títulos; <<query>>: filtro; <<processClass>>: proceso/API.
+  - Ninguna vista es un callejón sin salida: Menú cliente (<nav class="navbar">) conecta bidireccionalmente Catálogo, Favoritos, Mi Avance y Mi Cuenta, además de cambiar perfil, consultar Planes/Equipo y cerrar sesión vía logout.php.
+  - Con sesión activa, index.php redirige automáticamente a usuarios.php (cliente) o admin_peliculas.php (administrador).
 endlegend
 
 @enduml

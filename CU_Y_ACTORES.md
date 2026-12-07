@@ -265,7 +265,7 @@ Componente externo simulado que recibe los datos de la tarjeta y confirma el pag
 | CU-02 Sesión | ✅ | ✅ | ✅ | — |
 | CU-03 Datos de la cuenta | — | ✅ | ✅ | — |
 | CU-04 Perfiles de streaming | — | ✅ | — | — |
-| CU-05 Planes | ✅ | ✅ | — | — |
+| CU-05 Planes | ✅ | ✅ | ✅ | — |
 | CU-06 Premium y pago | — | ✅ | — | ✅ |
 | CU-07 Catálogo | — | ✅ | — | — |
 | CU-08 Reproducción y avance | — | ✅ | — | — |

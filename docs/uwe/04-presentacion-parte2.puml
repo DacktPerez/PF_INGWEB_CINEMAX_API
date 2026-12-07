@@ -1,0 +1,95 @@
+@startuml
+top to bottom direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam nodesep 32
+skinparam ranksep 35
+hide empty methods
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #2E7D32
+  ArrowColor #1B5E20
+  FontColor #1B5E20
+}
+skinparam package {
+  BorderColor #1B5E20
+  BackgroundColor #FAFFFA
+}
+
+title CinemaxPlus - Modelo de presentación (UWE · Parte 2: Suscripción, Perfiles y Administración)
+
+package "Suscripción" {
+  class MembresiaUI <<presentationPage>> {
+    {field} <<list>> tarjetasPlanes
+    {field} <<form>> formRegular (CSRF)
+    {field} <<form>> formPremium (CSRF)
+    {field} <<button>> btnRegular
+    {field} <<button>> btnPremium
+    {field} <<anchor>> linkVolverOLogin
+    {field} <<anchor>> linkEquipo
+    {field} <<anchor>> linkCerrarSesion
+  }
+
+  class PagoUI <<presentationPage>> {
+    {field} <<form>> formPago (CSRF)
+    {field} <<input>> campoTarjeta
+    {field} <<input>> campoTitular
+    {field} <<input>> campoExpiracion
+    {field} <<input>> campoCvv
+    {field} <<button>> btnValidarPago
+    {field} <<text>> estadoLuhn
+    {field} <<anchor>> linkPlanes
+    {field} <<anchor>> linkCerrarSesion
+  }
+}
+
+package "Cliente" {
+  class PerfilesUI <<presentationPage>> {
+    {field} <<list>> tarjetasPerfiles
+    {field} <<button>> btnAgregarPerfil
+    {field} <<form>> modalNuevoPerfil (CSRF)
+    {field} <<input>> campoNombrePerfil
+    {field} <<select>> selectorGenero
+    {field} <<input>> selectorAvatar
+    {field} <<button>> btnEliminarPerfil
+    {field} <<anchor>> linkMisDatos
+    {field} <<anchor>> linkCerrarSesion
+  }
+}
+
+package "Administración" {
+  class NavbarAdmin <<menu>> {
+    {field} <<image>> logoAdmin
+    {field} <<anchor>> linkPanelCatalogo
+    {field} <<anchor>> linkMisDatos
+    {field} <<anchor>> linkPlanes
+    {field} <<anchor>> linkEquipo
+    {field} <<anchor>> linkCerrarSesion
+    {field} <<button>> btnMenuMovil
+  }
+
+  class AdminCatalogoUI <<presentationPage>> {
+    {field} <<form>> formBusqueda
+    {field} <<input>> campoBuscarTitulo
+    {field} <<select>> selectEstadoFiltro
+    {field} <<button>> btnBuscar
+    {field} <<list>> listaPaginadaTitulos
+    {field} <<button>> btnAnteriorYSiguiente
+    {field} <<button>> btnEditarYDesactivar
+    {field} <<form>> formEditor (CSRF + ETag)
+    {field} <<input>> inputsTextoAnioDuracionUrls
+    {field} <<select>> selectGeneroYEstado
+    {field} <<button>> btnGuardarYNuevo
+    {field} <<text>> mensajeEstadoApi
+  }
+}
+
+AdminCatalogoUI *-- NavbarAdmin
+
+legend bottom
+  **Parte 2 de 3 (sincronizada con 04-presentacion.puml):** estructura UI de membresia.php, pago.php, usuarios.php y admin_peliculas.php (conectada vía api/admin.js a /api/v1/peliculas).
+endlegend
+
+@enduml

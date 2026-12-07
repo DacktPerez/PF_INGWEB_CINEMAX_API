@@ -1,0 +1,110 @@
+@startuml
+top to bottom direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam nodesep 28
+skinparam ranksep 35
+hide empty methods
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #2E7D32
+  ArrowColor #1B5E20
+  FontColor #1B5E20
+}
+skinparam package {
+  BorderColor #1B5E20
+  BackgroundColor #FAFFFA
+}
+
+title CinemaxPlus - Modelo de presentación (UWE · Parte 3: Catálogo, Reproductor y Reportes)
+
+package "Cliente" {
+  class NavbarCliente <<menu>> {
+    {field} <<image>> logoInicio
+    {field} <<anchor>> linkInicio
+    {field} <<anchor>> linkFavoritos
+    {field} <<anchor>> linkAvance
+    {field} <<anchor>> linkCuenta
+    {field} <<anchor>> linkPlanes
+    {field} <<anchor>> linkEquipo
+    {field} <<anchor>> iconCambiarPerfil
+    {field} <<button>> btnMenuMovil
+  }
+
+  together {
+    class CatalogoUI <<presentationPage>> {
+      {field} <<image>> bannerHero
+      {field} <<button>> btnHeroReproducir
+      {field} <<list>> listaContinuarViendo
+      {field} <<list>> listaVerMasTarde
+      {field} <<query>> filtroGenero
+      {field} <<list>> carruselesPorGenero
+      {field} <<button>> btnFavoritoAjax (CSRF)
+      {field} <<button>> btnVerDespuesAjax (CSRF)
+      {field} <<text>> barraAvance
+    }
+
+    class FavoritosUI <<presentationPage>> {
+      {field} <<image>> avatarPerfil
+      {field} <<text>> contadorFavoritos
+      {field} <<list>> grillaFavoritos
+      {field} <<anchor>> btnReproducir
+      {field} <<button>> btnQuitarAjax (CSRF)
+      {field} <<anchor>> btnExplorarCatalogo
+    }
+
+    class ReproductorUI <<presentationPage>> {
+      {field} <<video>> reproductorHtml5
+      {field} <<text>> tituloYGenero
+      {field} <<text>> estadoAvanceAjax (CSRF)
+      {field} <<anchor>> linkVolverCatalogo
+    }
+  }
+
+  together {
+    class ReporteAvanceUI <<presentationPage>> {
+      {field} <<list>> tarjetasResumenKpi
+      {field} <<list>> listaProgresoTitulos
+      {field} <<text>> barraPorcentaje
+    }
+
+    class ReporteCuentaUI <<presentationPage>> {
+      {field} <<list>> tarjetasResumenCuenta
+      {field} <<table>> tablaHistorialMembresias
+      {field} <<table>> tablaPerfiles
+      {field} <<anchor>> linkEditarDatos
+      {field} <<anchor>> linkCerrarSesion
+    }
+
+    class PerfilUI <<presentationPage>> {
+      {field} <<form>> formCuenta (CSRF)
+      {field} <<input>> campoNombre
+      {field} <<input>> campoCorreo
+      {field} <<input>> campoClaveActual
+      {field} <<input>> campoClaveNueva
+      {field} <<input>> campoConfirmar
+      {field} <<button>> btnGuardarCambios
+      {field} <<anchor>> linkVolverSegunRol
+      {field} <<anchor>> linkCerrarSesion
+    }
+  }
+}
+
+CatalogoUI *-- NavbarCliente
+FavoritosUI *-- NavbarCliente
+ReproductorUI *-- NavbarCliente
+ReporteAvanceUI *-- NavbarCliente
+ReporteCuentaUI *-- NavbarCliente
+
+NavbarCliente -[hidden]down- ReporteAvanceUI
+NavbarCliente -[hidden]down- ReporteCuentaUI
+NavbarCliente -[hidden]down- PerfilUI
+
+legend bottom
+  **Parte 3 de 3 (sincronizada con 04-presentacion.puml):** repertorio.php, favoritos.php, reproductor.php, reporte_avance.php, reporte_cuenta.php y perfil.php.
+  Estereotipos UWE: <<presentationPage>>, <<menu>>, <<form>>, <<input>>, <<select>>, <<button>>, <<anchor>>, <<list>>, <<table>>, <<video>>, <<image>>, <<text>>, <<query>>.
+endlegend
+
+@enduml

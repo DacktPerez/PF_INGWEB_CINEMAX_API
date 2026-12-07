@@ -1,0 +1,72 @@
+@startuml
+top to bottom direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam nodesep 35
+skinparam ranksep 35
+hide empty methods
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #2E7D32
+  ArrowColor #1B5E20
+  FontColor #1B5E20
+}
+skinparam package {
+  BorderColor #1B5E20
+  BackgroundColor #FAFFFA
+}
+
+title CinemaxPlus - Modelo de presentación (UWE · Parte 1: Público)
+
+package "Público" {
+  class LandingUI <<presentationPage>> {
+    {field} <<image>> logoCinemax
+    {field} <<text>> tituloYDescripcion
+    {field} <<anchor>> btnRegistro
+    {field} <<anchor>> btnLogin
+    {field} <<anchor>> linkPlanes
+    {field} <<video>> trailerYouTube
+    {field} <<list>> tarjetasNoticias
+    {field} <<anchor>> linkEquipoFooter
+  }
+
+  class EquipoUI <<presentationPage>> {
+    {field} <<menu>> navbarPublico
+    {field} <<list>> tarjetas5Integrantes
+    {field} <<text>> datosProyectoUTP
+    {field} <<anchor>> linkInicioYPlanes
+  }
+
+  class RegistroUI <<presentationPage>> {
+    {field} <<form>> formRegistro
+    {field} <<input>> campoNombre
+    {field} <<input>> campoCorreo
+    {field} <<input>> campoContrasena
+    {field} <<input>> campoConfirmar
+    {field} <<text>> medidorFuerzaClave
+    {field} <<button>> btnCrearCuenta
+    {field} <<anchor>> linkLogin
+  }
+
+  class LoginUI <<presentationPage>> {
+    {field} <<form>> formLogin
+    {field} <<input>> campoCorreo
+    {field} <<input>> campoContrasena
+    {field} <<button>> btnMostrarClave
+    {field} <<button>> btnIngresar
+    {field} <<anchor>> linkRegistro
+  }
+}
+
+LandingUI -[hidden]right- EquipoUI
+RegistroUI -[hidden]right- LoginUI
+LandingUI -[hidden]down- RegistroUI
+EquipoUI -[hidden]down- LoginUI
+
+legend bottom
+  **Parte 1 de 3 (sincronizada con 04-presentacion.puml):** estructura UI de las vistas públicas (index.php, contactanos.php, registro.php, login.php).
+endlegend
+
+@enduml

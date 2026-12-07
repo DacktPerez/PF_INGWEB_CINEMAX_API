@@ -21,13 +21,13 @@
 <li><a href="#sec-2"><span class="toc-label">2. Problema, objetivos y alcance</span><span class="toc-dots"></span><span class="toc-page">3</span></a></li>
 <li><a href="#sec-3"><span class="toc-label">3. Requisitos y casos de uso</span><span class="toc-dots"></span><span class="toc-page">5</span></a></li>
 <li><a href="#sec-4"><span class="toc-label">4. Modelos UWE</span><span class="toc-dots"></span><span class="toc-page">7</span></a></li>
-<li><a href="#sec-5"><span class="toc-label">5. Diseño de contenido, mapa del sitio y prototipos</span><span class="toc-dots"></span><span class="toc-page">13</span></a></li>
-<li><a href="#sec-6"><span class="toc-label">6. Arquitectura de la aplicación y diseño de la base de datos</span><span class="toc-dots"></span><span class="toc-page">20</span></a></li>
-<li><a href="#sec-7"><span class="toc-label">7. Documentación de la API</span><span class="toc-dots"></span><span class="toc-page">23</span></a></li>
-<li><a href="#sec-8"><span class="toc-label">8. Tabla de trazabilidad</span><span class="toc-dots"></span><span class="toc-page">26</span></a></li>
-<li><a href="#sec-9"><span class="toc-label">9. Pruebas y resultados</span><span class="toc-dots"></span><span class="toc-page">27</span></a></li>
-<li><a href="#sec-10"><span class="toc-label">10. Limitaciones, conclusiones y referencias</span><span class="toc-dots"></span><span class="toc-page">33</span></a></li>
-<li><a href="#sec-anexos"><span class="toc-label">Anexos: cuentas de demostración, instalación y evidencias</span><span class="toc-dots"></span><span class="toc-page">34</span></a></li>
+<li><a href="#sec-5"><span class="toc-label">5. Diseño de contenido, mapa del sitio y prototipos</span><span class="toc-dots"></span><span class="toc-page">12</span></a></li>
+<li><a href="#sec-6"><span class="toc-label">6. Arquitectura de la aplicación y diseño de la base de datos</span><span class="toc-dots"></span><span class="toc-page">19</span></a></li>
+<li><a href="#sec-7"><span class="toc-label">7. Documentación de la API</span><span class="toc-dots"></span><span class="toc-page">22</span></a></li>
+<li><a href="#sec-8"><span class="toc-label">8. Tabla de trazabilidad</span><span class="toc-dots"></span><span class="toc-page">25</span></a></li>
+<li><a href="#sec-9"><span class="toc-label">9. Pruebas y resultados</span><span class="toc-dots"></span><span class="toc-page">26</span></a></li>
+<li><a href="#sec-10"><span class="toc-label">10. Limitaciones, conclusiones y referencias</span><span class="toc-dots"></span><span class="toc-page">32</span></a></li>
+<li><a href="#sec-anexos"><span class="toc-label">Anexos: cuentas de demostración, instalación y evidencias</span><span class="toc-dots"></span><span class="toc-page">33</span></a></li>
 </ul>
 </div>
 
@@ -125,7 +125,7 @@ Se aplicó un desarrollo incremental con modelado UWE antes de la implementació
 | CU-02 | Inicio y cierre de sesión | Visitante, Cliente, Administrador | RF-02 |
 | CU-03 | Actualización de datos de la cuenta | Cliente, Administrador | RF-03 |
 | CU-04 | Gestión de perfiles de streaming | Cliente | RF-04 |
-| CU-05 | Consulta de planes | Visitante, Cliente | RF-05 |
+| CU-05 | Consulta de planes | Visitante, Cliente, Administrador | RF-05 |
 | CU-06 | Contratación Premium y pago | Cliente, Pasarela | RF-06 |
 | CU-07 | Exploración del catálogo | Cliente | RF-07 |
 | CU-08 | Reproducción y avance | Cliente | RF-08 |
@@ -134,9 +134,9 @@ Se aplicó un desarrollo incremental con modelado UWE antes de la implementació
 | CU-11 | Reporte de avance | Cliente | RF-10 |
 | CU-12 | Reporte de cuenta | Cliente | RF-10 |
 | CU-13 | Administración del catálogo | Administrador | RF-11 |
-| CU-14 | Consumo de la API JSON | Administrador, Visitante, Cliente | RF-12 |
-| CU-15 | Control de acceso por rol | Visitante, Cliente, Administrador | RF-13 |
-| CU-16 | Consulta de información pública | Visitante | RF-05, RF-07 |
+| CU-14 | Consumo de la API JSON | Visitante, Cliente, Administrador | RF-12 |
+| CU-15 | Control de acceso por rol (transversal) | Visitante, Cliente, Administrador | RF-13 |
+| CU-16 | Consulta de información pública | Visitante, Cliente, Administrador | RF-05, RF-07 |
 
 La descripción completa de cada caso, con flujo básico y alternos, está en `CU_Y_ACTORES.md`. La matriz de actores y la relación con los RF están en ese mismo documento y en `docs/trazabilidad.md`.
 
@@ -196,15 +196,15 @@ La metodología UWE (UML-based Web Engineering) organiza el diseño de una aplic
 
 <p class="caption">Figura 4.1. Actores, casos de uso y relaciones de inclusión. La versión ampliada está en <code>docs/uwe/01-requisitos.png</code>.</p>
 
-El modelo muestra los cuatro actores (Visitante, Cliente, Administrador y Pasarela simulada como actor secundario), los 16 casos de uso y las relaciones `include` con la validación de sesión/rol (`CU-15`) y el consumo de la API (`CU-14`). La leyenda aclara que `GET` de títulos activos es público y que las escrituras y registros inactivos requieren administrador verificado, CSRF y `ETag` en `PUT`.
+El modelo muestra los cuatro actores (Visitante, Cliente, Administrador y Pasarela simulada como actor secundario), los 16 casos de uso clasificados con estereotipos UWE (`<<navigation>>` y `<<process>>`) y agrupados en paquetes funcionales. `CU-15` (RF-13) se representa como salvaguarda transversal incluida por el área protegida de cliente, el panel administrativo y las operaciones restringidas de `CU-14`, mientras la herencia desde `Visitante` evita asociaciones redundantes.
 
 ## 4.2 Modelo de contenido
 
 <img class="wide" src="../uwe/02-contenido.png" alt="Modelo de contenido UWE">
 
-<p class="caption">Figura 4.2. Clases del dominio, atributos conceptuales y asociaciones con multiplicidades.</p>
+<p class="caption">Figura 4.2. Clases del dominio, composiciones, enumeraciones y restricciones de unicidad.</p>
 
-Las siete clases del dominio (`Cliente`, `Perfil`, `Membresia`, `Contenido`, `Favorito`, `Progreso`, `VerDespues`) corresponden directamente a las siete tablas InnoDB de `database_mariadb.sql` y sus ocho claves foráneas. La leyenda documenta el mapeo físico de `Perfil` sobre `usuarios`, la baja lógica con `version` en `Contenido` y las enumeraciones del dominio.
+Las siete clases del dominio (`Cliente`, `Perfil`, `Membresia`, `Contenido`, `Favorito`, `Progreso`, `VerDespues`) y las tres enumeraciones (`RolCuenta`, `TipoPlan`, `EstadoContenido`) corresponden directamente a las siete tablas InnoDB de `database_mariadb.sql` y sus ocho claves foráneas con `ON DELETE CASCADE`, modeladas como composiciones (`*--`). Las entidades puente explicitan la restricción `{unique: Perfil + Contenido}`, y la leyenda documenta el mapeo físico de `Perfil` sobre `usuarios`, la baja lógica con `version` en `Contenido` y la regla de una sola membresía Premium vigente.
 
 ## 4.3 Modelo de navegación
 
@@ -212,7 +212,7 @@ Las siete clases del dominio (`Cliente`, `Perfil`, `Membresia`, `Contenido`, `Fa
 
 <p class="caption">Figura 4.3. Nodos de navegación, primitivas de acceso UWE y transiciones por rol.</p>
 
-El modelo organiza las pantallas en los paquetes Público, Suscripción, Cliente y Administración, incorporando primitivas de acceso UWE (`<<menu>>`, `<<index>>`, `<<query>>`) junto a las clases de navegación (`<<navigationClass>>`) y el proceso de la API (`<<processClass>>`). Todas las vistas cuentan con rutas de retorno y salida explícitas.
+El modelo organiza las pantallas en los paquetes Público, Suscripción, Cliente y Administración, empleando clases de navegación (`<<navigationClass>>`), primitivas de acceso UWE (`<<menu>>`, `<<index>>`, `<<query>>`) y nodos de proceso (`<<processClass>>` para `logout.php` y `/api/v1/peliculas`). La barra `Menú cliente` conecta bidireccionalmente Catálogo, Favoritos, Mi Avance y Mi Cuenta, y `Filtro de género <<query>>` alimenta a `Índice por género <<index>>`, garantizando que ninguna vista quede como callejón sin salida.
 
 ## 4.4 Modelo de presentación
 
@@ -222,20 +222,20 @@ El modelo organiza las pantallas en los paquetes Público, Suscripción, Cliente
 
 <img class="wide" src="../uwe/04-presentacion-parte2.png" alt="Modelo de presentación UWE, parte 2">
 
-<p class="caption">Figura 4.4b. Suscripción, perfiles y administración con consumo de la API.</p>
+<p class="caption">Figura 4.4b. Suscripción, selección de perfiles y panel administrativo con su barra reutilizable.</p>
 
 <img class="wide" src="../uwe/04-presentacion-parte3.png" alt="Modelo de presentación UWE, parte 3">
 
-<p class="caption">Figura 4.4c. Catálogo, reproductor, reportes y datos de cuenta.</p>
+<p class="caption">Figura 4.4c. Catálogo, reproductor, reportes y datos de cuenta con composición de NavbarCliente.</p>
 
-Cada vista `<<presentationPage>>` especifica sus elementos de interfaz con estereotipos UWE (`<<menu>>`, `<<form>>`, `<<input>>`, `<<select>>`, `<<button>>`, `<<anchor>>`, `<<list>>`, `<<table>>`, `<<video>>`, `<<query>>`). Las relaciones ilustran los controles que disparan la navegación y el consumo de `/api/v1/peliculas` desde el panel administrativo.
+Siguiendo la metodología UWE, el modelo de presentación describe exclusivamente la **estructura y composición de interfaz** de cada vista `<<presentationPage>>` mediante estereotipos UI (`<<menu>>`, `<<form>>`, `<<input>>`, `<<select>>`, `<<button>>`, `<<anchor>>`, `<<list>>`, `<<table>>`, `<<video>>`, `<<image>>`, `<<text>>`, `<<query>>`) y composiciones (`*--`) hacia las barras reutilizables `NavbarCliente` y `NavbarAdmin`, separando las transiciones entre pantallas (Figura 4.3) y el servicio JSON (Figura 6.1). Tanto el diagrama integral (`04-presentacion.puml`) como sus tres vistas parciales (`04-presentacion-parte1/2/3.puml`) están versionados y sincronizados 1:1 en `docs/uwe/`.
 
 ## 4.5 Coherencia entre los modelos
 
-- **Requisitos y casos de uso:** los 16 casos de uso cubren los 13 requisitos funcionales definidos para los tres roles del sistema.
-- **Contenido y base de datos:** las siete clases del dominio y sus ocho asociaciones coinciden con las tablas y restricciones InnoDB del script SQL.
-- **Navegación y rutas:** cada nodo del modelo corresponde a una página `.php` o a un recurso de `/api/v1/peliculas`, sin enlaces muertos.
-- **Presentación y pantallas reales:** las vistas modeladas coinciden con las capturas documentadas en `docs/diseno/prototipos/`.
+- **Requisitos y casos de uso:** los 16 casos de uso cubren los 13 requisitos funcionales definidos para los tres roles del sistema y sus controles transversales de seguridad.
+- **Contenido y base de datos:** las siete clases del dominio, sus tres enumeraciones, las restricciones de unicidad y las ocho composiciones coinciden con el esquema InnoDB de `database_mariadb.sql`.
+- **Navegación y rutas:** cada nodo del modelo corresponde a una página `.php` o a un recurso de `/api/v1/peliculas`, con retorno y salida explícitos en todas las pantallas.
+- **Presentación y pantallas reales:** cada `<<presentationPage>>` refleja los controles HTML implementados en los scripts PHP (formularios con CSRF, filtros, carruseles, tablas y barras compartidas) y sus capturas de referencia en `docs/diseno/prototipos/`.
 - **Trazabilidad:** la tabla de la sección 8 enlaza cada requisito con sus casos de uso, rutas, componentes y pruebas.
 
 # 5. Diseño de contenido, mapa del sitio y prototipos {#sec-5}
@@ -246,7 +246,7 @@ Cada vista `<<presentationPage>>` especifica sus elementos de interfaz con ester
 
 <p class="caption">Figura 5.1. Mapa del sitio: público, cliente, administrador y servicios de API.</p>
 
-El mapa agrupa las rutas por rol. Las páginas públicas no requieren sesión; las del cliente pasan por el login y la selección de perfil; el administrador entra al panel; la API se separa en lectura pública y escritura administrativa.
+El mapa agrupa las rutas por rol, incluyendo las vistas compartidas (`membresia.php` y `contactanos.php`) y distinguiendo en la API el recurso de colección (`/api/v1/peliculas`) y el de detalle (`/api/v1/peliculas/{id}`). Las páginas públicas no requieren sesión; las del cliente pasan por el login y la selección de perfil; el administrador entra al panel; la API separa la lectura pública de la escritura administrativa.
 
 ## 5.2 Recorridos por rol
 
@@ -313,7 +313,7 @@ Las siguientes capturas son reales, tomadas de la aplicación con la semilla de 
 <p class="caption">Figura 5.8. Actualización de nombre, correo y contraseña con validación de la contraseña actual.</p>
 
 <img class="wide" src="../diseno/prototipos/11-admin.png" alt="Panel administrativo">
-<p class="caption">Figura 5.9. Panel administrativo que consume la API: búsqueda, listado, edición y baja lógica.</p>
+<p class="caption">Figura 5.9. Panel administrativo conectado a la API: búsqueda, listado paginado, edición y baja lógica (captura funcional previa al ajuste de la barra verde unificada en la versión final de <code>admin_peliculas.php</code>).</p>
 
 <img class="narrow" src="../diseno/prototipos/12-menu-movil.png" alt="Menú móvil">
 <p class="caption">Figura 5.10. Menú móvil desplegable; la barra horizontal se reemplaza por un botón hamburguesa por debajo de 768 px.</p>
@@ -332,14 +332,14 @@ Las siguientes capturas son reales, tomadas de la aplicación con la semilla de 
 
 <img class="wide" src="../arquitectura/01-arquitectura.png" alt="Arquitectura">
 
-<p class="caption">Figura 6.1. Capas de presentación, lógica y acceso a datos, API JSON y MariaDB.</p>
+<p class="caption">Figura 6.1. Arquitectura física (nodos Cliente, Apache/PHP y MariaDB) y lógica (presentación, API JSON, bootstrap y capa DAO).</p>
 
-La aplicación separa:
+La aplicación separa en tres nodos de ejecución y cinco componentes lógicos:
 
-- **Presentación:** páginas `.php` que renderizan HTML con una hoja de estilos unificada (`css/estilos_cinemax.css`) y el panel administrativo (`admin_peliculas.php`) que consume JSON.
-- **Configuración y sesión:** `config/bootstrap.php` inicia la sesión, carga helpers de escape (`esc`, `escJs`), centraliza la protección CSRF (`csrfToken`, `csrfField`, `verificarCsrf`) y las guardias `requerirLogin()` y `cuentaActual()`.
+- **Cliente web y presentación:** páginas `.php` con hoja de estilos unificada (`css/estilos_cinemax.css`) y `js/nav.js`; el panel administrativo (`admin_peliculas.php`) importa `GENEROS` desde `api/validacion.php` y carga `api/admin.js` para consumir la API vía `fetch` con `X-CSRF-Token` e `If-Match`.
+- **Configuración y sesión:** `config/bootstrap.php` inicia la sesión, carga helpers de escape (`esc`, `escJs`), centraliza la protección CSRF (`csrfToken`, `csrfField`, `verificarCsrf`) y las guardias `requerirLogin()` y `cuentaActual()` (apoyada en `ClienteDAO`).
 - **Lógica y acceso a datos:** ocho DAOs en `modelo/` (`ClienteDAO`, `PerfilDAO`, `ContenidoDAO`, `FavoritoDAO`, `ProgresoDAO`, `MembresiaDAO`, `ReporteDAO`, `VerDespuesDAO`) y utilidades (`PasswordUtil`, `TarjetaUtil`), eliminando SQL directo de las vistas.
-- **API:** `api/index.php` resuelve ruta y método, verifica autenticación (`401`) y rol/CSRF (`403`), valida con `api/validacion.php` y opera a través de `ContenidoDAO`; el panel `admin_peliculas.php` la consume mediante `fetch`.
+- **API JSON v1:** `api/index.php` resuelve ruta y método, verifica autenticación (`401`) y rol/CSRF (`403`) mediante `bootstrap.php`, valida con `api/validacion.php` y opera a través de `ContenidoDAO`.
 - **Persistencia:** PDO con consultas preparadas y `ATTR_EMULATE_PREPARES = false`; MariaDB con tablas InnoDB y claves foráneas.
 - **Despliegue:** XAMPP (Apache + MariaDB 10.4) o Docker (`php:8.2-apache` + `mariadb:10.11`).
 
@@ -747,7 +747,7 @@ También se pueden importar las peticiones reproducibles en Postman (`docs/cinem
 
 - Código fuente y base de datos: raíz del repositorio, `modelo/` (8 DAOs + utilidades), `database_mariadb.sql` y carpeta `database/`.
 - Documentación de análisis y diseño: `README.md`, `CU_Y_ACTORES.md` y `docs/trazabilidad.md`.
-- Modelos UWE: `docs/uwe/` (4 archivos `.puml` y 7 diagramas PNG).
+- Modelos UWE: `docs/uwe/` (7 archivos `.puml` y 7 diagramas PNG sincronizados 1:1).
 - Diseño e interfaces: `docs/diseno/` (mapa del sitio, recorridos por rol y 16 capturas de pantallas).
 - Pruebas y evidencias: `docs/pruebas/` (29 casos documentados, 15 capturas y 2 respuestas JSON) y `tests/api-smoke.ps1`.
 - Documentación y colecciones de la API: `docs/api.md`, `docs/openapi.yaml`, `docs/api.http` y colección Postman.

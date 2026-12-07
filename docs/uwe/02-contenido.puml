@@ -1,16 +1,22 @@
 @startuml
+top to bottom direction
 skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Arial
 skinparam classAttributeIconSize 0
-skinparam nodesep 60
-skinparam ranksep 55
+skinparam nodesep 45
+skinparam ranksep 50
 hide empty methods
 skinparam class {
   BackgroundColor #FFFFFF
   BorderColor #2E7D32
   ArrowColor #1B5E20
   FontColor #1B5E20
+}
+skinparam enum {
+  BackgroundColor #F1F8E9
+  BorderColor #558B2F
+  FontColor #33691E
 }
 skinparam package {
   BorderColor #1B5E20
@@ -21,28 +27,55 @@ title CinemaxPlus - Modelo de contenido (UWE)
 
 package "Dominio CinemaxPlus" {
 
-  class Cliente <<entity>> {
-    {field} id : Integer
-    {field} correo : String
-    {field} contrasena : String
-    {field} nombre : String
-    {field} fechaRegistro : DateTime
-    {field} verificado : Boolean
-    {field} rol : RolCuenta
+  together {
+    class Membresia <<entity>> {
+      {field} id : Integer
+      {field} tipo : TipoPlan
+      {field} fechaInicio : DateTime
+      {field} fechaVencimiento : DateTime
+    }
+
+    class Cliente <<entity>> {
+      {field} id : Integer
+      {field} correo : String {unique}
+      {field} contrasena : String
+      {field} nombre : String
+      {field} fechaRegistro : DateTime
+      {field} verificado : Boolean
+      {field} rol : RolCuenta
+    }
+
+    class Perfil <<entity>> {
+      {field} perfilKey : String {unique}
+      {field} nombre : String
+      {field} categoriaFavorita : String
+      {field} avatar : String
+    }
   }
 
-  class Perfil <<entity>> {
-    {field} perfilKey : String
-    {field} nombre : String
-    {field} categoriaFavorita : String
-    {field} avatar : String
-  }
+  together {
+    class VerDespues <<entity>> {
+      {field} idVerDespues : Integer
+      {field} fechaAgregado : DateTime
+      --
+      {field} {unique: Perfil + Contenido}
+    }
 
-  class Membresia <<entity>> {
-    {field} id : Integer
-    {field} tipo : TipoPlan
-    {field} fechaInicio : DateTime
-    {field} fechaVencimiento : DateTime
+    class Progreso <<entity>> {
+      {field} idProgreso : Integer
+      {field} minutoActual : Integer
+      {field} duracionTotal : Integer
+      {field} fechaVisto : DateTime
+      --
+      {field} {unique: Perfil + Contenido}
+    }
+
+    class Favorito <<entity>> {
+      {field} idFav : Integer
+      {field} fechaAgregado : DateTime
+      --
+      {field} {unique: Perfil + Contenido}
+    }
   }
 
   class Contenido <<entity>> {
@@ -56,42 +89,46 @@ package "Dominio CinemaxPlus" {
     {field} estado : EstadoContenido
     {field} version : Integer
   }
+}
 
-  class VerDespues <<entity>> {
-    {field} idVerDespues : Integer
-    {field} fechaAgregado : DateTime
+package "Enumeraciones del dominio" {
+  enum RolCuenta <<enumeration>> {
+    cliente
+    administrador
   }
 
-  class Progreso <<entity>> {
-    {field} idProgreso : Integer
-    {field} minutoActual : Integer
-    {field} duracionTotal : Integer
-    {field} fechaVisto : DateTime
+  enum TipoPlan <<enumeration>> {
+    regular
+    premium
   }
 
-  class Favorito <<entity>> {
-    {field} idFav : Integer
-    {field} fechaAgregado : DateTime
+  enum EstadoContenido <<enumeration>> {
+    activo
+    inactivo
   }
 }
 
-Cliente "1" -- "0..*" Perfil : tiene
-Cliente "1" -- "0..*" Membresia : contrata
+Membresia "0..*" -right-* "1" Cliente : contrata
+Cliente "1" *-right- "0..*" Perfil : tiene
 
-Perfil "1" -- "0..*" VerDespues : marca
-Perfil "1" -- "0..*" Progreso : registra avance
-Perfil "1" -- "0..*" Favorito : guarda
+Perfil "1" *-- "0..*" VerDespues : marca
+Perfil "1" *-- "0..*" Progreso : registra avance
+Perfil "1" *-- "0..*" Favorito : guarda
 
-Contenido "1" -- "0..*" VerDespues : pendiente en
-Contenido "1" -- "0..*" Progreso : visto en
-Contenido "1" -- "0..*" Favorito : favorito en
+VerDespues "0..*" --* "1" Contenido : pendiente en
+Progreso "0..*" --* "1" Contenido : visto en
+Favorito "0..*" --* "1" Contenido : favorito en
+
+Contenido -[hidden]down- RolCuenta
+Contenido -[hidden]down- TipoPlan
+Contenido -[hidden]down- EstadoContenido
 
 legend bottom
-  **Reglas del dominio y correspondencia física (MariaDB):**
-  - Perfil corresponde a la tabla usuarios (perfiles de streaming de una cuenta Cliente; borrado en cascada).
-  - Contenido aplica baja lógica (estado = inactivo) y versión entera para concurrencia optimista (ETag / If-Match).
-  - Membresia conserva historial; solo se permite una suscripción Premium vigente por Cliente.
-  - Enumeraciones: RolCuenta {cliente, administrador}, TipoPlan {regular, premium}, EstadoContenido {activo, inactivo}.
+  **Reglas del dominio y correspondencia física (database_mariadb.sql):**
+  - Las composiciones (*--) reflejan las 8 claves foráneas InnoDB con ON DELETE CASCADE (dependencia de ciclo de vida).
+  - Perfil se persiste en la tabla usuarios; VerDespues (ver_despues), Progreso (progreso) y Favorito (favs) imponen UNIQUE (usuario, id_contenido).
+  - Contenido aplica baja lógica (estado = inactivo) y control de concurrencia optimista mediante version (ETag / If-Match).
+  - Membresia conserva historial; la lógica de negocio permite una sola suscripción Premium vigente por Cliente.
 endlegend
 
 @enduml
